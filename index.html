@@ -55,6 +55,7 @@
     }
     .screen { display: none; }
     .screen.active { display: block; }
+    #screen-game.active { overscroll-behavior-y: contain; }
 
     /* Hero */
     .hero { text-align: center; padding: 28px 8px 24px; }
@@ -442,6 +443,7 @@
     const SUPABASE_URL = "https://xawrmxnvaqxnfxkegrwg.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_4g-V99gFcuuzYaNBXs3BSA_wspVI9fo";
     const TABLE_NAME = "Rooms";
+    const SESSION_KEY = "bunkerSession_v1";
 
     function createSupabaseClient() {
       const cleanKey = (SUPABASE_ANON_KEY || "").trim();
@@ -462,6 +464,7 @@
     let pollTimer = null;
 
     let myName = "Игрок";
+    let myPlayerId = "";
     let myIsHost = false;
     let myReady = false;
     let lobbyMembers = [];
@@ -571,6 +574,39 @@
     let secLeft = 600;
     let iv = null;
 
+    function saveSession(code, name, isHost, playerId) {
+      const payload = { code, name, isHost: Boolean(isHost), playerId: playerId || "" };
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+      } catch {}
+    }
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function clearSession() {
+      try {
+        localStorage.removeItem(SESSION_KEY);
+      } catch {}
+    }
+
+    function syncUrlRoomParam(code) {
+      if (!window.history || !window.history.replaceState) return;
+      const url = new URL(window.location.href);
+      if (code) {
+        url.searchParams.set("room", code);
+      } else {
+        url.searchParams.delete("room");
+      }
+      window.history.replaceState({}, "", url.pathname + url.search);
+    }
+
     function setStatus(text) {
       document.getElementById("topStatus").textContent = text;
     }
@@ -606,6 +642,9 @@
 
     function leaveToLanding() {
       cleanupChannels();
+      clearSession();
+      syncUrlRoomParam("");
+      room = null;
       go("landing");
     }
 
@@ -619,7 +658,7 @@
 
     const rand = a => a[Math.floor(Math.random() * a.length)];
 
-    function makePlayer(name) {
+    function makePlayer(name, customId = "") {
       const role = rand(BANK.roles);
       const health = rand(BANK.health);
       const age = rand(BANK.ages);
@@ -636,7 +675,7 @@
       });
 
       return {
-        id: Math.random().toString(36).slice(2, 7),
+        id: customId || Math.random().toString(36).slice(2, 7),
         name,
         out: false,
         votes: 0,
@@ -660,7 +699,7 @@
     function normalizeRoom(r) {
       if (!r || !Array.isArray(r.players)) return r;
       r.players = r.players.map(p => {
-        const base = makePlayer(p.name || "Игрок");
+        const base = makePlayer(p.name || "Игрок", p.id || "");
         const existingMap = new Map((p.traits || []).map(t => [t.k, t]));
         const mergedTraits = base.traits.map(bt => {
           const old = existingMap.get(bt.k);
@@ -768,7 +807,7 @@
       const players = room?.players || [];
       const rows = players.map(p => {
         const live = byName.get(p.name);
-        const isHost = Boolean(live?.isHost);
+        const isHost = Boolean(live?.isHost) || (p.id && p.id === myPlayerId && myIsHost);
         const statusText = p.out
           ? `<span class="lbl">ВЫБЫЛ</span>`
           : !live
@@ -810,7 +849,7 @@
       }
 
       lobbyChannel = sb.channel("lobby-" + code, {
-        config: { presence: { key: name + "-" + Math.random().toString(36).slice(2, 6) } }
+        config: { presence: { key: (myPlayerId || name) + "-" + Math.random().toString(36).slice(2, 6) } }
       });
 
       lobbyChannel
@@ -821,7 +860,7 @@
         })
         .subscribe(async (status) => {
           if (status === "SUBSCRIBED") {
-            await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady });
+            await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, playerId: myPlayerId });
           }
         });
     }
@@ -832,7 +871,7 @@
       if (btn) btn.textContent = myReady ? "Не готов" : "Готов";
 
       if (lobbyChannel) {
-        await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady });
+        await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, playerId: myPlayerId });
       } else {
         lobbyMembers = [{ name: myName, isHost: myIsHost, ready: myReady }];
         renderLobby();
@@ -843,6 +882,9 @@
       const host = (document.getElementById("hostName").value || "Игрок 1").trim();
       const code = "BNK-" + Math.floor(1000 + Math.random() * 9000);
       const [title, desc] = rand(BANK[cfg.tone]);
+      const hostPlayer = makePlayer(host);
+      myPlayerId = hostPlayer.id;
+
       room = {
         code,
         mode: cfg.mode.toUpperCase(),
@@ -851,8 +893,10 @@
         minutes: Number(cfg.time),
         title,
         desc,
-        players: [makePlayer(host)]
+        players: [hostPlayer]
       };
+      saveSession(code, host, true, myPlayerId);
+      syncUrlRoomParam(code);
       await saveRoom(room);
       subscribeRoom(code);
       joinLobbyPresence(code, host, true);
@@ -879,18 +923,37 @@
       }
 
       room = loaded;
+      const prevSession = loadSession();
       const normalizedName = name.toLowerCase();
-      if (!room.players.some(p => (p.name || "").trim().toLowerCase() === normalizedName)) {
-        room.players.push(makePlayer(name));
+      let existing = null;
+
+      if (prevSession && prevSession.code === code && prevSession.playerId) {
+        existing = room.players.find(p => p.id === prevSession.playerId);
       }
+      if (!existing) {
+        existing = room.players.find(p => (p.name || "").trim().toLowerCase() === normalizedName);
+      }
+
+      if (existing) {
+        myPlayerId = existing.id;
+      } else {
+        const newPlayer = makePlayer(name);
+        myPlayerId = newPlayer.id;
+        room.players.push(newPlayer);
+      }
+
+      const isHost = Boolean(prevSession && prevSession.code === code && prevSession.isHost);
+      saveSession(code, name, isHost, myPlayerId);
+      syncUrlRoomParam(code);
       await saveRoom(room);
       subscribeRoom(code);
-      joinLobbyPresence(code, name, false);
+      joinLobbyPresence(code, name, isHost);
       openRoom(room);
     }
 
     function openRoom(r) {
       room = normalizeRoom(r);
+      syncUrlRoomParam(room.code);
       document.getElementById("roomCodeView").textContent = room.code;
       setStatus(sb ? ("ОНЛАЙН • " + room.code) : (room.code + " • ЛОКАЛЬНО"));
       document.getElementById("metaView").textContent = `${room.mode} • ${room.diff} • ${room.tone}`;
@@ -1013,18 +1076,47 @@
       renderTimer();
     }
 
-    (function initRoomFromUrl() {
+    window.addEventListener("beforeunload", (e) => {
+      if (room && document.getElementById("screen-game")?.classList.contains("active")) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    async function initSessionFromUrlOrStorage() {
       const params = new URLSearchParams(window.location.search);
-      const code = (params.get("room") || "").trim().toUpperCase();
+      const urlCode = (params.get("room") || "").trim().toUpperCase();
+      const session = loadSession();
+      const code = urlCode || (session?.code || "").trim().toUpperCase();
+
       if (!code) return;
+
+      let loaded = await fetchRoomFromDb(code);
+      if (!loaded) {
+        const saved = localStorage.getItem("bunkerRoom_" + code);
+        if (saved) loaded = normalizeRoom(JSON.parse(saved));
+      }
+
+      if (loaded && session && session.code === code) {
+        myName = session.name || "Игрок";
+        myPlayerId = session.playerId || "";
+        myIsHost = Boolean(session.isHost);
+        room = loaded;
+        subscribeRoom(code);
+        joinLobbyPresence(code, myName, myIsHost);
+        openRoom(room);
+        return;
+      }
+
       const input = document.getElementById("joinCode");
       if (input) {
         input.value = code;
         go("join");
       }
-    })();
+    }
 
     initTopStatus();
+    initSessionFromUrlOrStorage();
   </script>
 </body>
 </html>
