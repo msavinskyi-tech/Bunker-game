@@ -235,6 +235,8 @@
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
     }
+    .badge-ok { color: var(--green); font-family: var(--mono); font-size: 11px; font-weight: 700; }
+    .badge-wait { color: var(--amber); font-family: var(--mono); font-size: 11px; }
     .mini-btn {
       padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
       background: var(--card); color: var(--text); font-weight: 700; cursor: pointer;
@@ -247,7 +249,7 @@
   <div class="wrap">
     <div class="topbar">
       <span class="brand-mini" id="topStatus">BUNKER // ОФЛАЙН</span>
-      <button class="pill-btn" onclick="go('landing')">→ Меню</button>
+      <button class="pill-btn" onclick="leaveToLanding()">→ Меню</button>
     </div>
 
     <!-- 1. ЛЕНДИНГ -->
@@ -371,6 +373,14 @@
       </div>
 
       <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3>Лобби игроков</h3>
+          <button class="pill-btn" id="readyBtn" onclick="toggleReady()">Готов</button>
+        </div>
+        <div id="lobbyView"></div>
+      </div>
+
+      <div class="card">
         <div class="lbl">ТАЙМЕР ОБСУЖДЕНИЯ</div>
         <div class="timer" id="timerView">10:00</div>
         <div class="grid-2">
@@ -416,6 +426,13 @@
 
     const sb = createSupabaseClient();
     let roomChannel = null;
+    let lobbyChannel = null;
+    let pollTimer = null;
+
+    let myName = "Игрок";
+    let myIsHost = false;
+    let myReady = false;
+    let lobbyMembers = [];
 
     const cfg = { mode: "normal", diff: "15", tone: "mix", time: "10" };
     const BANK = {
@@ -455,6 +472,27 @@
     function go(id) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById("screen-" + id).classList.add("active");
+    }
+
+    function cleanupChannels() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+      if (sb && roomChannel) {
+        sb.removeChannel(roomChannel);
+        roomChannel = null;
+      }
+      if (sb && lobbyChannel) {
+        sb.removeChannel(lobbyChannel);
+        lobbyChannel = null;
+      }
+      lobbyMembers = [];
+    }
+
+    function leaveToLanding() {
+      cleanupChannels();
+      go("landing");
     }
 
     function pickOpt(el, activeClass) {
@@ -499,6 +537,36 @@
       }
     }
 
+    async function fetchRoomFromDb(code) {
+      if (!sb) return null;
+      const { data, error } = await sb
+        .from(TABLE_NAME)
+        .select("state")
+        .eq("code", code)
+        .maybeSingle();
+      if (error) {
+        console.error("Supabase load error:", error);
+        return null;
+      }
+      return data?.state || null;
+    }
+
+    function startRoomPolling(code) {
+      if (pollTimer) clearInterval(pollTimer);
+      if (!sb) return;
+      pollTimer = setInterval(async () => {
+        const nextState = await fetchRoomFromDb(code);
+        if (!nextState) return;
+        const prevSerialized = JSON.stringify(room);
+        const nextSerialized = JSON.stringify(nextState);
+        if (prevSerialized !== nextSerialized) {
+          room = nextState;
+          localStorage.setItem("bunkerRoom_" + code, nextSerialized);
+          renderGame();
+        }
+      }, 3000);
+    }
+
     function subscribeRoom(code) {
       if (!sb) return;
       if (roomChannel) {
@@ -523,6 +591,90 @@
             setStatus("ОНЛАЙН • " + code);
           }
         });
+      startRoomPolling(code);
+    }
+
+    function renderLobby() {
+      const box = document.getElementById("lobbyView");
+      if (!box) return;
+
+      const byName = new Map();
+      for (const m of lobbyMembers) {
+        byName.set(m.name, m);
+      }
+
+      const players = room?.players || [];
+      const rows = players.map(p => {
+        const live = byName.get(p.name);
+        const isHost = Boolean(live?.isHost);
+        const statusText = p.out
+          ? `<span class="lbl">ВЫБЫЛ</span>`
+          : !live
+            ? `<span class="lbl">ОФЛАЙН</span>`
+            : live.ready
+              ? `<span class="badge-ok">ГОТОВ</span>`
+              : `<span class="badge-wait">В СЕТИ</span>`;
+        return `
+          <div class="vote-line" style="opacity:${p.out ? .55 : 1};">
+            <span><strong>${p.name}</strong>${isHost ? ` <span class="lbl">• Хост</span>` : ""}</span>
+            ${statusText}
+          </div>
+        `;
+      });
+
+      if (!rows.length) {
+        box.innerHTML = `<div class="lbl">Ожидание игроков...</div>`;
+        return;
+      }
+      box.innerHTML = rows.join("");
+    }
+
+    function joinLobbyPresence(code, name, isHost = false) {
+      myName = name;
+      myIsHost = isHost;
+      myReady = false;
+      const btn = document.getElementById("readyBtn");
+      if (btn) btn.textContent = "Готов";
+
+      if (!sb) {
+        lobbyMembers = [{ name, isHost, ready: false }];
+        renderLobby();
+        return;
+      }
+
+      if (lobbyChannel) {
+        sb.removeChannel(lobbyChannel);
+        lobbyChannel = null;
+      }
+
+      lobbyChannel = sb.channel("lobby-" + code, {
+        config: { presence: { key: name + "-" + Math.random().toString(36).slice(2, 6) } }
+      });
+
+      lobbyChannel
+        .on("presence", { event: "sync" }, () => {
+          const state = lobbyChannel.presenceState();
+          lobbyMembers = Object.values(state).flat();
+          renderLobby();
+        })
+        .subscribe(async (status) => {
+          if (status === "SUBSCRIBED") {
+            await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady });
+          }
+        });
+    }
+
+    async function toggleReady() {
+      myReady = !myReady;
+      const btn = document.getElementById("readyBtn");
+      if (btn) btn.textContent = myReady ? "Не готов" : "Готов";
+
+      if (lobbyChannel) {
+        await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady });
+      } else {
+        lobbyMembers = [{ name: myName, isHost: myIsHost, ready: myReady }];
+        renderLobby();
+      }
     }
 
     async function createRoom() {
@@ -537,10 +689,11 @@
         minutes: Number(cfg.time),
         title,
         desc,
-        players: [makePlayer(host), makePlayer("Игрок 2"), makePlayer("Игрок 3"), makePlayer("Игрок 4")]
+        players: [makePlayer(host)]
       };
       await saveRoom(room);
       subscribeRoom(code);
+      joinLobbyPresence(code, host, true);
       openRoom(room);
     }
 
@@ -552,19 +705,7 @@
         return;
       }
 
-      let loaded = null;
-      if (sb) {
-        const { data, error } = await sb
-          .from(TABLE_NAME)
-          .select("state")
-          .eq("code", code)
-          .maybeSingle();
-        if (error) {
-          console.error("Supabase load error:", error);
-        }
-        if (data?.state) loaded = data.state;
-      }
-
+      let loaded = await fetchRoomFromDb(code);
       if (!loaded) {
         const saved = localStorage.getItem("bunkerRoom_" + code);
         if (saved) loaded = JSON.parse(saved);
@@ -576,9 +717,12 @@
       }
 
       room = loaded;
-      room.players.push(makePlayer(name));
+      if (!room.players.some(p => p.name === name)) {
+        room.players.push(makePlayer(name));
+      }
       await saveRoom(room);
       subscribeRoom(code);
+      joinLobbyPresence(code, name, false);
       openRoom(room);
     }
 
@@ -630,6 +774,8 @@
     }
 
     function renderGame() {
+      renderLobby();
+
       document.getElementById("cardsView").innerHTML = room.players.map(p => `
         <div style="opacity:${p.out ? .45 : 1}; margin-bottom:12px;">
           <div style="font-weight:700; margin-bottom:6px;">${p.name} ${p.out ? "✕" : ""}</div>
