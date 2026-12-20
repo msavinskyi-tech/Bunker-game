@@ -241,6 +241,15 @@
       cursor: pointer;
       font-size: 13px;
     }
+    .trait-row.story {
+      flex-direction: column;
+      gap: 5px;
+    }
+    .trait-row.story .val {
+      text-align: left;
+      line-height: 1.45;
+      font-weight: 500;
+    }
     .trait-row.special {
       border-color: rgba(234, 179, 8, 0.45);
       background: rgba(234, 179, 8, 0.06);
@@ -324,7 +333,7 @@
       <div class="grid-2">
         <div class="choice left active-green" data-group="mode" data-val="normal" onclick="pickOpt(this, 'active-green')">
           <strong>⚡ НОРМАЛЬНЫЙ</strong>
-          <span>Базовые характеристики + карта.</span>
+          <span>Анкета, история и карта.</span>
         </div>
         <div class="choice left" data-group="mode" data-val="pro" onclick="pickOpt(this, 'active-green')">
           <strong>👑 PRO</strong>
@@ -461,41 +470,100 @@
     const BANK = {
       serious: [
         ["Ядерная зима", "Температура упала до −40°C, радиация в атмосфере."],
-        ["Грибковая пандемия", "Споры поражают дыхательные пути вне герметичных фильтров."]
+        ["Грибковая пандемия", "Споры поражают дыхательные пути вне герметичных фильтров."],
+        ["Остановка Гольфстрима", "Планета замерзает, привычные экосистемы разрушены."]
       ],
       funny: [
         ["Нашествие умных тостеров", "Бытовая техника объединилась и блокирует выходы из ТЦ."],
-        ["Глобальный сбой Wi-Fi", "Люди забыли базовые навыки и впали в панику."]
+        ["Глобальный сбой Wi-Fi", "Люди забыли базовые навыки и впали в панику."],
+        ["Бунт голубей", "Птицы координируются и атакуют всех, у кого нет семечек."]
       ],
       mix: [
         ["Солнечный шторм", "Электроника сгорела, но бункер держит автономный контур."],
-        ["Синтетический туман", "Облако меняет гравитацию в отдельных районах."]
+        ["Синтетический туман", "Облако меняет гравитацию в отдельных районах."],
+        ["Побег из зоолаборатории", "В городе поселились очень умные и наглые еноты."]
       ],
-      roles: ["Хирург", "Инженер", "Агроном", "Повар", "Радист", "Психолог", "Сварщик", "Биолог"],
-      health: ["Здоров", "Астма", "Близорукость", "Травма плеча", "Бессонница", "Аллергия на пыль"],
-      ages: ["21 год", "26 лет", "33 года", "41 год", "48 лет", "57 лет", "64 года"],
+      roles: [
+        "Хирург", "Инженер-электрик", "Агроном", "Повар", "Радист", "Психолог",
+        "Сварщик", "Биолог", "Вирусолог", "Архитектор", "Спасатель МЧС", "Автомеханик",
+        "Ветеринар", "Водопроводчик", "Фермер", "Химик", "Юрист", "Учитель",
+        "Фармацевт", "Металлург", "Кинолог", "Пилот вертолёта", "Строитель", "Пожарный",
+        "Программист", "Дизайнер интерьеров", "Фитнес-тренер", "Охранник", "Бармен", "Блогер"
+      ],
+      health: [
+        "Идеально здоров (100%)",
+        "Здоров, но низкая выносливость (85%)",
+        "Близорукость −3 (80%)",
+        "Аллергия на пыль и плесень (75%)",
+        "Хроническая бессонница (75%)",
+        "Астма средней тяжести (60%)",
+        "Старая травма плеча (70%)",
+        "Язва желудка (65%)",
+        "Мигрени при стрессе (70%)",
+        "Проблемы со спиной (60%)",
+        "Сахарный диабет 2 типа (55%)",
+        "Артрит кистей (65%)",
+        "Иммунодефицит (45%)",
+        "Тяжёлая одышка (50%)",
+        "Здоровый, но сильный недосып (80%)"
+      ],
+      ages: ["19 лет", "23 года", "27 лет", "31 год", "35 лет", "42 года", "49 лет", "56 лет", "63 года", "68 лет"],
       genders: ["Мужчина", "Женщина"],
-      experience: ["1 год", "3 года", "5 лет", "9 лет", "14 лет", "22 года"],
-      phobias: ["Клаустрофобия", "Арахнофобия", "Боязнь темноты", "Акрофобия", "Гемофобия", "Нет фобий"],
-      bag: ["Аптечка", "Мультитул", "Фильтр воды", "Набор семян", "Фонарик", "Консервы"],
+      experience: ["Нет опыта", "1 год", "3 года", "5 лет", "8 лет", "12 лет", "17 лет", "25 лет"],
+      hobbies: [
+        "Рыбалка и вязка узлов", "Выращивание микрозелени", "Ремонт старой техники",
+        "Стрельба из лука", "Кулинария из остатков", "Йога и дыхательные практики",
+        "Чтение справочников по выживанию", "Шитьё и ремонт одежды", "Деревообработка",
+        "Настольные игры и блеф", "Бег на длинные дистанции", "Пчеловодство",
+        "Астрономия", "Фотография", "Сбор грибов и трав", "Вокал и гитара"
+      ],
+      phobias: [
+        "Клаустрофобия (страх замкнутых пространств)",
+        "Арахнофобия (пауки)",
+        "Никтофобия (темнота)",
+        "Акрофобия (высота)",
+        "Гемофобия (вид крови)",
+        "Гермофобия (микробы и грязь)",
+        "Агорафобия (открытые пространства)",
+        "Социофобия (тяжело в коллективе)",
+        "Танатофобия (паника при мысли о смерти)",
+        "Акустикофобия (громкие звуки)",
+        "Нет фобий"
+      ],
+      bag: [
+        "Аптечка с антибиотиками", "Мультитул", "Фильтр для воды", "Набор семян овощей",
+        "Фонарик на динамо-машине", "Коробка консервов", "Спальный мешок",
+        "Радиоприёмник на батарейках", "Набор инструментов", "Книга по медицине",
+        "Огниво и сухой спирт", "Упаковка скотча и паракорда", "Компас и карта", "Тёплое термобельё"
+      ],
       facts1: [
         "Умеет чинить дизельные генераторы",
         "В детстве пережил землетрясение",
-        "Ведёт дневник наблюдений",
-        "Знает азбуку Морзе"
+        "Ведёт подробный дневник наблюдений",
+        "Знает азбуку Морзе и радиосвязь",
+        "Умеет ориентироваться по звёздам",
+        "Проходил курсы первой помощи"
       ],
       facts2: [
         "Спрятал запас батареек",
         "Бывший волонтёр МЧС",
         "Не спит больше 4 часов подряд",
-        "Отлично готовит на примусе"
+        "Отлично готовит на примусе",
+        "Говорит на трёх языках",
+        "Знает, где поблизости есть склад с едой"
       ],
       specialCards: [
         "Двойной голос: ваш голос при изгнании считается за два",
         "Обмен багажом: поменяйтесь багажом с любым игроком",
         "Иммунитет: вас нельзя выгнать в текущем раунде",
         "Рентген: откройте любую скрытую черту любого игрока",
-        "Второй шанс: отмените решение об изгнании один раз"
+        "Второй шанс: отмените решение об изгнании один раз",
+        "Лечение: улучшите здоровье любого игрока до «Идеально здоров (100%)»"
+      ],
+      backstoryTemplates: [
+        (p) => `До катастрофы ${p.age.toLowerCase()} ${p.role.toLowerCase()} работал(а) по специальности (${p.exp}). Когда всё началось, спас(ла)ся благодаря привычке «${p.hobby}». Но в стрессе мешает ${p.phobia.toLowerCase()}.`,
+        (p) => `Всю жизнь был(а) известен(на) как ${p.role.toLowerCase()} с характером. На свободе увлекался(лась) темой «${p.hobby}», поэтому в бункер тащил(а) именно «${p.bag}». Главный секрет — ${p.fact1.toLowerCase()}.`,
+        (p) => `Обычный день оборвался посреди смены. С собой был только «${p.bag}», а опыт (${p.exp}) помог добраться до входа. Теперь приходится уживаться с людьми, скрывая ${p.phobia.toLowerCase()}.`
       ]
     };
 
@@ -552,22 +620,39 @@
     const rand = a => a[Math.floor(Math.random() * a.length)];
 
     function makePlayer(name) {
+      const role = rand(BANK.roles);
+      const health = rand(BANK.health);
+      const age = rand(BANK.ages);
+      const gender = rand(BANK.genders);
+      const exp = rand(BANK.experience);
+      const hobby = rand(BANK.hobbies);
+      const phobia = rand(BANK.phobias);
+      const bag = rand(BANK.bag);
+      const fact1 = rand(BANK.facts1);
+      const fact2 = rand(BANK.facts2);
+      const special = rand(BANK.specialCards);
+      const backstory = rand(BANK.backstoryTemplates)({
+        role, health, age, gender, exp, hobby, phobia, bag, fact1, fact2
+      });
+
       return {
         id: Math.random().toString(36).slice(2, 7),
         name,
         out: false,
         votes: 0,
         traits: [
-          { k: "Профессия", v: rand(BANK.roles), hide: false, proOnly: false, special: false },
-          { k: "Здоровье", v: rand(BANK.health), hide: true, proOnly: false, special: false },
-          { k: "Возраст", v: rand(BANK.ages), hide: true, proOnly: false, special: false },
-          { k: "Пол", v: rand(BANK.genders), hide: false, proOnly: false, special: false },
-          { k: "Стаж работы", v: rand(BANK.experience), hide: true, proOnly: false, special: false },
-          { k: "Фобия", v: rand(BANK.phobias), hide: true, proOnly: false, special: false },
-          { k: "Багаж", v: rand(BANK.bag), hide: true, proOnly: false, special: false },
-          { k: "Факт 1", v: rand(BANK.facts1), hide: true, proOnly: true, special: false },
-          { k: "Факт 2", v: rand(BANK.facts2), hide: true, proOnly: true, special: false },
-          { k: "Особая карта", v: rand(BANK.specialCards), hide: true, proOnly: false, special: true }
+          { k: "Профессия", v: role, hide: false, proOnly: false, special: false, story: false },
+          { k: "Здоровье", v: health, hide: true, proOnly: false, special: false, story: false },
+          { k: "Возраст", v: age, hide: true, proOnly: false, special: false, story: false },
+          { k: "Пол", v: gender, hide: false, proOnly: false, special: false, story: false },
+          { k: "Стаж работы", v: exp, hide: true, proOnly: false, special: false, story: false },
+          { k: "Хобби", v: hobby, hide: true, proOnly: false, special: false, story: false },
+          { k: "Фобия", v: phobia, hide: true, proOnly: false, special: false, story: false },
+          { k: "Багаж", v: bag, hide: true, proOnly: false, special: false, story: false },
+          { k: "Предыстория", v: backstory, hide: true, proOnly: false, special: false, story: true },
+          { k: "Факт 1", v: fact1, hide: true, proOnly: true, special: false, story: false },
+          { k: "Факт 2", v: fact2, hide: true, proOnly: true, special: false, story: false },
+          { k: "Особая карта", v: special, hide: true, proOnly: false, special: true, story: true }
         ]
       };
     }
@@ -794,7 +879,8 @@
       }
 
       room = loaded;
-      if (!room.players.some(p => p.name === name)) {
+      const normalizedName = name.toLowerCase();
+      if (!room.players.some(p => (p.name || "").trim().toLowerCase() === normalizedName)) {
         room.players.push(makePlayer(name));
       }
       await saveRoom(room);
@@ -882,7 +968,7 @@
             ${traits.map((t) => {
               const realIdx = p.traits.findIndex(x => x.k === t.k);
               return `
-                <div class="trait-row ${t.hide ? "hidden" : ""} ${t.special ? "special" : ""}" onclick="toggleTrait('${p.id}', ${realIdx})">
+                <div class="trait-row ${t.hide ? "hidden" : ""} ${t.special ? "special" : ""} ${t.story ? "story" : ""}" onclick="toggleTrait('${p.id}', ${realIdx})">
                   <span class="lbl">${t.k}</span>
                   <span class="val">${t.v}</span>
                 </div>
