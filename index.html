@@ -401,10 +401,20 @@
     const SUPABASE_ANON_KEY = "СЮДА_ВСТАВЬ_sb_publishable_КЛЮЧ";
     const TABLE_NAME = "Rooms";
 
-    const sb = (window.supabase && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("СЮДА_ВСТАВЬ"))
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
+    function createSupabaseClient() {
+      const cleanKey = (SUPABASE_ANON_KEY || "").trim();
+      if (!window.supabase || !cleanKey || cleanKey.includes("СЮДА_ВСТАВЬ")) {
+        return null;
+      }
+      try {
+        return window.supabase.createClient(SUPABASE_URL, cleanKey);
+      } catch (err) {
+        console.error("Supabase init error:", err);
+        return null;
+      }
+    }
 
+    const sb = createSupabaseClient();
     let roomChannel = null;
 
     const cfg = { mode: "normal", diff: "15", tone: "mix", time: "10" };
@@ -432,6 +442,14 @@
 
     function setStatus(text) {
       document.getElementById("topStatus").textContent = text;
+    }
+
+    function initTopStatus() {
+      if (!sb) {
+        setStatus("BUNKER // НЕТ КЛЮЧА");
+        return;
+      }
+      setStatus("BUNKER // ОНЛАЙН");
     }
 
     function go(id) {
@@ -477,7 +495,7 @@
         console.error("Supabase save error:", error);
         setStatus(r.code + " • ОШИБКА БД");
       } else {
-        setStatus("ОНЛАЙН: SUPABASE • " + r.code);
+        setStatus("ОНЛАЙН • " + r.code);
       }
     }
 
@@ -502,7 +520,7 @@
         )
         .subscribe((status) => {
           if (status === "SUBSCRIBED") {
-            setStatus("ОНЛАЙН: SUPABASE • " + code);
+            setStatus("ОНЛАЙН • " + code);
           }
         });
     }
@@ -566,7 +584,7 @@
 
     function openRoom(r) {
       document.getElementById("roomCodeView").textContent = r.code;
-      setStatus(sb ? ("ОНЛАЙН: SUPABASE • " + r.code) : (r.code + " • ЛОКАЛЬНО"));
+      setStatus(sb ? ("ОНЛАЙН • " + r.code) : (r.code + " • ЛОКАЛЬНО"));
       document.getElementById("metaView").textContent = `${r.mode} • ${r.diff} • ${r.tone}`;
       document.getElementById("catTitle").textContent = r.title;
       document.getElementById("catDesc").textContent = r.desc;
@@ -658,6 +676,8 @@
       secLeft = (room?.minutes || 10) * 60;
       renderTimer();
     }
+
+    initTopStatus();
   </script>
 </body>
 </html>
