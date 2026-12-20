@@ -205,7 +205,7 @@
       background: var(--panel);
       border: 1px dashed var(--border);
       border-radius: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .timer {
       font-family: var(--mono);
@@ -215,20 +215,38 @@
       color: var(--green);
       margin: 8px 0 12px;
     }
+    .player-box {
+      border: 1px solid var(--border);
+      background: rgba(12, 17, 14, 0.65);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .player-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
     .trait-row {
       display: flex;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
       background: var(--panel);
       border: 1px solid var(--border);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       cursor: pointer;
       font-size: 13px;
     }
+    .trait-row.special {
+      border-color: rgba(234, 179, 8, 0.45);
+      background: rgba(234, 179, 8, 0.06);
+    }
     .trait-row.hidden .val { filter: blur(6px); opacity: 0.5; }
-    .lbl { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .lbl { font-family: var(--mono); font-size: 11px; color: var(--muted); flex-shrink: 0; }
     .val { font-weight: 600; text-align: right; }
     .vote-line {
       display: flex; justify-content: space-between; align-items: center;
@@ -306,11 +324,11 @@
       <div class="grid-2">
         <div class="choice left active-green" data-group="mode" data-val="normal" onclick="pickOpt(this, 'active-green')">
           <strong>⚡ НОРМАЛЬНЫЙ</strong>
-          <span>Меньше атрибутов, быстрые партии.</span>
+          <span>Базовые характеристики + карта.</span>
         </div>
         <div class="choice left" data-group="mode" data-val="pro" onclick="pickOpt(this, 'active-green')">
           <strong>👑 PRO</strong>
-          <span>Все атрибуты и механики для опытных.</span>
+          <span>Полная анкета + факты и карта.</span>
         </div>
       </div>
 
@@ -366,6 +384,10 @@
     <!-- 5. ИГРОВАЯ КОМНАТА -->
     <section id="screen-game" class="screen">
       <div class="room-code" id="roomCodeView">BNK-0000</div>
+      <div style="display:flex; gap:8px; justify-content:center; margin-bottom:14px;">
+        <button class="pill-btn" onclick="copyInviteLink()" id="copyInviteBtn">Скопировать ссылку</button>
+      </div>
+
       <div class="card">
         <div class="lbl" id="metaView">РЕЖИМ • СЛОЖНОСТЬ • ТОН</div>
         <h3 id="catTitle" style="margin: 6px 0 4px;">Катастрофа</h3>
@@ -391,9 +413,10 @@
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3>Карточки игроков</h3>
+          <h3>Анкеты игроков</h3>
           <button class="pill-btn" onclick="addLocalPlayer()">+ Игрок</button>
         </div>
+        <div class="lbl" style="margin-bottom:10px;">Нажми на строку, чтобы скрыть или открыть параметр.</div>
         <div id="cardsView"></div>
       </div>
 
@@ -449,8 +472,31 @@
         ["Синтетический туман", "Облако меняет гравитацию в отдельных районах."]
       ],
       roles: ["Хирург", "Инженер", "Агроном", "Повар", "Радист", "Психолог", "Сварщик", "Биолог"],
-      health: ["Здоров", "Астма", "Близорукость", "Травма плеча", "Бессонница"],
-      bag: ["Аптечка", "Мультитул", "Фильтр воды", "Набор семян", "Фонарик"]
+      health: ["Здоров", "Астма", "Близорукость", "Травма плеча", "Бессонница", "Аллергия на пыль"],
+      ages: ["21 год", "26 лет", "33 года", "41 год", "48 лет", "57 лет", "64 года"],
+      genders: ["Мужчина", "Женщина"],
+      experience: ["1 год", "3 года", "5 лет", "9 лет", "14 лет", "22 года"],
+      phobias: ["Клаустрофобия", "Арахнофобия", "Боязнь темноты", "Акрофобия", "Гемофобия", "Нет фобий"],
+      bag: ["Аптечка", "Мультитул", "Фильтр воды", "Набор семян", "Фонарик", "Консервы"],
+      facts1: [
+        "Умеет чинить дизельные генераторы",
+        "В детстве пережил землетрясение",
+        "Ведёт дневник наблюдений",
+        "Знает азбуку Морзе"
+      ],
+      facts2: [
+        "Спрятал запас батареек",
+        "Бывший волонтёр МЧС",
+        "Не спит больше 4 часов подряд",
+        "Отлично готовит на примусе"
+      ],
+      specialCards: [
+        "Двойной голос: ваш голос при изгнании считается за два",
+        "Обмен багажом: поменяйтесь багажом с любым игроком",
+        "Иммунитет: вас нельзя выгнать в текущем раунде",
+        "Рентген: откройте любую скрытую черту любого игрока",
+        "Второй шанс: отмените решение об изгнании один раз"
+      ]
     };
 
     let room = null;
@@ -512,28 +558,59 @@
         out: false,
         votes: 0,
         traits: [
-          { k: "Профессия", v: rand(BANK.roles), hide: false },
-          { k: "Здоровье", v: rand(BANK.health), hide: true },
-          { k: "Багаж", v: rand(BANK.bag), hide: true }
+          { k: "Профессия", v: rand(BANK.roles), hide: false, proOnly: false, special: false },
+          { k: "Здоровье", v: rand(BANK.health), hide: true, proOnly: false, special: false },
+          { k: "Возраст", v: rand(BANK.ages), hide: true, proOnly: false, special: false },
+          { k: "Пол", v: rand(BANK.genders), hide: false, proOnly: false, special: false },
+          { k: "Стаж работы", v: rand(BANK.experience), hide: true, proOnly: false, special: false },
+          { k: "Фобия", v: rand(BANK.phobias), hide: true, proOnly: false, special: false },
+          { k: "Багаж", v: rand(BANK.bag), hide: true, proOnly: false, special: false },
+          { k: "Факт 1", v: rand(BANK.facts1), hide: true, proOnly: true, special: false },
+          { k: "Факт 2", v: rand(BANK.facts2), hide: true, proOnly: true, special: false },
+          { k: "Особая карта", v: rand(BANK.specialCards), hide: true, proOnly: false, special: true }
         ]
       };
     }
 
+    function normalizeRoom(r) {
+      if (!r || !Array.isArray(r.players)) return r;
+      r.players = r.players.map(p => {
+        const base = makePlayer(p.name || "Игрок");
+        const existingMap = new Map((p.traits || []).map(t => [t.k, t]));
+        const mergedTraits = base.traits.map(bt => {
+          const old = existingMap.get(bt.k);
+          return old
+            ? { ...bt, v: old.v ?? bt.v, hide: Boolean(old.hide) }
+            : bt;
+        });
+        return {
+          ...base,
+          ...p,
+          traits: mergedTraits
+        };
+      });
+      return r;
+    }
+
     async function saveRoom(r) {
-      localStorage.setItem("bunkerRoom_" + r.code, JSON.stringify(r));
+      const normalized = normalizeRoom(r);
+      localStorage.setItem("bunkerRoom_" + normalized.code, JSON.stringify(normalized));
       if (!sb) return;
       const { error } = await sb
         .from(TABLE_NAME)
-        .upsert({
-          code: r.code,
-          state: r,
-          updated_at: new Date().toISOString()
-        });
+        .upsert(
+          {
+            code: normalized.code,
+            state: normalized,
+            updated_at: new Date().toISOString()
+          },
+          { onConflict: "code" }
+        );
       if (error) {
         console.error("Supabase save error:", error);
-        setStatus(r.code + " • ОШИБКА БД");
+        setStatus(normalized.code + " • ОШИБКА БД");
       } else {
-        setStatus("ОНЛАЙН • " + r.code);
+        setStatus("ОНЛАЙН • " + normalized.code);
       }
     }
 
@@ -548,7 +625,7 @@
         console.error("Supabase load error:", error);
         return null;
       }
-      return data?.state || null;
+      return data?.state ? normalizeRoom(data.state) : null;
     }
 
     function startRoomPolling(code) {
@@ -581,7 +658,7 @@
           (payload) => {
             const nextState = payload.new?.state;
             if (!nextState) return;
-            room = nextState;
+            room = normalizeRoom(nextState);
             localStorage.setItem("bunkerRoom_" + code, JSON.stringify(room));
             renderGame();
           }
@@ -708,7 +785,7 @@
       let loaded = await fetchRoomFromDb(code);
       if (!loaded) {
         const saved = localStorage.getItem("bunkerRoom_" + code);
-        if (saved) loaded = JSON.parse(saved);
+        if (saved) loaded = normalizeRoom(JSON.parse(saved));
       }
 
       if (!loaded) {
@@ -727,15 +804,31 @@
     }
 
     function openRoom(r) {
-      document.getElementById("roomCodeView").textContent = r.code;
-      setStatus(sb ? ("ОНЛАЙН • " + r.code) : (r.code + " • ЛОКАЛЬНО"));
-      document.getElementById("metaView").textContent = `${r.mode} • ${r.diff} • ${r.tone}`;
-      document.getElementById("catTitle").textContent = r.title;
-      document.getElementById("catDesc").textContent = r.desc;
-      secLeft = r.minutes * 60;
+      room = normalizeRoom(r);
+      document.getElementById("roomCodeView").textContent = room.code;
+      setStatus(sb ? ("ОНЛАЙН • " + room.code) : (room.code + " • ЛОКАЛЬНО"));
+      document.getElementById("metaView").textContent = `${room.mode} • ${room.diff} • ${room.tone}`;
+      document.getElementById("catTitle").textContent = room.title;
+      document.getElementById("catDesc").textContent = room.desc;
+      secLeft = room.minutes * 60;
       renderTimer();
       renderGame();
       go("game");
+    }
+
+    async function copyInviteLink() {
+      if (!room?.code) return;
+      const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room.code)}`;
+      const btn = document.getElementById("copyInviteBtn");
+      try {
+        await navigator.clipboard.writeText(url);
+        if (btn) btn.textContent = "Ссылка скопирована";
+      } catch {
+        prompt("Скопируй ссылку для друга:", url);
+      }
+      setTimeout(() => {
+        if (btn) btn.textContent = "Скопировать ссылку";
+      }, 2000);
     }
 
     async function addLocalPlayer() {
@@ -746,6 +839,7 @@
 
     async function toggleTrait(pid, idx) {
       const p = room.players.find(x => x.id === pid);
+      if (!p || !p.traits[idx]) return;
       p.traits[idx].hide = !p.traits[idx].hide;
       renderGame();
       await saveRoom(room);
@@ -753,7 +847,7 @@
 
     async function vote(pid, d) {
       const p = room.players.find(x => x.id === pid);
-      if (p.out) return;
+      if (!p || p.out) return;
       p.votes = Math.max(0, p.votes + d);
       renderGame();
       await saveRoom(room);
@@ -775,20 +869,30 @@
 
     function renderGame() {
       renderLobby();
+      const isPro = room?.mode === "PRO";
 
-      document.getElementById("cardsView").innerHTML = room.players.map(p => `
-        <div style="opacity:${p.out ? .45 : 1}; margin-bottom:12px;">
-          <div style="font-weight:700; margin-bottom:6px;">${p.name} ${p.out ? "✕" : ""}</div>
-          ${p.traits.map((t, i) => `
-            <div class="trait-row ${t.hide ? "hidden" : ""}" onclick="toggleTrait('${p.id}', ${i})">
-              <span class="lbl">${t.k}</span>
-              <span class="val">${t.v}</span>
+      document.getElementById("cardsView").innerHTML = (room?.players || []).map(p => {
+        const traits = (p.traits || []).filter(t => isPro || !t.proOnly);
+        return `
+          <div class="player-box" style="opacity:${p.out ? .48 : 1};">
+            <div class="player-head">
+              <strong>${p.name} ${p.out ? "✕" : ""}</strong>
+              <span class="lbl">${traits.length} параметров</span>
             </div>
-          `).join("")}
-        </div>
-      `).join("");
+            ${traits.map((t) => {
+              const realIdx = p.traits.findIndex(x => x.k === t.k);
+              return `
+                <div class="trait-row ${t.hide ? "hidden" : ""} ${t.special ? "special" : ""}" onclick="toggleTrait('${p.id}', ${realIdx})">
+                  <span class="lbl">${t.k}</span>
+                  <span class="val">${t.v}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }).join("");
 
-      document.getElementById("voteView").innerHTML = room.players.map(p => `
+      document.getElementById("voteView").innerHTML = (room?.players || []).map(p => `
         <div class="vote-line" style="opacity:${p.out ? .45 : 1};">
           <span>${p.name}</span>
           <div style="display:flex; gap:6px; align-items:center;">
@@ -822,6 +926,17 @@
       secLeft = (room?.minutes || 10) * 60;
       renderTimer();
     }
+
+    (function initRoomFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const code = (params.get("room") || "").trim().toUpperCase();
+      if (!code) return;
+      const input = document.getElementById("joinCode");
+      if (input) {
+        input.value = code;
+        go("join");
+      }
+    })();
 
     initTopStatus();
   </script>
