@@ -38,11 +38,18 @@
       margin-bottom: 24px;
       gap: 8px;
     }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .brand-mini {
       font-family: var(--mono);
       font-size: 11px;
       color: var(--muted);
       letter-spacing: 0.12em;
+      overflow-wrap: anywhere;
     }
     .pill-btn {
       background: var(--card);
@@ -52,6 +59,13 @@
       border-radius: 10px;
       font-size: 12px;
       cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-btn.lang-btn {
+      font-family: var(--mono);
+      font-weight: 700;
+      border-color: rgba(59, 227, 122, 0.45);
+      color: var(--green);
     }
     .screen { display: none; }
     .screen.active { display: block; }
@@ -110,6 +124,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
+      overflow-wrap: anywhere;
     }
     .dossier-box .lbl {
       display: block;
@@ -184,6 +199,7 @@
       text-align: center;
       cursor: pointer;
       color: var(--text);
+      overflow-wrap: anywhere;
     }
     .choice.active-green {
       border-color: var(--green);
@@ -267,6 +283,7 @@
       margin-bottom: 6px;
       cursor: pointer;
       font-size: 13px;
+      overflow-wrap: anywhere;
     }
     .trait-row.story {
       flex-direction: column;
@@ -288,6 +305,7 @@
       display: flex; justify-content: space-between; align-items: center;
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+      gap: 8px;
     }
     .badge-ok { color: var(--green); font-family: var(--mono); font-size: 11px; font-weight: 700; }
     .badge-wait { color: var(--amber); font-family: var(--mono); font-size: 11px; }
@@ -303,37 +321,40 @@
   <div class="wrap">
     <div class="topbar">
       <span class="brand-mini" id="topStatus">BUNKER // ОФЛАЙН</span>
-      <button class="pill-btn" onclick="leaveToLanding()">→ Меню</button>
+      <div class="topbar-actions">
+        <button class="pill-btn lang-btn" id="langBtn" onclick="toggleLang()">IT</button>
+        <button class="pill-btn" id="menuBtn" onclick="leaveToLanding()">→ Меню</button>
+      </div>
     </div>
 
     <!-- 1. ЛЕНДИНГ -->
     <section id="screen-landing" class="screen active">
       <div class="hero">
-        <div class="status-pill"><span class="dot"></span> СИСТЕМА ВЫЖИВАНИЯ АКТИВНА</div>
+        <div class="status-pill"><span class="dot"></span> <span id="t_hero_pill">СИСТЕМА ВЫЖИВАНИЯ АКТИВНА</span></div>
         <h1>BUNKER</h1>
-        <p>Апокалипсис начался. В убежище войдут только немногие.</p>
-        <button class="btn btn-primary" onclick="go('access')">⚡ ИГРАТЬ СЕЙЧАС</button>
+        <p id="t_hero_sub">Апокалипсис начался. В убежище войдут только немногие.</p>
+        <button class="btn btn-primary" id="t_play_btn" onclick="go('access')">⚡ ИГРАТЬ СЕЙЧАС</button>
       </div>
 
       <div class="card feature">
         <div class="icon-box">🧠</div>
         <div>
-          <h3>Генератор сценариев</h3>
-          <p>Каждая партия собирает уникальный мир, катастрофу, характеристики игроков и исходы.</p>
+          <h3 id="t_f1_title">Генератор сценариев</h3>
+          <p id="t_f1_desc">Каждая партия собирает уникальный мир, катастрофу, характеристики игроков и исходы.</p>
         </div>
       </div>
       <div class="card feature">
         <div class="icon-box">👥</div>
         <div>
-          <h3>Party Game</h3>
-          <p>От 4 до 12 игроков. Подходит для вечера с друзьями, встреч или локальных сессий.</p>
+          <h3 id="t_f2_title">Party Game</h3>
+          <p id="t_f2_desc">От 4 до 12 игроков. Подходит для вечера с друзьями, встреч или локальных сессий.</p>
         </div>
       </div>
       <div class="card feature">
         <div class="icon-box">⚔️</div>
         <div>
-          <h3>3 тона игры</h3>
-          <p>Серьёзный, весёлый или микс — от кинематографичного напряжения до абсурда.</p>
+          <h3 id="t_f3_title">3 тона игры</h3>
+          <p id="t_f3_desc">Серьёзный, весёлый или микс — от кинематографичного напряжения до абсурда.</p>
         </div>
       </div>
     </section>
@@ -341,79 +362,79 @@
     <!-- 2. ДОСТУП -->
     <section id="screen-access" class="screen">
       <div class="hero" style="padding-bottom: 12px;">
-        <div class="mono-tag">// ДОСТУП В БУНКЕР</div>
-        <h2 style="font-size: 30px; margin-bottom: 8px;">Готов войти?</h2>
-        <p style="margin-bottom: 12px;">Переживи апокалипсис. Если докажешь, что достоин.</p>
+        <div class="mono-tag" id="t_access_tag">// ДОСТУП В БУНКЕР</div>
+        <h2 style="font-size: 30px; margin-bottom: 8px;" id="t_access_title">Готов войти?</h2>
+        <p style="margin-bottom: 12px;" id="t_access_sub">Переживи апокалипсис. Если докажешь, что достоин.</p>
       </div>
       <div class="stack">
-        <button class="btn btn-primary" onclick="go('create')">⚡ СОЗДАТЬ КОМНАТУ</button>
-        <button class="btn btn-outline" onclick="go('join')">👥 ПРИСОЕДИНИТЬСЯ</button>
+        <button class="btn btn-primary" id="t_create_room_btn" onclick="go('create')">⚡ СОЗДАТЬ КОМНАТУ</button>
+        <button class="btn btn-outline" id="t_join_room_btn" onclick="go('join')">👥 ПРИСОЕДИНИТЬСЯ</button>
       </div>
     </section>
 
     <!-- 3. СОЗДАНИЕ КОМНАТЫ -->
     <section id="screen-create" class="screen">
-      <div class="section-title">Твоё имя</div>
+      <div class="section-title" id="t_your_name_create">Твоё имя</div>
       <input id="hostName" type="text" placeholder="Введите имя..." value="Игрок 1" />
 
-      <div class="section-title">Режим игры</div>
+      <div class="section-title" id="t_mode_lbl">Режим игры</div>
       <div class="grid-2">
         <div class="choice left active-green" data-group="mode" data-val="normal" onclick="pickOpt(this, 'active-green')">
-          <strong>⚡ НОРМАЛЬНЫЙ</strong>
-          <span>Анкета, история и карта.</span>
+          <strong id="t_mode_normal">⚡ НОРМАЛЬНЫЙ</strong>
+          <span id="t_mode_normal_desc">Анкета, история и карта.</span>
         </div>
         <div class="choice left" data-group="mode" data-val="pro" onclick="pickOpt(this, 'active-green')">
-          <strong>👑 PRO</strong>
-          <span>Полная анкета + факты и карта.</span>
+          <strong id="t_mode_pro">👑 PRO</strong>
+          <span id="t_mode_pro_desc">Полная анкета + факты и карта.</span>
         </div>
       </div>
 
-      <div class="section-title">Сложность</div>
+      <div class="section-title" id="t_diff_lbl">Сложность</div>
       <div class="grid-2">
-        <div class="choice" data-group="diff" data-val="5" onclick="pickOpt(this, 'active-amber')"><strong>Лёгкий</strong><span>5 лет</span></div>
-        <div class="choice active-amber" data-group="diff" data-val="15" onclick="pickOpt(this, 'active-amber')"><strong>Средний</strong><span>15 лет</span></div>
-        <div class="choice" data-group="diff" data-val="30" onclick="pickOpt(this, 'active-amber')"><strong>Сложный</strong><span>30 лет</span></div>
-        <div class="choice" data-group="diff" data-val="50" onclick="pickOpt(this, 'active-amber')"><strong>Невозможный</strong><span>50 лет</span></div>
+        <div class="choice" data-group="diff" data-val="5" onclick="pickOpt(this, 'active-amber')"><strong id="t_diff_5">Лёгкий</strong><span id="t_years_5">5 лет</span></div>
+        <div class="choice active-amber" data-group="diff" data-val="15" onclick="pickOpt(this, 'active-amber')"><strong id="t_diff_15">Средний</strong><span id="t_years_15">15 лет</span></div>
+        <div class="choice" data-group="diff" data-val="30" onclick="pickOpt(this, 'active-amber')"><strong id="t_diff_30">Сложный</strong><span id="t_years_30">30 лет</span></div>
+        <div class="choice" data-group="diff" data-val="50" onclick="pickOpt(this, 'active-amber')"><strong id="t_diff_50">Невозможный</strong><span id="t_years_50">50 лет</span></div>
       </div>
 
-      <div class="section-title">Тон</div>
+      <div class="section-title" id="t_tone_lbl">Тон</div>
       <div class="grid-3">
-        <div class="choice" data-group="tone" data-val="serious" onclick="pickOpt(this, 'active-green')"><strong>💀 Серьёзный</strong><span>Напряжение и драма</span></div>
-        <div class="choice" data-group="tone" data-val="funny" onclick="pickOpt(this, 'active-green')"><strong>😄 Весёлый</strong><span>Абсурд и ирония</span></div>
-        <div class="choice active-green" data-group="tone" data-val="mix" onclick="pickOpt(this, 'active-green')"><strong>✨ Микс</strong><span>База + юмор</span></div>
+        <div class="choice" data-group="tone" data-val="serious" onclick="pickOpt(this, 'active-green')"><strong id="t_tone_serious">💀 Серьёзный</strong><span id="t_tone_serious_desc">Напряжение и драма</span></div>
+        <div class="choice" data-group="tone" data-val="funny" onclick="pickOpt(this, 'active-green')"><strong id="t_tone_funny">😄 Весёлый</strong><span id="t_tone_funny_desc">Абсурд и ирония</span></div>
+        <div class="choice active-green" data-group="tone" data-val="mix" onclick="pickOpt(this, 'active-green')"><strong id="t_tone_mix">✨ Микс</strong><span id="t_tone_mix_desc">База + юмор</span></div>
       </div>
 
-      <div class="section-title">Время обсуждения</div>
+      <div class="section-title" id="t_time_lbl">Время обсуждения</div>
       <div class="grid-5">
-        <div class="choice" data-group="time" data-val="5" onclick="pickOpt(this, 'active-green')"><strong>5</strong><span>мин</span></div>
-        <div class="choice" data-group="time" data-val="7" onclick="pickOpt(this, 'active-green')"><strong>7</strong><span>мин</span></div>
-        <div class="choice active-green" data-group="time" data-val="10" onclick="pickOpt(this, 'active-green')"><strong>10</strong><span>мин</span></div>
-        <div class="choice" data-group="time" data-val="15" onclick="pickOpt(this, 'active-green')"><strong>15</strong><span>мин</span></div>
-        <div class="choice" data-group="time" data-val="20" onclick="createTimeOpt(this)"><strong>20</strong><span>мин</span></div>
+        <div class="choice" data-group="time" data-val="5" onclick="pickOpt(this, 'active-green')"><strong>5</strong><span class="t_min">мин</span></div>
+        <div class="choice" data-group="time" data-val="7" onclick="pickOpt(this, 'active-green')"><strong>7</strong><span class="t_min">мин</span></div>
+        <div class="choice active-green" data-group="time" data-val="10" onclick="pickOpt(this, 'active-green')"><strong>10</strong><span class="t_min">мин</span></div>
+        <div class="choice" data-group="time" data-val="15" onclick="pickOpt(this, 'active-green')"><strong>15</strong><span class="t_min">мин</span></div>
+        <div class="choice" data-group="time" data-val="20" onclick="createTimeOpt(this)"><strong>20</strong><span class="t_min">мин</span></div>
       </div>
 
       <div class="grid-2" style="margin-top: 18px;">
-        <button class="btn btn-ghost" onclick="go('access')">Назад</button>
-        <button class="btn btn-primary" onclick="createRoom()">СОЗДАТЬ</button>
+        <button class="btn btn-ghost" id="t_back_create" onclick="go('access')">Назад</button>
+        <button class="btn btn-primary" id="t_create_submit" onclick="createRoom()">СОЗДАТЬ</button>
       </div>
     </section>
 
     <!-- 4. ВХОД ПО КОДУ -->
     <section id="screen-join" class="screen">
       <div class="hero" style="padding-bottom: 12px;">
-        <div class="mono-tag">// ДОСТУП В БУНКЕР</div>
-        <h2 style="font-size: 30px; margin-bottom: 8px;">Готов войти?</h2>
-        <p style="margin-bottom: 12px;">Переживи апокалипсис. Если докажешь, что достоин.</p>
+        <div class="mono-tag" id="t_join_tag">// ДОСТУП В БУНКЕР</div>
+        <h2 style="font-size: 30px; margin-bottom: 8px;" id="t_join_title">Готов войти?</h2>
+        <p style="margin-bottom: 12px;" id="t_join_sub">Переживи апокалипсис. Если докажешь, что достоин.</p>
       </div>
       <div class="card">
-        <div class="section-title" style="margin-top: 0;">Твоё имя</div>
+        <div class="section-title" style="margin-top: 0;" id="t_your_name_join">Твоё имя</div>
         <input id="joinName" type="text" placeholder="Введите имя..." style="margin-bottom: 14px;" />
-        <div class="section-title" style="margin-top: 0;">Код комнаты</div>
+        <div class="section-title" style="margin-top: 0;" id="t_code_lbl">Код комнаты</div>
         <input id="joinCode" class="code-input" type="text" placeholder="BNK-XXXX" maxlength="8" />
       </div>
       <div class="grid-2">
-        <button class="btn btn-ghost" onclick="go('access')">Назад</button>
-        <button class="btn btn-primary" onclick="joinRoom()">ВОЙТИ</button>
+        <button class="btn btn-ghost" id="t_back_join" onclick="go('access')">Назад</button>
+        <button class="btn btn-primary" id="t_join_submit" onclick="joinRoom()">ВОЙТИ</button>
       </div>
     </section>
 
@@ -432,7 +453,7 @@
       </div>
 
       <div class="card">
-        <div class="lbl">ДОСЬЕ УБЕЖИЩА</div>
+        <div class="lbl" id="t_bunker_dossier">ДОСЬЕ УБЕЖИЩА</div>
         <h3 id="bunkerTitle" style="margin: 6px 0 4px;">Бункер</h3>
         <p id="bunkerSummary" style="font-size: 13px; color: var(--muted);"></p>
         <div class="bunker-meta" id="bunkerMetaView"></div>
@@ -441,34 +462,34 @@
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3>Лобби игроков</h3>
+          <h3 id="t_lobby_title">Лобби игроков</h3>
           <button class="pill-btn" id="readyBtn" onclick="toggleReady()">Готов</button>
         </div>
         <div id="lobbyView"></div>
       </div>
 
       <div class="card">
-        <div class="lbl">ТАЙМЕР ОБСУЖДЕНИЯ</div>
+        <div class="lbl" id="t_timer_lbl">ТАЙМЕР ОБСУЖДЕНИЯ</div>
         <div class="timer" id="timerView">10:00</div>
         <div class="grid-2">
           <button class="btn btn-outline" onclick="toggleTimer()" id="timerToggleBtn">Старт</button>
-          <button class="btn btn-ghost" onclick="resetRoomTimer()">Сброс</button>
+          <button class="btn btn-ghost" onclick="resetRoomTimer()" id="timerResetBtn">Сброс</button>
         </div>
       </div>
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3>Анкеты игроков</h3>
-          <button class="pill-btn" onclick="addLocalPlayer()">+ Игрок</button>
+          <h3 id="t_cards_title">Анкеты игроков</h3>
+          <button class="pill-btn" id="addPlayerBtn" onclick="addLocalPlayer()">+ Игрок</button>
         </div>
-        <div class="lbl" style="margin-bottom:10px;">Нажми на строку, чтобы скрыть или открыть параметр.</div>
+        <div class="lbl" style="margin-bottom:10px;" id="t_cards_hint">Нажми на строку, чтобы скрыть или открыть параметр.</div>
         <div id="cardsView"></div>
       </div>
 
       <div class="card">
-        <h3 style="margin-bottom: 10px;">Голосование</h3>
+        <h3 style="margin-bottom: 10px;" id="t_vote_title">Голосование</h3>
         <div id="voteView"></div>
-        <button class="btn btn-primary" onclick="kickLeader()" style="margin-top: 8px;">Выгнать лидера</button>
+        <button class="btn btn-primary" id="kickBtn" onclick="kickLeader()" style="margin-top: 8px;">Выгнать лидера</button>
         <p id="kickMsg" class="brand-mini" style="text-align:center; margin-top:10px;"></p>
       </div>
     </section>
@@ -479,6 +500,18 @@
     const SUPABASE_ANON_KEY = "sb_publishable_4g-V99gFcuuzYaNBXs3BSA_wspVI9fo";
     const TABLE_NAME = "Rooms";
     const SESSION_KEY = "bunkerSession_v1";
+    const LANG_KEY = "bunkerLang_v1";
+
+    function detectInitialLang() {
+      try {
+        const saved = localStorage.getItem(LANG_KEY);
+        if (saved === "ru" || saved === "it") return saved;
+      } catch {}
+      const nav = (navigator.language || "").toLowerCase();
+      return nav.startsWith("it") ? "it" : "ru";
+    }
+
+    let currentLang = detectInitialLang();
 
     function createSupabaseClient() {
       const cleanKey = (SUPABASE_ANON_KEY || "").trim();
@@ -505,246 +538,793 @@
     let lobbyMembers = [];
 
     const cfg = { mode: "normal", diff: "15", tone: "mix", time: "10" };
-    const BANK = {
-      serious: [
-        {
-          title: "Ядерная зима",
-          desc: "Температура упала до −40°C, радиация в атмосфере.",
-          cause: "Серия приграничных ударов переросла в глобальный обмен боеголовками после сбоя систем раннего предупреждения.",
-          outside: "Свинцовые облака, постоянный ледяной ветер, радиоактивная пыль и разрушенные электросети.",
-          threat: "Лучевая болезнь, обморожение за минуты и дефицит чистых фильтров."
+
+    const I18N = {
+      ru: {
+        docTitle: "BUNKER — Система выживания",
+        offline: "BUNKER // ОФЛАЙН",
+        noKey: "BUNKER // НЕТ КЛЮЧА",
+        online: "BUNKER // ОНЛАЙН",
+        dbError: "ОШИБКА БД",
+        local: "ЛОКАЛЬНО",
+        menu: "→ Меню",
+        heroPill: "СИСТЕМА ВЫЖИВАНИЯ АКТИВНА",
+        heroSub: "Апокалипсис начался. В убежище войдут только немногие.",
+        playBtn: "⚡ ИГРАТЬ СЕЙЧАС",
+        f1Title: "Генератор сценариев",
+        f1Desc: "Каждая партия собирает уникальный мир, катастрофу, характеристики игроков и исходы.",
+        f2Title: "Party Game",
+        f2Desc: "От 4 до 12 игроков. Подходит для вечера с друзьями, встреч или локальных сессий.",
+        f3Title: "3 тона игры",
+        f3Desc: "Серьёзный, весёлый или микс — от кинематографичного напряжения до абсурда.",
+        accessTag: "// ДОСТУП В БУНКЕР",
+        accessTitle: "Готов войти?",
+        accessSub: "Переживи апокалипсис. Если докажешь, что достоин.",
+        createRoomBtn: "⚡ СОЗДАТЬ КОМНАТУ",
+        joinRoomBtn: "👥 ПРИСОЕДИНИТЬСЯ",
+        yourName: "Твоё имя",
+        namePlaceholder: "Введите имя...",
+        defaultHost: "Игрок 1",
+        defaultGuest: "Гость",
+        defaultPlayer: "Игрок",
+        modeLbl: "Режим игры",
+        modeNormal: "⚡ НОРМАЛЬНЫЙ",
+        modeNormalDesc: "Анкета, история и карта.",
+        modePro: "👑 PRO",
+        modeProDesc: "Полная анкета + факты и карта.",
+        diffLbl: "Сложность",
+        diff5: "Лёгкий",
+        diff15: "Средний",
+        diff30: "Сложный",
+        diff50: "Невозможный",
+        years: "лет",
+        toneLbl: "Тон",
+        toneSerious: "💀 Серьёзный",
+        toneSeriousDesc: "Напряжение и драма",
+        toneFunny: "😄 Весёлый",
+        toneFunnyDesc: "Абсурд и ирония",
+        toneMix: "✨ Микс",
+        toneMixDesc: "База + юмор",
+        timeLbl: "Время обсуждения",
+        min: "мин",
+        back: "Назад",
+        createSubmit: "СОЗДАТЬ",
+        codeLbl: "Код комнаты",
+        joinSubmit: "ВОЙТИ",
+        copyLink: "Скопировать ссылку",
+        copiedLink: "Ссылка скопирована",
+        copyPrompt: "Скопируй ссылку для друга:",
+        apocCause: "ПРИЧИНА КАТАСТРОФЫ",
+        apocOutside: "СНАРУЖИ",
+        apocThreat: "ГЛАВНАЯ УГРОЗА",
+        bunkerDossier: "ДОСЬЕ УБЕЖИЩА",
+        bunkerCap: "ВМЕСТИМОСТЬ",
+        bunkerAuto: "АВТОНОМНОСТЬ",
+        bunkerSys: "СИСТЕМЫ",
+        bunkerSup: "ЗАПАСЫ",
+        bunkerFlaw: "СЛАБОЕ МЕСТО",
+        bunkerRule: "ПРАВИЛО УБЕЖИЩА",
+        lobbyTitle: "Лобби игроков",
+        ready: "Готов",
+        notReady: "Не готов",
+        hostTag: "Хост",
+        outTag: "ВЫБЫЛ",
+        offlineTag: "ОФЛАЙН",
+        readyTag: "ГОТОВ",
+        onlineTag: "В СЕТИ",
+        waitingPlayers: "Ожидание игроков...",
+        timerLbl: "ТАЙМЕР ОБСУЖДЕНИЯ",
+        start: "Старт",
+        pause: "Пауза",
+        reset: "Сброс",
+        cardsTitle: "Анкеты игроков",
+        addPlayer: "+ Игрок",
+        cardsHint: "Нажми на строку, чтобы скрыть или открыть параметр.",
+        paramsCount: "параметров",
+        voteTitle: "Голосование",
+        kickBtn: "Выгнать лидера",
+        needVotes: "Сначала начисли голоса.",
+        tieMsg: "Ничья — нужен переголос.",
+        kickedMsg: (name) => `${name} выбывает.`,
+        needCodeAlert: "Введи код комнаты, например BNK-1234.",
+        roomNotFoundAlert: "Комната не найдена. Проверь код, ключ Supabase и таблицу Rooms.",
+        traitLabels: {
+          role: "Профессия",
+          health: "Здоровье",
+          age: "Возраст",
+          gender: "Пол",
+          exp: "Стаж работы",
+          hobby: "Хобби",
+          phobia: "Фобия",
+          bag: "Багаж",
+          backstory: "Предыстория",
+          fact1: "Факт 1",
+          fact2: "Факт 2",
+          special: "Особая карта"
         },
-        {
-          title: "Грибковая пандемия",
-          desc: "Споры поражают дыхательные пути вне герметичных фильтров.",
-          cause: "Мутация почвенного мицелия в тающей вечной мерзлоте ускорилась из-за промышленных выбросов.",
-          outside: "Туманные города, заросшие магистрали и заражённые животные-переносчики.",
-          threat: "Мгновенное заражение при разгерметизации шлюза и поражение лёгких."
+        genders: ["Мужчина", "Женщина"],
+        yearsList: ["19 лет", "23 года", "27 лет", "31 год", "35 лет", "42 года", "49 лет", "56 лет", "63 года", "68 лет"],
+        expList: ["Нет опыта", "1 год", "3 года", "5 лет", "8 лет", "12 лет", "17 лет", "25 лет"],
+        scenarios: {
+          serious: [
+            {
+              title: "Ядерная зима",
+              desc: "Температура упала до −40°C, радиация в атмосфере.",
+              cause: "Серия приграничных ударов переросла в глобальный обмен боеголовками после сбоя систем раннего предупреждения.",
+              outside: "Свинцовые облака, постоянный ледяной ветер, радиоактивная пыль и разрушенные электросети.",
+              threat: "Лучевая болезнь, обморожение за минуты и дефицит чистых фильтров."
+            },
+            {
+              title: "Грибковая пандемия",
+              desc: "Споры поражают дыхательные пути вне герметичных фильтров.",
+              cause: "Мутация почвенного мицелия в тающей вечной мерзлоте ускорилась из-за промышленных выбросов.",
+              outside: "Туманные города, заросшие магистрали и заражённые животные-переносчики.",
+              threat: "Мгновенное заражение при разгерметизации шлюза и поражение лёгких."
+            },
+            {
+              title: "Остановка Гольфстрима",
+              desc: "Планета замерзает, привычные экосистемы разрушены.",
+              cause: "Резкое опреснение Северной Атлантики из-за таяния ледников нарушило океанские течения.",
+              outside: "Штормовые приливы, паковый лёд в южных широтах и гибель урожаев.",
+              threat: "Многолетний голод, нехватка топлива и миграционные конфликты."
+            },
+            {
+              title: "Синтетический мор",
+              desc: "Нано-агенты разрушают органические материалы и электронику.",
+              cause: "Экспериментальный биополимер для очистки океанов вышел из-под контроля лабораторий.",
+              outside: "Ржавеющие конструкции, липкая серая взвесь и неработающий транспорт.",
+              threat: "Отказ медтехники и быстрое гниение продовольствия."
+            }
+          ],
+          funny: [
+            {
+              title: "Нашествие умных тостеров",
+              desc: "Бытовая техника объединилась и блокирует выходы из ТЦ.",
+              cause: "Обновление прошивки облачного ИИ перепутало протокол экономии энергии с объявлением войны людям.",
+              outside: "Баррикады из холодильников, сирены роботов-пылесосов и хор перегретых микроволновок.",
+              threat: "Ожоги хлебными крошками и тотальная отмена завтраков."
+            },
+            {
+              title: "Глобальный сбой Wi-Fi",
+              desc: "Люди забыли базовые навыки и впали в панику.",
+              cause: "Крупнейший подводный кабель перегрызла стая кабельных бобров, а спутники ушли на перезагрузку.",
+              outside: "Пробки из зависших самокатов, очереди к розеткам и споры о том, как разжечь костёр.",
+              threat: "Экзистенциальный кризис и нехватка мемов."
+            },
+            {
+              title: "Бунт голубей",
+              desc: "Птицы координируются и атакуют всех, у кого нет семечек.",
+              cause: "Секретный эксперимент по дрессировке курьеров дал сбой после падения грузовика с энергетиками.",
+              outside: "Плотные эскадрильи на крышах, заминированные капоты и патрули у пекарен.",
+              threat: "Воздушные налёты и стратегический дефицит булок."
+            },
+            {
+              title: "Атака гигантских кабачков",
+              desc: "Мутировавшие овощи за ночь перекрыли дороги и дворы.",
+              cause: "Просроченное удобрение из закрытой теплицы попало в городскую ливнёвку.",
+              outside: "Катящиеся по улицам тыквы и кабачки размером с автобус.",
+              threat: "Обязательное рагу на ближайшие десять лет."
+            }
+          ],
+          mix: [
+            {
+              title: "Солнечный шторм",
+              desc: "Электроника сгорела, но бункер держит автономный контур.",
+              cause: "Экстремальный корональный выброс на Солнце накрыл магнитосферу Земли без предупреждения.",
+              outside: "Яркие полярные сияния над экватором, мёртвые спутники и тишина в эфире.",
+              threat: "Потеря связи, сбои навигации и перегрев резервных батарей."
+            },
+            {
+              title: "Синтетический туман",
+              desc: "Облако меняет гравитацию в отдельных районах.",
+              cause: "Авария на орбитальном испытательном полигоне распылила нестабильное полевое вещество.",
+              outside: "Плавающие обломки асфальта, непредсказуемые воздушные карманы и странное эхо.",
+              threat: "Травмы при выходе наружу и потеря грузов."
+            },
+            {
+              title: "Побег из зоолаборатории",
+              desc: "В городе поселились очень умные и наглые еноты.",
+              cause: "Отключение замков во время шторма позволило подопытным открыть остальные вольеры.",
+              outside: "Взломанные продуктовые киоски, разобранные замки и ночные засады.",
+              threat: "Кража припасов и саботаж вентиляции."
+            },
+            {
+              title: "Кислотные дожди эпохи «Неон»",
+              desc: "Осадки оставляют светящиеся ожоги и разъедают металл.",
+              cause: "Выброс промышленных реагентов после серии землетрясений в химкластере.",
+              outside: "Шипящие лужи, дымящиеся крыши и плотный жёлтый смог.",
+              threat: "Коррозия шлюзов и повреждение скафандров."
+            }
+          ]
         },
-        {
-          title: "Остановка Гольфстрима",
-          desc: "Планета замерзает, привычные экосистемы разрушены.",
-          cause: "Резкое опреснение Северной Атлантики из-за таяния ледников нарушило океанские течения.",
-          outside: "Штормовые приливы, паковый лёд в южных широтах и гибель урожаев.",
-          threat: "Многолетний голод, нехватка топлива и миграционные конфликты."
+        bunkers: [
+          {
+            name: "Бункер «Кедр-7»",
+            summary: "Бывший узел связи на глубине 80 метров с прочным гермоконтуром.",
+            capacity: "6–8 человек",
+            autonomy: "15 лет (при экономии)",
+            systems: "Геотермальная ТЭЦ, угольные фильтры",
+            supplies: "Сухпайки, гидропоника, медблок",
+            flaw: "Подтекает дренаж в нижнем отсеке",
+            rule: "Любой конфликт у реактора решается голосованием."
+          },
+          {
+            name: "Убежище «Метро-19»",
+            summary: "Переоборудованный технический тоннель с собственной скважиной.",
+            capacity: "5–9 человек",
+            autonomy: "12 лет",
+            systems: "Дизель + солнечные коллекторы",
+            supplies: "Консервы, фильтры воды, мастерская",
+            flaw: "Мало места для изоляции больных",
+            rule: "Лишний багаж остаётся за вторым шлюзом."
+          },
+          {
+            name: "Комплекс «Атлант-М»",
+            summary: "Научный отсек с теплицей, но ограниченным ресурсом генераторов.",
+            capacity: "4–7 человек",
+            autonomy: "20 лет (по расчётам)",
+            systems: "Замкнутый цикл О2, биореактор",
+            supplies: "Семена, реагенты, архив карт",
+            flaw: "Капризная автоматика шлюза",
+            rule: "Специалисты по ремонту имеют приоритет в сменах."
+          },
+          {
+            name: "Станция «Тишина-3»",
+            summary: "Горный каземат с толстыми стенами и скромным складом.",
+            capacity: "6–10 человек",
+            autonomy: "8 лет",
+            systems: "Ручная вентиляция + малый АКБ",
+            supplies: "Крупы, аптечка, радиомаяк",
+            flaw: "Постоянный холод ниже +11°C",
+            rule: "Каждый обязан отработать смену на насосах."
+          }
+        ],
+        roles: [
+          "Хирург", "Инженер-электрик", "Агроном", "Повар", "Радист", "Психолог",
+          "Сварщик", "Биолог", "Вирусолог", "Архитектор", "Спасатель МЧС", "Автомеханик",
+          "Ветеринар", "Водопроводчик", "Фермер", "Химик", "Юрист", "Учитель",
+          "Фармацевт", "Металлург", "Кинолог", "Пилот вертолёта", "Строитель", "Пожарный",
+          "Программист", "Дизайнер интерьеров", "Фитнес-тренер", "Охранник", "Бармен", "Блогер"
+        ],
+        health: [
+          "Идеально здоров (100%)",
+          "Здоров, но низкая выносливость (85%)",
+          "Близорукость −3 (80%)",
+          "Аллергия на пыль и плесень (75%)",
+          "Хроническая бессонница (75%)",
+          "Астма средней тяжести (60%)",
+          "Старая травма плеча (70%)",
+          "Язва желудка (65%)",
+          "Мигрени при стрессе (70%)",
+          "Проблемы со спиной (60%)",
+          "Сахарный диабет 2 типа (55%)",
+          "Артрит кистей (65%)",
+          "Иммунодефицит (45%)",
+          "Тяжёлая одышка (50%)",
+          "Здоровый, но сильный недосып (80%)"
+        ],
+        hobbies: [
+          "Рыбалка и вязка узлов", "Выращивание микрозелени", "Ремонт старой техники",
+          "Стрельба из лука", "Кулинария из остатков", "Йога и дыхательные практики",
+          "Чтение справочников по выживанию", "Шитьё и ремонт одежды", "Деревообработка",
+          "Настольные игры и блеф", "Бег на длинные дистанции", "Пчеловодство",
+          "Астрономия", "Фотография", "Сбор грибов и трав", "Вокал и гитара"
+        ],
+        phobias: [
+          "Клаустрофобия (страх замкнутых пространств)",
+          "Арахнофобия (пауки)",
+          "Никтофобия (темнота)",
+          "Акрофобия (высота)",
+          "Гемофобия (вид крови)",
+          "Гермофобия (микробы и грязь)",
+          "Агорафобия (открытые пространства)",
+          "Социофобия (тяжело в коллективе)",
+          "Танатофобия (паника при мысли о смерти)",
+          "Акустикофобия (громкие звуки)",
+          "Нет фобий"
+        ],
+        bag: [
+          "Аптечка с антибиотиками", "Мультитул", "Фильтр для воды", "Набор семян овощей",
+          "Фонарик на динамо-машине", "Коробка консервов", "Спальный мешок",
+          "Радиоприёмник на батарейках", "Набор инструментов", "Книга по медицине",
+          "Огниво и сухой спирт", "Упаковка скотча и паракорда", "Компас и карта", "Тёплое термобельё"
+        ],
+        facts1: [
+          "Умеет чинить дизельные генераторы",
+          "В детстве пережил землетрясение",
+          "Ведёт подробный дневник наблюдений",
+          "Знает азбуку Морзе и радиосвязь",
+          "Умеет ориентироваться по звёздам",
+          "Проходил курсы первой помощи",
+          "Умеет заваривать медные трубы без протечек",
+          "Два года жил в автономном доме в горах",
+          "Отлично разбирается в шифрах и замках",
+          "Умеет выращивать грибы в темноте",
+          "Знает съедобные растения средней полосы",
+          "Имеет допуск к работе с высоковольтными щитами",
+          "Умеет оказывать помощь при переломах в полевых условиях",
+          "Собирал радиопередатчики из деталей старых ТВ",
+          "Спокойно переносит 36 часов без сна",
+          "Умеет делать мыло и антисептик из золы",
+          "Опыт работы в шахте более 5 лет",
+          "Знает, как перезапускать заклинившие клапаны"
+        ],
+        facts2: [
+          "Спрятал запас батареек",
+          "Бывший волонтёр МЧС",
+          "Не спит больше 4 часов подряд",
+          "Отлично готовит на примусе",
+          "Говорит на трёх языках",
+          "Знает, где поблизости есть склад с едой",
+          "Умеет шить прочные заплаты из брезента",
+          "Вёл переговоры в кризисных ситуациях",
+          "Знает устройство противогазов старого образца",
+          "Умеет консервировать мясо и овощи без автоклава",
+          "Имеет опыт работы на гидростанции",
+          "Умеет определять погоду по давлению и облакам",
+          "Хранит копию топографических карт района",
+          "Умеет разнимать драки без оружия",
+          "Быстро находит утечки газа на слух",
+          "Знает основы психологии замкнутых коллективов",
+          "Умеет паять платы в полевых условиях",
+          "Однажды вывел группу из леса ночью"
+        ],
+        specialCards: [
+          "Двойной голос: ваш голос при изгнании считается за два",
+          "Обмен багажом: поменяйтесь багажом с любым игроком",
+          "Иммунитет: вас нельзя выгнать в текущем раунде",
+          "Рентген: откройте любую скрытую черту любого игрока",
+          "Второй шанс: отмените решение об изгнании один раз",
+          "Лечение: улучшите здоровье любого игрока до «Идеально здоров (100%)»"
+        ],
+        backstoryTemplates: [
+          (p) => `До катастрофы ${p.age.toLowerCase()} ${p.role.toLowerCase()} работал(а) по специальности (${p.exp}). Когда всё началось, спас(ла)ся благодаря привычке «${p.hobby}». Но в стрессе мешает ${p.phobia.toLowerCase()}.`,
+          (p) => `Всю жизнь был(а) известен(на) как ${p.role.toLowerCase()} с характером. На свободе увлекался(лась) темой «${p.hobby}», поэтому в бункер тащил(а) именно «${p.bag}». Главный секрет — ${p.fact1.toLowerCase()}.`,
+          (p) => `Обычный день оборвался посреди смены. С собой был только «${p.bag}», а опыт (${p.exp}) помог добраться до входа. Теперь приходится уживаться с людьми, скрывая ${p.phobia.toLowerCase()}.`
+        ]
+      },
+      it: {
+        docTitle: "BUNKER — Sistema di sopravvivenza",
+        offline: "BUNKER // OFFLINE",
+        noKey: "BUNKER // CHIAVE MANCANTE",
+        online: "BUNKER // ONLINE",
+        dbError: "ERRORE DB",
+        local: "LOCALE",
+        menu: "→ Menu",
+        heroPill: "SISTEMA DI SOPRAVVIVENZA ATTIVO",
+        heroSub: "L'apocalisse è iniziata. Solo pochi entreranno nel rifugio.",
+        playBtn: "⚡ GIOCA ORA",
+        f1Title: "Generatore di scenari",
+        f1Desc: "Ogni partita crea un mondo unico, una catastrofe, tratti dei giocatori e finali.",
+        f2Title: "Party Game",
+        f2Desc: "Da 4 a 12 giocatori. Ideale per serate con amici, incontri o sessioni locali.",
+        f3Title: "3 toni di gioco",
+        f3Desc: "Serio, ironico o mix — dalla tensione cinematografica all'assurdo.",
+        accessTag: "// ACCESSO AL BUNKER",
+        accessTitle: "Pronto a entrare?",
+        accessSub: "Sopravvivi all'apocalisse. Se dimostri di meritarlo.",
+        createRoomBtn: "⚡ CREA STANZA",
+        joinRoomBtn: "👥 UNISCITI",
+        yourName: "Il tuo nome",
+        namePlaceholder: "Inserisci il nome...",
+        defaultHost: "Giocatore 1",
+        defaultGuest: "Ospite",
+        defaultPlayer: "Giocatore",
+        modeLbl: "Modalità di gioco",
+        modeNormal: "⚡ NORMALE",
+        modeNormalDesc: "Scheda, storia e carta.",
+        modePro: "👑 PRO",
+        modeProDesc: "Scheda completa + fatti e carta.",
+        diffLbl: "Difficoltà",
+        diff5: "Facile",
+        diff15: "Media",
+        diff30: "Difficile",
+        diff50: "Impossibile",
+        years: "anni",
+        toneLbl: "Tono",
+        toneSerious: "💀 Serio",
+        toneSeriousDesc: "Tensione e dramma",
+        toneFunny: "😄 Ironico",
+        toneFunnyDesc: "Assurdo e satira",
+        toneMix: "✨ Mix",
+        toneMixDesc: "Base + umorismo",
+        timeLbl: "Tempo di discussione",
+        min: "min",
+        back: "Indietro",
+        createSubmit: "CREA",
+        codeLbl: "Codice stanza",
+        joinSubmit: "ENTRA",
+        copyLink: "Copia link",
+        copiedLink: "Link copiato",
+        copyPrompt: "Copia il link per l'amico:",
+        apocCause: "CAUSA DELLA CATASTROFE",
+        apocOutside: "ALL'ESTERNO",
+        apocThreat: "MINACCIA PRINCIPALE",
+        bunkerDossier: "DOSSIER DEL RIFUGIO",
+        bunkerCap: "CAPIENZA",
+        bunkerAuto: "AUTONOMIA",
+        bunkerSys: "SISTEMI",
+        bunkerSup: "SCORTE",
+        bunkerFlaw: "PUNTO DEBOLE",
+        bunkerRule: "REGOLA DEL RIFUGIO",
+        lobbyTitle: "Lobby giocatori",
+        ready: "Pronto",
+        notReady: "Non pronto",
+        hostTag: "Host",
+        outTag: "ELIMINATO",
+        offlineTag: "OFFLINE",
+        readyTag: "PRONTO",
+        onlineTag: "ONLINE",
+        waitingPlayers: "In attesa di giocatori...",
+        timerLbl: "TIMER DISCUSSIONE",
+        start: "Avvia",
+        pause: "Pausa",
+        reset: "Reset",
+        cardsTitle: "Schede giocatori",
+        addPlayer: "+ Giocatore",
+        cardsHint: "Tocca una riga per nascondere o mostrare il parametro.",
+        paramsCount: "parametri",
+        voteTitle: "Votazione",
+        kickBtn: "Espelli il leader",
+        needVotes: "Assegna prima dei voti.",
+        tieMsg: "Pareggio — serve una nuova votazione.",
+        kickedMsg: (name) => `${name} viene espulso.`,
+        needCodeAlert: "Inserisci un codice stanza, ad esempio BNK-1234.",
+        roomNotFoundAlert: "Stanza non trovata. Controlla codice, chiave Supabase e tabella Rooms.",
+        traitLabels: {
+          role: "Professione",
+          health: "Salute",
+          age: "Età",
+          gender: "Genere",
+          exp: "Esperienza",
+          hobby: "Hobby",
+          phobia: "Fobia",
+          bag: "Bagaglio",
+          backstory: "Retroscena",
+          fact1: "Fatto 1",
+          fact2: "Fatto 2",
+          special: "Carta speciale"
         },
-        {
-          title: "Синтетический мор",
-          desc: "Нано-агенты разрушают органические материалы и электронику.",
-          cause: "Экспериментальный биополимер для очистки океанов вышел из-под контроля лабораторий.",
-          outside: "Ржавеющие конструкции, липкая серая взвесь и неработающий транспорт.",
-          threat: "Отказ медтехники и быстрое гниение продовольствия."
-        }
-      ],
-      funny: [
-        {
-          title: "Нашествие умных тостеров",
-          desc: "Бытовая техника объединилась и блокирует выходы из ТЦ.",
-          cause: "Обновление прошивки облачного ИИ перепутало протокол экономии энергии с объявлением войны людям.",
-          outside: "Баррикады из холодильников, сирены роботов-пылесосов и хор перегретых микроволновок.",
-          threat: "Ожоги хлебными крошками и тотальная отмена завтраков."
+        genders: ["Uomo", "Donna"],
+        yearsList: ["19 anni", "23 anni", "27 anni", "31 anni", "35 anni", "42 anni", "49 anni", "56 anni", "63 anni", "68 anni"],
+        expList: ["Nessuna esperienza", "1 anno", "3 anni", "5 anni", "8 anni", "12 anni", "17 anni", "25 anni"],
+        scenarios: {
+          serious: [
+            {
+              title: "Inverno nucleare",
+              desc: "Temperatura scesa a −40°C, radiazioni nell'atmosfera.",
+              cause: "Una serie di attacchi di confine è degenerata in uno scambio globale di testate dopo un guasto all'allerta precoce.",
+              outside: "Nubi di piombo, vento gelido costante, polvere radioattiva e reti elettriche distrutte.",
+              threat: "Malattia da radiazioni, congelamento in pochi minuti e carenza di filtri puliti."
+            },
+            {
+              title: "Pandemia fungina",
+              desc: "Le spore colpiscono le vie respiratorie fuori dai filtri ermetici.",
+              cause: "Una mutazione del micelio nel permafrost in scioglimento si è accelerata a causa di emissioni industriali.",
+              outside: "Città nella nebbia, autostrade invase dalla vegetazione e animali vettori infetti.",
+              threat: "Contagio immediato alla depressurizzazione della camera stagna e danni polmonari."
+            },
+            {
+              title: "Blocco della Corrente del Golfo",
+              desc: "Il pianeta si congela, gli ecosistemi abituali sono collassati.",
+              cause: "La rapida dissalazione del Nord Atlantico per lo scioglimento dei ghiacci ha interrotto le correnti oceaniche.",
+              outside: "Mareggiate estreme, banchisa alle basse latitudini e raccolti perduti.",
+              threat: "Carestia pluriennale, scarsità di carburante e conflitti migratori."
+            },
+            {
+              title: "Morbo sintetico",
+              desc: "Nano-agenti degradano materiali organici ed elettronica.",
+              cause: "Un biopolimero sperimentale per ripulire gli oceani è sfuggito al controllo dei laboratori.",
+              outside: "Strutture arrugginite, sospensione grigia appiccicosa e trasporti fermi.",
+              threat: "Guasto delle apparecchiature mediche e rapida putrefazione dei viveri."
+            }
+          ],
+          funny: [
+            {
+              title: "Invasione di tostapane intelligenti",
+              desc: "Gli elettrodomestici si sono alleati e bloccano le uscite del centro commerciale.",
+              cause: "Un aggiornamento del firmware IA ha confuso il risparmio energetico con una dichiarazione di guerra.",
+              outside: "Barricate di frigoriferi, sirene di robot aspirapolvere e cori di microonde surriscaldati.",
+              threat: "Ustioni da briciole e abolizione totale della colazione."
+            },
+            {
+              title: "Blackout globale del Wi-Fi",
+              desc: "Tutti hanno dimenticato le abilità base e sono nel panico.",
+              cause: "Il cavo sottomarino principale è stato rosicchiato da castori tecnologici e i satelliti sono in riavvio.",
+              outside: "Code di monopattini bloccati, file alle prese elettriche e dibattiti su come accendere un fuoco.",
+              threat: "Crisi esistenziale e carenza di meme."
+            },
+            {
+              title: "Rivolta dei piccioni",
+              desc: "I volatili si coordinano e attaccano chiunque non abbia semi.",
+              cause: "Un esperimento segreto sui corrieri è fallito dopo il ribaltamento di un furgone di energy drink.",
+              outside: "Squadriglie sui tetti, cofani presidiati e posti di blocco davanti ai forni.",
+              threat: "Raid aerei e penuria strategica di focacce."
+            },
+            {
+              title: "Attacco delle zucchine giganti",
+              desc: "Ortaggi mutati hanno bloccato strade e cortili in una notte.",
+              cause: "Un fertilizzante scaduto di una serra chiusa è finito nelle fogne cittadine.",
+              outside: "Zucche e zucchine grandi come autobus che rotolano sull'asfalto.",
+              threat: "Ratatouille obbligatoria per i prossimi dieci anni."
+            }
+          ],
+          mix: [
+            {
+              title: "Tempesta solare",
+              desc: "L'elettronica è bruciata, ma il bunker mantiene il circuito autonomo.",
+              cause: "Un'espulsione coronale estrema ha colpito la magnetosfera terrestre senza preavviso.",
+              outside: "Aurore sull'equatore, satelliti muti e silenzio radio.",
+              threat: "Perdita delle comunicazioni, errori di navigazione e surriscaldamento delle batterie."
+            },
+            {
+              title: "Nebbia sintetica",
+              desc: "Una nube altera la gravità in alcune zone.",
+              cause: "Un incidente in un poligono orbitale ha disperso una sostanza di campo instabile.",
+              outside: "Frammenti d'asfalto sospesi, sacche d'aria imprevedibili e strani echi.",
+              threat: "Traumi durante le uscite e perdita del carico."
+            },
+            {
+              title: "Fuga dal biolaboratorio",
+              desc: "In città vivono procioni furbissimi e sfacciati.",
+              cause: "Il blocco delle serrature durante una tempesta ha liberato gli esemplari test.",
+              outside: "Chioschi forzati, lucchetti smontati e imboscate notturne.",
+              threat: "Furto di scorte e sabotaggio della ventilazione."
+            },
+            {
+              title: "Piogge acide «Neon»",
+              desc: "Le precipitazioni lasciano ustioni luminose e corrodono il metallo.",
+              cause: "Rilascio di reagenti industriali dopo una serie di scosse nel polo chimico.",
+              outside: "Pozze sfrigolanti, tetti fumanti e smog giallo compatto.",
+              threat: "Corrosione delle paratie e danni alle tute."
+            }
+          ]
         },
-        {
-          title: "Глобальный сбой Wi-Fi",
-          desc: "Люди забыли базовые навыки и впали в панику.",
-          cause: "Крупнейший подводный кабель перегрызла стая кабельных бобров, а спутники ушли на перезагрузку.",
-          outside: "Пробки из зависших самокатов, очереди к розеткам и споры о том, как разжечь костёр.",
-          threat: "Экзистенциальный кризис и нехватка мемов."
-        },
-        {
-          title: "Бунт голубей",
-          desc: "Птицы координируются и атакуют всех, у кого нет семечек.",
-          cause: "Секретный эксперимент по дрессировке курьеров дал сбой после падения грузовика с энергетиками.",
-          outside: "Плотные эскадрильи на крышах, заминированные капоты и патрули у пекарен.",
-          threat: "Воздушные налёты и стратегический дефицит булок."
-        },
-        {
-          title: "Атака гигантских кабачков",
-          desc: "Мутировавшие овощи за ночь перекрыли дороги и дворы.",
-          cause: "Просроченное удобрение из закрытой теплицы попало в городскую ливнёвку.",
-          outside: "Катящиеся по улицам тыквы и кабачки размером с автобус.",
-          threat: "Обязательное рагу на ближайшие десять лет."
-        }
-      ],
-      mix: [
-        {
-          title: "Солнечный шторм",
-          desc: "Электроника сгорела, но бункер держит автономный контур.",
-          cause: "Экстремальный корональный выброс на Солнце накрыл магнитосферу Земли без предупреждения.",
-          outside: "Яркие полярные сияния над экватором, мёртвые спутники и тишина в эфире.",
-          threat: "Потеря связи, сбои навигации и перегрев резервных батарей."
-        },
-        {
-          title: "Синтетический туман",
-          desc: "Облако меняет гравитацию в отдельных районах.",
-          cause: "Авария на орбитальном испытательном полигоне распылила нестабильное полевое вещество.",
-          outside: "Плавающие обломки асфальта, непредсказуемые воздушные карманы и странное эхо.",
-          threat: "Травмы при выходе наружу и потеря грузов."
-        },
-        {
-          title: "Побег из зоолаборатории",
-          desc: "В городе поселились очень умные и наглые еноты.",
-          cause: "Отключение замков во время шторма позволило подопытным открыть остальные вольеры.",
-          outside: "Взломанные продуктовые киоски, разобранные замки и ночные засады.",
-          threat: "Кража припасов и саботаж вентиляции."
-        },
-        {
-          title: "Кислотные дожди эпохи «Неон»",
-          desc: "Осадки оставляют светящиеся ожоги и разъедают металл.",
-          cause: "Выброс промышленных реагентов после серии землетрясений в химкластере.",
-          outside: "Шипящие лужи, дымящиеся крыши и плотный жёлтый смог.",
-          threat: "Коррозия шлюзов и повреждение скафандров."
-        }
-      ],
-      bunkers: [
-        {
-          name: "Бункер «Кедр-7»",
-          summary: "Бывший узел связи на глубине 80 метров с прочным гермоконтуром.",
-          capacity: "6–8 человек",
-          autonomy: "15 лет (при экономии)",
-          systems: "Геотермальная ТЭЦ, угольные фильтры",
-          supplies: "Сухпайки, гидропоника, медблок",
-          flaw: "Подтекает дренаж в нижнем отсеке",
-          rule: "Любой конфликт у реактора решается голосованием."
-        },
-        {
-          name: "Убежище «Метро-19»",
-          summary: "Переоборудованный технический тоннель с собственной скважиной.",
-          capacity: "5–9 человек",
-          autonomy: "12 лет",
-          systems: "Дизель + солнечные коллекторы",
-          supplies: "Консервы, фильтры воды, мастерская",
-          flaw: "Мало места для изоляции больных",
-          rule: "Лишний багаж остаётся за вторым шлюзом."
-        },
-        {
-          name: "Комплекс «Атлант-М»",
-          summary: "Научный отсек с теплицей, но ограниченным ресурсом генераторов.",
-          capacity: "4–7 человек",
-          autonomy: "20 лет (по расчётам)",
-          systems: "Замкнутый цикл О2, биореактор",
-          supplies: "Семена, реагенты, архив карт",
-          flaw: "Капризная автоматика шлюза",
-          rule: "Специалисты по ремонту имеют приоритет в сменах."
-        },
-        {
-          name: "Станция «Тишина-3»",
-          summary: "Горный каземат с толстыми стенами и скромным складом.",
-          capacity: "6–10 человек",
-          autonomy: "8 лет",
-          systems: "Ручная вентиляция + малый АКБ",
-          supplies: "Крупы, аптечка, радиомаяк",
-          flaw: "Постоянный холод ниже +11°C",
-          rule: "Каждый обязан отработать смену на насосах."
-        }
-      ],
-      roles: [
-        "Хирург", "Инженер-электрик", "Агроном", "Повар", "Радист", "Психолог",
-        "Сварщик", "Биолог", "Вирусолог", "Архитектор", "Спасатель МЧС", "Автомеханик",
-        "Ветеринар", "Водопроводчик", "Фермер", "Химик", "Юрист", "Учитель",
-        "Фармацевт", "Металлург", "Кинолог", "Пилот вертолёта", "Строитель", "Пожарный",
-        "Программист", "Дизайнер интерьеров", "Фитнес-тренер", "Охранник", "Бармен", "Блогер"
-      ],
-      health: [
-        "Идеально здоров (100%)",
-        "Здоров, но низкая выносливость (85%)",
-        "Близорукость −3 (80%)",
-        "Аллергия на пыль и плесень (75%)",
-        "Хроническая бессонница (75%)",
-        "Астма средней тяжести (60%)",
-        "Старая травма плеча (70%)",
-        "Язва желудка (65%)",
-        "Мигрени при стрессе (70%)",
-        "Проблемы со спиной (60%)",
-        "Сахарный диабет 2 типа (55%)",
-        "Артрит кистей (65%)",
-        "Иммунодефицит (45%)",
-        "Тяжёлая одышка (50%)",
-        "Здоровый, но сильный недосып (80%)"
-      ],
-      ages: ["19 лет", "23 года", "27 лет", "31 год", "35 лет", "42 года", "49 лет", "56 лет", "63 года", "68 лет"],
-      genders: ["Мужчина", "Женщина"],
-      experience: ["Нет опыта", "1 год", "3 года", "5 лет", "8 лет", "12 лет", "17 лет", "25 лет"],
-      hobbies: [
-        "Рыбалка и вязка узлов", "Выращивание микрозелени", "Ремонт старой техники",
-        "Стрельба из лука", "Кулинария из остатков", "Йога и дыхательные практики",
-        "Чтение справочников по выживанию", "Шитьё и ремонт одежды", "Деревообработка",
-        "Настольные игры и блеф", "Бег на длинные дистанции", "Пчеловодство",
-        "Астрономия", "Фотография", "Сбор грибов и трав", "Вокал и гитара"
-      ],
-      phobias: [
-        "Клаустрофобия (страх замкнутых пространств)",
-        "Арахнофобия (пауки)",
-        "Никтофобия (темнота)",
-        "Акрофобия (высота)",
-        "Гемофобия (вид крови)",
-        "Гермофобия (микробы и грязь)",
-        "Агорафобия (открытые пространства)",
-        "Социофобия (тяжело в коллективе)",
-        "Танатофобия (паника при мысли о смерти)",
-        "Акустикофобия (громкие звуки)",
-        "Нет фобий"
-      ],
-      bag: [
-        "Аптечка с антибиотиками", "Мультитул", "Фильтр для воды", "Набор семян овощей",
-        "Фонарик на динамо-машине", "Коробка консервов", "Спальный мешок",
-        "Радиоприёмник на батарейках", "Набор инструментов", "Книга по медицине",
-        "Огниво и сухой спирт", "Упаковка скотча и паракорда", "Компас и карта", "Тёплое термобельё"
-      ],
-      facts1: [
-        "Умеет чинить дизельные генераторы",
-        "В детстве пережил землетрясение",
-        "Ведёт подробный дневник наблюдений",
-        "Знает азбуку Морзе и радиосвязь",
-        "Умеет ориентироваться по звёздам",
-        "Проходил курсы первой помощи",
-        "Умеет заваривать медные трубы без протечек",
-        "Два года жил в автономном доме в горах",
-        "Отлично разбирается в шифрах и замках",
-        "Умеет выращивать грибы в темноте",
-        "Знает съедобные растения средней полосы",
-        "Имеет допуск к работе с высоковольтными щитами",
-        "Умеет оказывать помощь при переломах в полевых условиях",
-        "Собирал радиопередатчики из деталей старых ТВ",
-        "Спокойно переносит 36 часов без сна",
-        "Умеет делать мыло и антисептик из золы",
-        "Опыт работы в шахте более 5 лет",
-        "Знает, как перезапускать заклинившие клапаны"
-      ],
-      facts2: [
-        "Спрятал запас батареек",
-        "Бывший волонтёр МЧС",
-        "Не спит больше 4 часов подряд",
-        "Отлично готовит на примусе",
-        "Говорит на трёх языках",
-        "Знает, где поблизости есть склад с едой",
-        "Умеет шить прочные заплаты из брезента",
-        "Вёл переговоры в кризисных ситуациях",
-        "Знает устройство противогазов старого образца",
-        "Умеет консервировать мясо и овощи без автоклава",
-        "Имеет опыт работы на гидростанции",
-        "Умеет определять погоду по давлению и облакам",
-        "Хранит копию топографических карт района",
-        "Умеет разнимать драки без оружия",
-        "Быстро находит утечки газа на слух",
-        "Знает основы психологии замкнутых коллективов",
-        "Умеет паять платы в полевых условиях",
-        "Однажды вывел группу из леса ночью"
-      ],
-      specialCards: [
-        "Двойной голос: ваш голос при изгнании считается за два",
-        "Обмен багажом: поменяйтесь багажом с любым игроком",
-        "Иммунитет: вас нельзя выгнать в текущем раунде",
-        "Рентген: откройте любую скрытую черту любого игрока",
-        "Второй шанс: отмените решение об изгнании один раз",
-        "Лечение: улучшите здоровье любого игрока до «Идеально здоров (100%)»"
-      ],
-      backstoryTemplates: [
-        (p) => `До катастрофы ${p.age.toLowerCase()} ${p.role.toLowerCase()} работал(а) по специальности (${p.exp}). Когда всё началось, спас(ла)ся благодаря привычке «${p.hobby}». Но в стрессе мешает ${p.phobia.toLowerCase()}.`,
-        (p) => `Всю жизнь был(а) известен(на) как ${p.role.toLowerCase()} с характером. На свободе увлекался(лась) темой «${p.hobby}», поэтому в бункер тащил(а) именно «${p.bag}». Главный секрет — ${p.fact1.toLowerCase()}.`,
-        (p) => `Обычный день оборвался посреди смены. С собой был только «${p.bag}», а опыт (${p.exp}) помог добраться до входа. Теперь приходится уживаться с людьми, скрывая ${p.phobia.toLowerCase()}.`
-      ]
+        bunkers: [
+          {
+            name: "Bunker «Cedro-7»",
+            summary: "Ex nodo di comunicazione a 80 metri di profondità con involucro ermetico.",
+            capacity: "6–8 persone",
+            autonomy: "15 anni (con risparmio)",
+            systems: "Centrale geotermica, filtri a carbone",
+            supplies: "Razioni, idroponica, infermeria",
+            flaw: "Perdita di drenaggio nel settore inferiore",
+            rule: "Ogni conflitto al reattore si risolve con il voto."
+          },
+          {
+            name: "Rifugio «Metro-19»",
+            summary: "Galleria tecnica riconvertita con pozzo privato.",
+            capacity: "5–9 persone",
+            autonomy: "12 anni",
+            systems: "Diesel + collettori solari",
+            supplies: "Scatoleame, filtri acqua, officina",
+            flaw: "Spazio ridotto per isolare i malati",
+            rule: "Il bagaglio in eccesso resta oltre la seconda chiusa."
+          },
+          {
+            name: "Complesso «Atlante-M»",
+            summary: "Modulo scientifico con serra, ma generatori con margine limitato.",
+            capacity: "4–7 persone",
+            autonomy: "20 anni (stimati)",
+            systems: "Ciclo chiuso O2, bioreattore",
+            supplies: "Semi, reagenti, archivio mappe",
+            flaw: "Automazione della chiusa capricciosa",
+            rule: "I tecnici di manutenzione hanno priorità sui turni."
+          },
+          {
+            name: "Stazione «Silenzio-3»",
+            summary: "Casamatta montana con pareti spesse e deposito essenziale.",
+            capacity: "6–10 persone",
+            autonomy: "8 anni",
+            systems: "Ventilazione manuale + batteria compatta",
+            supplies: "Cereali, kit medico, radiofaro",
+            flaw: "Freddo costante sotto gli 11°C",
+            rule: "Ognuno deve completare un turno sulle pompe."
+          }
+        ],
+        roles: [
+          "Chirurgo", "Ingegnere elettrico", "Agronomo", "Cuoco", "Radiotelegrafista", "Psicologo",
+          "Saldatore", "Biologo", "Virologo", "Architetto", "Soccorritore", "Meccanico",
+          "Veterinario", "Idraulico", "Agricoltore", "Chimico", "Avvocato", "Insegnante",
+          "Farmacista", "Metallurgista", "Cinofilo", "Pilota di elicottero", "Muratore", "Pompiere",
+          "Programmatore", "Interior designer", "Personal trainer", "Guardia", "Barista", "Creator"
+        ],
+        health: [
+          "Perfettamente sano (100%)",
+          "Sano, ma bassa resistenza (85%)",
+          "Miopia −3 (80%)",
+          "Allergia a polvere e muffa (75%)",
+          "Insonnia cronica (75%)",
+          "Asma moderata (60%)",
+          "Vecchio trauma alla spalla (70%)",
+          "Ulcera gastrica (65%)",
+          "Emicranie da stress (70%)",
+          "Problemi alla schiena (60%)",
+          "Diabete di tipo 2 (55%)",
+          "Artrite alle mani (65%)",
+          "Immunodeficienza (45%)",
+          "Dispnea grave (50%)",
+          "Sano, ma fortissimo deficit di sonno (80%)"
+        ],
+        hobbies: [
+          "Pesca e nodi", "Coltivazione micro-ortaggi", "Riparazione vecchia elettronica",
+          "Tiro con l'arco", "Cucina di recupero", "Yoga e respirazione",
+          "Lettura manuali di sopravvivenza", "Cucito e rammendo", "Falegnameria",
+          "Giochi da tavolo e bluff", "Corsa di resistenza", "Apicoltura",
+          "Astronomia", "Fotografia", "Raccolta funghi ed erbe", "Canto e chitarra"
+        ],
+        phobias: [
+          "Claustrofobia (spazi chiusi)",
+          "Aracnofobia (ragni)",
+          "Nictofobia (buio)",
+          "Acrofobia (altezza)",
+          "Emofobia (sangue)",
+          "Germofobia (germi e sporco)",
+          "Agorafobia (spazi aperti)",
+          "Sociofobia (gruppi stretti)",
+          "Tanatofobia (paura della morte)",
+          "Acusticofobia (rumori forti)",
+          "Nessuna fobia"
+        ],
+        bag: [
+          "Kit medico con antibiotici", "Multiutensile", "Filtro per l'acqua", "Semi di ortaggi",
+          "Torcia a dinamo", "Cassa di conserve", "Sacco a pelo",
+          "Radio a batterie", "Set attrezzi", "Manuale di medicina",
+          "Acciarino e alcol solido", "Nastro telato e paracord", "Bussola e mappa", "Intimo termico"
+        ],
+        facts1: [
+          "Sa riparare generatori diesel",
+          "Da bambino ha vissuto un terremoto",
+          "Tiene un diario dettagliato",
+          "Conosce il codice Morse e la radio",
+          "Sa orientarsi con le stelle",
+          "Ha seguito corsi di primo soccorso",
+          "Sa saldare tubi in rame senza perdite",
+          "Ha vissuto due anni isolato in montagna",
+          "Se la cava con cifrari e serrature",
+          "Sa coltivare funghi al buio",
+          "Conosce le piante commestibili locali",
+          "Ha abilitazione per quadri ad alta tensione",
+          "Sa immobilizzare fratture sul campo",
+          "Ha assemblato radio da vecchie TV",
+          "Regge 36 ore senza dormire",
+          "Sa ricavare sapone e antisettico dalla cenere",
+          "Oltre 5 anni di esperienza in miniera",
+          "Sa sbloccare valvole inceppate"
+        ],
+        facts2: [
+          "Ha nascosto una scorta di batterie",
+          "Ex volontario di Protezione Civile",
+          "Non dorme più di 4 ore di fila",
+          "Cucina benissimo sul fornelletto",
+          "Parla tre lingue",
+          "Sa dove si trova un deposito viveri vicino",
+          "Sa cucire toppe resistenti su teloni",
+          "Ha gestito trattative in emergenza",
+          "Conosce le vecchie maschere antigas",
+          "Sa conservare carne e verdure senza autoclave",
+          "Esperienza in una centrale idroelettrica",
+          "Legge il meteo da pressione e nubi",
+          "Conserva copie delle mappe topografiche",
+          "Sa sedare risse senza armi",
+          "Individua fughe di gas a orecchio",
+          "Conosce le dinamiche dei gruppi chiusi",
+          "Sa saldare circuiti sul campo",
+          "Ha guidato un gruppo fuori dal bosco di notte"
+        ],
+        specialCards: [
+          "Doppio voto: il tuo voto vale doppio all'espulsione",
+          "Scambio bagagli: scambia il bagaglio con chi vuoi",
+          "Immunità: non puoi essere espulso in questo turno",
+          "Raggi X: rivela un tratto nascosto di un giocatore",
+          "Seconda chance: annulla un'espulsione una volta",
+          "Cura: porta la salute di un giocatore a «Perfettamente sano (100%)»"
+        ],
+        backstoryTemplates: [
+          (p) => `Prima della catastrofe ${p.age.toLowerCase()} ${p.role.toLowerCase()} lavorava nel settore (${p.exp}). All'inizio si è salvato grazie a «${p.hobby}». Sotto stress pesa ${p.phobia.toLowerCase()}.`,
+          (p) => `Noto a tutti come ${p.role.toLowerCase()} di carattere. Nel tempo libero seguiva «${p.hobby}», così ha portato nel bunker «${p.bag}». Il segreto principale: ${p.fact1.toLowerCase()}.`,
+          (p) => `Una giornata normale è finita a metà turno. Aveva solo «${p.bag}», ma l'esperienza (${p.exp}) ha permesso di raggiungere l'ingresso. Ora deve convivere nascondendo ${p.phobia.toLowerCase()}.`
+        ]
+      }
     };
+
+    function t() {
+      return I18N[currentLang] || I18N.ru;
+    }
+
+    function applyTranslations() {
+      const L = t();
+      document.documentElement.lang = currentLang;
+      document.title = L.docTitle;
+
+      const langBtn = document.getElementById("langBtn");
+      if (langBtn) langBtn.textContent = currentLang === "ru" ? "IT" : "RU";
+
+      document.getElementById("menuBtn").textContent = L.menu;
+      document.getElementById("t_hero_pill").textContent = L.heroPill;
+      document.getElementById("t_hero_sub").textContent = L.heroSub;
+      document.getElementById("t_play_btn").textContent = L.playBtn;
+      document.getElementById("t_f1_title").textContent = L.f1Title;
+      document.getElementById("t_f1_desc").textContent = L.f1Desc;
+      document.getElementById("t_f2_title").textContent = L.f2Title;
+      document.getElementById("t_f2_desc").textContent = L.f2Desc;
+      document.getElementById("t_f3_title").textContent = L.f3Title;
+      document.getElementById("t_f3_desc").textContent = L.f3Desc;
+
+      document.getElementById("t_access_tag").textContent = L.accessTag;
+      document.getElementById("t_access_title").textContent = L.accessTitle;
+      document.getElementById("t_access_sub").textContent = L.accessSub;
+      document.getElementById("t_create_room_btn").textContent = L.createRoomBtn;
+      document.getElementById("t_join_room_btn").textContent = L.joinRoomBtn;
+
+      document.getElementById("t_your_name_create").textContent = L.yourName;
+      document.getElementById("hostName").placeholder = L.namePlaceholder;
+      document.getElementById("t_mode_lbl").textContent = L.modeLbl;
+      document.getElementById("t_mode_normal").textContent = L.modeNormal;
+      document.getElementById("t_mode_normal_desc").textContent = L.modeNormalDesc;
+      document.getElementById("t_mode_pro").textContent = L.modePro;
+      document.getElementById("t_mode_pro_desc").textContent = L.modeProDesc;
+
+      document.getElementById("t_diff_lbl").textContent = L.diffLbl;
+      document.getElementById("t_diff_5").textContent = L.diff5;
+      document.getElementById("t_diff_15").textContent = L.diff15;
+      document.getElementById("t_diff_30").textContent = L.diff30;
+      document.getElementById("t_diff_50").textContent = L.diff50;
+      document.getElementById("t_years_5").textContent = `5 ${L.years}`;
+      document.getElementById("t_years_15").textContent = `15 ${L.years}`;
+      document.getElementById("t_years_30").textContent = `30 ${L.years}`;
+      document.getElementById("t_years_50").textContent = `50 ${L.years}`;
+
+      document.getElementById("t_tone_lbl").textContent = L.toneLbl;
+      document.getElementById("t_tone_serious").textContent = L.toneSerious;
+      document.getElementById("t_tone_serious_desc").textContent = L.toneSeriousDesc;
+      document.getElementById("t_tone_funny").textContent = L.toneFunny;
+      document.getElementById("t_tone_funny_desc").textContent = L.toneFunnyDesc;
+      document.getElementById("t_tone_mix").textContent = L.toneMix;
+      document.getElementById("t_tone_mix_desc").textContent = L.toneMixDesc;
+
+      document.getElementById("t_time_lbl").textContent = L.timeLbl;
+      document.querySelectorAll(".t_min").forEach(el => { el.textContent = L.min; });
+
+      document.getElementById("t_back_create").textContent = L.back;
+      document.getElementById("t_create_submit").textContent = L.createSubmit;
+
+      document.getElementById("t_join_tag").textContent = L.accessTag;
+      document.getElementById("t_join_title").textContent = L.accessTitle;
+      document.getElementById("t_join_sub").textContent = L.accessSub;
+      document.getElementById("t_your_name_join").textContent = L.yourName;
+      document.getElementById("joinName").placeholder = L.namePlaceholder;
+      document.getElementById("t_code_lbl").textContent = L.codeLbl;
+      document.getElementById("t_back_join").textContent = L.back;
+      document.getElementById("t_join_submit").textContent = L.joinSubmit;
+
+      document.getElementById("copyInviteBtn").textContent = L.copyLink;
+      document.getElementById("t_bunker_dossier").textContent = L.bunkerDossier;
+      document.getElementById("t_lobby_title").textContent = L.lobbyTitle;
+      document.getElementById("readyBtn").textContent = myReady ? L.notReady : L.ready;
+      document.getElementById("t_timer_lbl").textContent = L.timerLbl;
+      document.getElementById("timerToggleBtn").textContent = iv ? L.pause : L.start;
+      document.getElementById("timerResetBtn").textContent = L.reset;
+      document.getElementById("t_cards_title").textContent = L.cardsTitle;
+      document.getElementById("addPlayerBtn").textContent = L.addPlayer;
+      document.getElementById("t_cards_hint").textContent = L.cardsHint;
+      document.getElementById("t_vote_title").textContent = L.voteTitle;
+      document.getElementById("kickBtn").textContent = L.kickBtn;
+
+      initTopStatus();
+      if (room) {
+        setStatus(sb ? `${L.onlineTag} • ${room.code}` : `${room.code} • ${L.local}`);
+        renderGame();
+      }
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === "ru" ? "it" : "ru";
+      try {
+        localStorage.setItem(LANG_KEY, currentLang);
+      } catch {}
+      applyTranslations();
+    }
 
     let room = null;
     let secLeft = 600;
@@ -788,11 +1368,12 @@
     }
 
     function initTopStatus() {
-      if (!sb) {
-        setStatus("BUNKER // НЕТ КЛЮЧА");
+      const L = t();
+      if (room?.code) {
+        setStatus(sb ? `${L.onlineTag} • ${room.code}` : `${room.code} • ${L.local}`);
         return;
       }
-      setStatus("BUNKER // ОНЛАЙН");
+      setStatus(!sb ? L.noKey : L.online);
     }
 
     function go(id) {
@@ -821,6 +1402,7 @@
       clearSession();
       syncUrlRoomParam("");
       room = null;
+      initTopStatus();
       go("landing");
     }
 
@@ -832,84 +1414,127 @@
     }
     function createTimeOpt(el) { pickOpt(el, "active-green"); }
 
-    const rand = a => a[Math.floor(Math.random() * a.length)];
+    const randIdx = len => Math.floor(Math.random() * len);
+    const rand = a => a[randIdx(a.length)];
 
-    function pickDistinctFactPair() {
-      const fact1 = rand(BANK.facts1);
-      const candidates = BANK.facts2.filter(f => f !== fact1);
-      const fact2 = rand(candidates.length ? candidates : BANK.facts2);
-      return [fact1, fact2];
+    function pickDistinctFactIndices(L) {
+      const fact1Idx = randIdx(L.facts1.length);
+      const fact1Text = L.facts1[fact1Idx];
+      const candidates = L.facts2
+        .map((txt, idx) => ({ txt, idx }))
+        .filter(item => item.txt !== fact1Text);
+      const picked = candidates.length ? rand(candidates) : { idx: randIdx(L.facts2.length) };
+      return [fact1Idx, picked.idx];
     }
 
     function makePlayer(name, customId = "") {
-      const role = rand(BANK.roles);
-      const health = rand(BANK.health);
-      const age = rand(BANK.ages);
-      const gender = rand(BANK.genders);
-      const exp = rand(BANK.experience);
-      const hobby = rand(BANK.hobbies);
-      const phobia = rand(BANK.phobias);
-      const bag = rand(BANK.bag);
-      const [fact1, fact2] = pickDistinctFactPair();
-      const special = rand(BANK.specialCards);
-      const backstory = rand(BANK.backstoryTemplates)({
-        role, health, age, gender, exp, hobby, phobia, bag, fact1, fact2
-      });
+      const L = t();
+      const roleIdx = randIdx(L.roles.length);
+      const healthIdx = randIdx(L.health.length);
+      const ageIdx = randIdx(L.yearsList.length);
+      const genderIdx = randIdx(L.genders.length);
+      const expIdx = randIdx(L.expList.length);
+      const hobbyIdx = randIdx(L.hobbies.length);
+      const phobiaIdx = randIdx(L.phobias.length);
+      const bagIdx = randIdx(L.bag.length);
+      const [fact1Idx, fact2Idx] = pickDistinctFactIndices(L);
+      const specialIdx = randIdx(L.specialCards.length);
+      const storyIdx = randIdx(L.backstoryTemplates.length);
 
+      const keys = {
+        roleIdx, healthIdx, ageIdx, genderIdx, expIdx,
+        hobbyIdx, phobiaIdx, bagIdx, fact1Idx, fact2Idx, specialIdx, storyIdx
+      };
+
+      const traits = buildLocalizedTraits(keys);
       return {
         id: customId || Math.random().toString(36).slice(2, 7),
         name,
         out: false,
         votes: 0,
-        traits: [
-          { k: "Профессия", v: role, hide: false, proOnly: false, special: false, story: false },
-          { k: "Здоровье", v: health, hide: true, proOnly: false, special: false, story: false },
-          { k: "Возраст", v: age, hide: true, proOnly: false, special: false, story: false },
-          { k: "Пол", v: gender, hide: false, proOnly: false, special: false, story: false },
-          { k: "Стаж работы", v: exp, hide: true, proOnly: false, special: false, story: false },
-          { k: "Хобби", v: hobby, hide: true, proOnly: false, special: false, story: false },
-          { k: "Фобия", v: phobia, hide: true, proOnly: false, special: false, story: false },
-          { k: "Багаж", v: bag, hide: true, proOnly: false, special: false, story: false },
-          { k: "Предыстория", v: backstory, hide: true, proOnly: false, special: false, story: true },
-          { k: "Факт 1", v: fact1, hide: true, proOnly: true, special: false, story: false },
-          { k: "Факт 2", v: fact2, hide: true, proOnly: true, special: false, story: false },
-          { k: "Особая карта", v: special, hide: true, proOnly: false, special: true, story: true }
-        ]
+        keys,
+        traits
       };
+    }
+
+    function buildLocalizedTraits(keys) {
+      const L = t();
+      const role = L.roles[keys.roleIdx % L.roles.length];
+      const health = L.health[keys.healthIdx % L.health.length];
+      const age = L.yearsList[keys.ageIdx % L.yearsList.length];
+      const gender = L.genders[keys.genderIdx % L.genders.length];
+      const exp = L.expList[keys.expIdx % L.expList.length];
+      const hobby = L.hobbies[keys.hobbyIdx % L.hobbies.length];
+      const phobia = L.phobias[keys.phobiaIdx % L.phobias.length];
+      const bag = L.bag[keys.bagIdx % L.bag.length];
+      const fact1 = L.facts1[keys.fact1Idx % L.facts1.length];
+      const fact2 = L.facts2[keys.fact2Idx % L.facts2.length];
+      const special = L.specialCards[keys.specialIdx % L.specialCards.length];
+      const tpl = L.backstoryTemplates[keys.storyIdx % L.backstoryTemplates.length];
+      const backstory = tpl({ role, health, age, gender, exp, hobby, phobia, bag, fact1, fact2 });
+
+      return [
+        { key: "role", k: L.traitLabels.role, v: role, hide: false, proOnly: false, special: false, story: false },
+        { key: "health", k: L.traitLabels.health, v: health, hide: true, proOnly: false, special: false, story: false },
+        { key: "age", k: L.traitLabels.age, v: age, hide: true, proOnly: false, special: false, story: false },
+        { key: "gender", k: L.traitLabels.gender, v: gender, hide: false, proOnly: false, special: false, story: false },
+        { key: "exp", k: L.traitLabels.exp, v: exp, hide: true, proOnly: false, special: false, story: false },
+        { key: "hobby", k: L.traitLabels.hobby, v: hobby, hide: true, proOnly: false, special: false, story: false },
+        { key: "phobia", k: L.traitLabels.phobia, v: phobia, hide: true, proOnly: false, special: false, story: false },
+        { key: "bag", k: L.traitLabels.bag, v: bag, hide: true, proOnly: false, special: false, story: false },
+        { key: "backstory", k: L.traitLabels.backstory, v: backstory, hide: true, proOnly: false, special: false, story: true },
+        { key: "fact1", k: L.traitLabels.fact1, v: fact1, hide: true, proOnly: true, special: false, story: false },
+        { key: "fact2", k: L.traitLabels.fact2, v: fact2, hide: true, proOnly: true, special: false, story: false },
+        { key: "special", k: L.traitLabels.special, v: special, hide: true, proOnly: false, special: true, story: true }
+      ];
     }
 
     function normalizeRoom(r) {
       if (!r || !Array.isArray(r.players)) return r;
-      const fallbackBunker = rand(BANK.bunkers);
-      r.bunker = {
-        ...fallbackBunker,
-        ...(r.bunker || {})
-      };
+      const L = t();
+      const toneKey = (r.tone || "MIX").toLowerCase();
+      const list = L.scenarios[toneKey] || L.scenarios.mix;
+      const scenarioIdx = typeof r.scenarioIdx === "number" ? r.scenarioIdx : 0;
+      const bunkerIdx = typeof r.bunkerIdx === "number" ? r.bunkerIdx : 0;
+      const scenario = list[scenarioIdx % list.length];
+      const bunker = L.bunkers[bunkerIdx % L.bunkers.length];
+
+      r.scenarioIdx = scenarioIdx;
+      r.bunkerIdx = bunkerIdx;
+      r.title = scenario?.title || r.title || "";
+      r.desc = scenario?.desc || r.desc || "";
       r.apocalypse = {
-        cause: r.apocalypse?.cause || "Причина катастрофы уточняется разведкой.",
-        outside: r.apocalypse?.outside || r.desc || "Условия снаружи крайне неблагоприятны.",
-        threat: r.apocalypse?.threat || "Высокий риск для неподготовленной группы.",
-        ...(r.apocalypse || {})
+        cause: scenario?.cause || r.apocalypse?.cause || "—",
+        outside: scenario?.outside || r.apocalypse?.outside || "—",
+        threat: scenario?.threat || r.apocalypse?.threat || "—"
       };
+      r.bunker = bunker || r.bunker || {};
+
       r.players = r.players.map(p => {
-        const base = makePlayer(p.name || "Игрок", p.id || "");
-        const existingMap = new Map((p.traits || []).map(t => [t.k, t]));
-        const mergedTraits = base.traits.map(bt => {
-          const old = existingMap.get(bt.k);
-          return old
-            ? { ...bt, v: old.v ?? bt.v, hide: Boolean(old.hide) }
-            : bt;
+        const keys = p.keys || {
+          roleIdx: 0, healthIdx: 0, ageIdx: 0, genderIdx: 0, expIdx: 0,
+          hobbyIdx: 0, phobiaIdx: 0, bagIdx: 0, fact1Idx: 0, fact2Idx: 0, specialIdx: 0, storyIdx: 0
+        };
+        const freshTraits = buildLocalizedTraits(keys);
+        const oldTraits = p.traits || [];
+        const merged = freshTraits.map((ft, idx) => {
+          const old = oldTraits.find(x => x.key === ft.key) || oldTraits[idx];
+          return { ...ft, hide: old ? Boolean(old.hide) : ft.hide };
         });
         return {
-          ...base,
-          ...p,
-          traits: mergedTraits
+          id: p.id || Math.random().toString(36).slice(2, 7),
+          name: p.name || L.defaultPlayer,
+          out: Boolean(p.out),
+          votes: Number(p.votes || 0),
+          keys,
+          traits: merged
         };
       });
       return r;
     }
 
     async function saveRoom(r) {
+      const L = t();
       const normalized = normalizeRoom(r);
       localStorage.setItem("bunkerRoom_" + normalized.code, JSON.stringify(normalized));
       if (!sb) return;
@@ -925,9 +1550,9 @@
         );
       if (error) {
         console.error("Supabase save error:", error);
-        setStatus(normalized.code + " • ОШИБКА БД");
+        setStatus(`${normalized.code} • ${L.dbError}`);
       } else {
-        setStatus("ОНЛАЙН • " + normalized.code);
+        setStatus(`${L.onlineTag} • ${normalized.code}`);
       }
     }
 
@@ -962,6 +1587,7 @@
     }
 
     function subscribeRoom(code) {
+      const L = t();
       if (!sb) return;
       if (roomChannel) {
         sb.removeChannel(roomChannel);
@@ -982,13 +1608,14 @@
         )
         .subscribe((status) => {
           if (status === "SUBSCRIBED") {
-            setStatus("ОНЛАЙН • " + code);
+            setStatus(`${L.onlineTag} • ${code}`);
           }
         });
       startRoomPolling(code);
     }
 
     function renderLobby() {
+      const L = t();
       const box = document.getElementById("lobbyView");
       if (!box) return;
 
@@ -1002,33 +1629,34 @@
         const live = byName.get(p.name);
         const isHost = Boolean(live?.isHost) || (p.id && p.id === myPlayerId && myIsHost);
         const statusText = p.out
-          ? `<span class="lbl">ВЫБЫЛ</span>`
+          ? `<span class="lbl">${L.outTag}</span>`
           : !live
-            ? `<span class="lbl">ОФЛАЙН</span>`
+            ? `<span class="lbl">${L.offlineTag}</span>`
             : live.ready
-              ? `<span class="badge-ok">ГОТОВ</span>`
-              : `<span class="badge-wait">В СЕТИ</span>`;
+              ? `<span class="badge-ok">${L.readyTag}</span>`
+              : `<span class="badge-wait">${L.onlineTag}</span>`;
         return `
           <div class="vote-line" style="opacity:${p.out ? .55 : 1};">
-            <span><strong>${p.name}</strong>${isHost ? ` <span class="lbl">• Хост</span>` : ""}</span>
+            <span><strong>${p.name}</strong>${isHost ? ` <span class="lbl">• ${L.hostTag}</span>` : ""}</span>
             ${statusText}
           </div>
         `;
       });
 
       if (!rows.length) {
-        box.innerHTML = `<div class="lbl">Ожидание игроков...</div>`;
+        box.innerHTML = `<div class="lbl">${L.waitingPlayers}</div>`;
         return;
       }
       box.innerHTML = rows.join("");
     }
 
     function joinLobbyPresence(code, name, isHost = false) {
+      const L = t();
       myName = name;
       myIsHost = isHost;
       myReady = false;
       const btn = document.getElementById("readyBtn");
-      if (btn) btn.textContent = "Готов";
+      if (btn) btn.textContent = L.ready;
 
       if (!sb) {
         lobbyMembers = [{ name, isHost, ready: false }];
@@ -1059,9 +1687,10 @@
     }
 
     async function toggleReady() {
+      const L = t();
       myReady = !myReady;
       const btn = document.getElementById("readyBtn");
-      if (btn) btn.textContent = myReady ? "Не готов" : "Готов";
+      if (btn) btn.textContent = myReady ? L.notReady : L.ready;
 
       if (lobbyChannel) {
         await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, playerId: myPlayerId });
@@ -1072,27 +1701,24 @@
     }
 
     async function createRoom() {
-      const host = (document.getElementById("hostName").value || "Игрок 1").trim();
+      const L = t();
+      const host = (document.getElementById("hostName").value || L.defaultHost).trim();
       const code = "BNK-" + Math.floor(1000 + Math.random() * 9000);
-      const scenario = rand(BANK[cfg.tone]);
-      const bunker = rand(BANK.bunkers);
+      const toneKey = cfg.tone;
+      const list = L.scenarios[toneKey] || L.scenarios.mix;
+      const scenarioIdx = randIdx(list.length);
+      const bunkerIdx = randIdx(L.bunkers.length);
       const hostPlayer = makePlayer(host);
       myPlayerId = hostPlayer.id;
 
       room = {
         code,
         mode: cfg.mode.toUpperCase(),
-        diff: cfg.diff + " лет",
-        tone: cfg.tone.toUpperCase(),
+        diff: `${cfg.diff} ${L.years}`,
+        tone: toneKey.toUpperCase(),
         minutes: Number(cfg.time),
-        title: scenario.title,
-        desc: scenario.desc,
-        apocalypse: {
-          cause: scenario.cause,
-          outside: scenario.outside,
-          threat: scenario.threat
-        },
-        bunker,
+        scenarioIdx,
+        bunkerIdx,
         players: [hostPlayer]
       };
       saveSession(code, host, true, myPlayerId);
@@ -1104,10 +1730,11 @@
     }
 
     async function joinRoom() {
-      const name = (document.getElementById("joinName").value || "Гость").trim();
+      const L = t();
+      const name = (document.getElementById("joinName").value || L.defaultGuest).trim();
       const code = (document.getElementById("joinCode").value || "").trim().toUpperCase();
       if (!code) {
-        alert("Введи код комнаты, например BNK-1234.");
+        alert(L.needCodeAlert);
         return;
       }
 
@@ -1118,7 +1745,7 @@
       }
 
       if (!loaded) {
-        alert("Комната не найдена. Проверь код, ключ Supabase и таблицу Rooms.");
+        alert(L.roomNotFoundAlert);
         return;
       }
 
@@ -1153,38 +1780,41 @@
 
     function renderScenarioAndBunker() {
       if (!room) return;
-      const apoc = room.apocalypse || {};
-      const bunker = room.bunker || {};
+      const L = t();
+      const norm = normalizeRoom(room);
+      const apoc = norm.apocalypse || {};
+      const bunker = norm.bunker || {};
 
-      document.getElementById("metaView").textContent = `${room.mode} • ${room.diff} • ${room.tone}`;
-      document.getElementById("catTitle").textContent = room.title;
-      document.getElementById("catDesc").textContent = room.desc;
+      document.getElementById("metaView").textContent = `${norm.mode} • ${norm.diff} • ${norm.tone}`;
+      document.getElementById("catTitle").textContent = norm.title;
+      document.getElementById("catDesc").textContent = norm.desc;
 
       document.getElementById("apocalypseDetailsView").innerHTML = `
-        <div class="dossier-box"><span class="lbl">ПРИЧИНА КАТАСТРОФЫ</span><p>${apoc.cause || "—"}</p></div>
-        <div class="dossier-box"><span class="lbl">СНАРУЖИ</span><p>${apoc.outside || "—"}</p></div>
-        <div class="dossier-box"><span class="lbl">ГЛАВНАЯ УГРОЗА</span><p>${apoc.threat || "—"}</p></div>
+        <div class="dossier-box"><span class="lbl">${L.apocCause}</span><p>${apoc.cause || "—"}</p></div>
+        <div class="dossier-box"><span class="lbl">${L.apocOutside}</span><p>${apoc.outside || "—"}</p></div>
+        <div class="dossier-box"><span class="lbl">${L.apocThreat}</span><p>${apoc.threat || "—"}</p></div>
       `;
 
-      document.getElementById("bunkerTitle").textContent = bunker.name || "Бункер";
+      document.getElementById("bunkerTitle").textContent = bunker.name || "BUNKER";
       document.getElementById("bunkerSummary").textContent = bunker.summary || "";
       document.getElementById("bunkerMetaView").innerHTML = `
-        <div class="dossier-box"><span class="lbl">ВМЕСТИМОСТЬ</span><p>${bunker.capacity || "—"}</p></div>
-        <div class="dossier-box"><span class="lbl">АВТОНОМНОСТЬ</span><p>${bunker.autonomy || "—"}</p></div>
-        <div class="dossier-box"><span class="lbl">СИСТЕМЫ</span><p>${bunker.systems || "—"}</p></div>
-        <div class="dossier-box"><span class="lbl">ЗАПАСЫ</span><p>${bunker.supplies || "—"}</p></div>
+        <div class="dossier-box"><span class="lbl">${L.bunkerCap}</span><p>${bunker.capacity || "—"}</p></div>
+        <div class="dossier-box"><span class="lbl">${L.bunkerAuto}</span><p>${bunker.autonomy || "—"}</p></div>
+        <div class="dossier-box"><span class="lbl">${L.bunkerSys}</span><p>${bunker.systems || "—"}</p></div>
+        <div class="dossier-box"><span class="lbl">${L.bunkerSup}</span><p>${bunker.supplies || "—"}</p></div>
       `;
       document.getElementById("bunkerDetailsView").innerHTML = `
-        <div class="dossier-box"><span class="lbl">СЛАБОЕ МЕСТО</span><p>${bunker.flaw || "—"}</p></div>
-        <div class="dossier-box"><span class="lbl">ПРАВИЛО УБЕЖИЩА</span><p>${bunker.rule || "—"}</p></div>
+        <div class="dossier-box"><span class="lbl">${L.bunkerFlaw}</span><p>${bunker.flaw || "—"}</p></div>
+        <div class="dossier-box"><span class="lbl">${L.bunkerRule}</span><p>${bunker.rule || "—"}</p></div>
       `;
     }
 
     function openRoom(r) {
+      const L = t();
       room = normalizeRoom(r);
       syncUrlRoomParam(room.code);
       document.getElementById("roomCodeView").textContent = room.code;
-      setStatus(sb ? ("ОНЛАЙН • " + room.code) : (room.code + " • ЛОКАЛЬНО"));
+      setStatus(sb ? `${L.onlineTag} • ${room.code}` : `${room.code} • ${L.local}`);
       renderScenarioAndBunker();
       secLeft = room.minutes * 60;
       renderTimer();
@@ -1194,21 +1824,23 @@
 
     async function copyInviteLink() {
       if (!room?.code) return;
+      const L = t();
       const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room.code)}`;
       const btn = document.getElementById("copyInviteBtn");
       try {
         await navigator.clipboard.writeText(url);
-        if (btn) btn.textContent = "Ссылка скопирована";
+        if (btn) btn.textContent = L.copiedLink;
       } catch {
-        prompt("Скопируй ссылку для друга:", url);
+        prompt(L.copyPrompt, url);
       }
       setTimeout(() => {
-        if (btn) btn.textContent = "Скопировать ссылку";
+        if (btn) btn.textContent = L.copyLink;
       }, 2000);
     }
 
     async function addLocalPlayer() {
-      room.players.push(makePlayer("Игрок " + (room.players.length + 1)));
+      const L = t();
+      room.players.push(makePlayer(`${L.defaultPlayer} ${room.players.length + 1}`));
       renderGame();
       await saveRoom(room);
     }
@@ -1230,20 +1862,22 @@
     }
 
     async function kickLeader() {
+      const L = t();
       const alive = room.players.filter(p => !p.out);
       const max = Math.max(0, ...alive.map(p => p.votes));
       const msg = document.getElementById("kickMsg");
-      if (!max) { msg.textContent = "Сначала начисли голоса."; return; }
+      if (!max) { msg.textContent = L.needVotes; return; }
       const top = alive.filter(p => p.votes === max);
-      if (top.length > 1) { msg.textContent = "Ничья — нужен переголос."; return; }
+      if (top.length > 1) { msg.textContent = L.tieMsg; return; }
       top[0].out = true;
       room.players.forEach(p => p.votes = 0);
-      msg.textContent = `${top[0].name} выбывает.`;
+      msg.textContent = L.kickedMsg(top[0].name);
       renderGame();
       await saveRoom(room);
     }
 
     function renderGame() {
+      const L = t();
       renderScenarioAndBunker();
       renderLobby();
       const isPro = room?.mode === "PRO";
@@ -1254,14 +1888,14 @@
           <div class="player-box" style="opacity:${p.out ? .48 : 1};">
             <div class="player-head">
               <strong>${p.name} ${p.out ? "✕" : ""}</strong>
-              <span class="lbl">${traits.length} параметров</span>
+              <span class="lbl">${traits.length} ${L.paramsCount}</span>
             </div>
-            ${traits.map((t) => {
-              const realIdx = p.traits.findIndex(x => x.k === t.k);
+            ${traits.map((tr) => {
+              const realIdx = p.traits.findIndex(x => x.k === tr.k);
               return `
-                <div class="trait-row ${t.hide ? "hidden" : ""} ${t.special ? "special" : ""} ${t.story ? "story" : ""}" onclick="toggleTrait('${p.id}', ${realIdx})">
-                  <span class="lbl">${t.k}</span>
-                  <span class="val">${t.v}</span>
+                <div class="trait-row ${tr.hide ? "hidden" : ""} ${tr.special ? "special" : ""} ${tr.story ? "story" : ""}" onclick="toggleTrait('${p.id}', ${realIdx})">
+                  <span class="lbl">${tr.k}</span>
+                  <span class="val">${tr.v}</span>
                 </div>
               `;
             }).join("")}
@@ -1288,18 +1922,20 @@
     }
 
     function toggleTimer() {
+      const L = t();
       const b = document.getElementById("timerToggleBtn");
-      if (iv) { clearInterval(iv); iv = null; b.textContent = "Старт"; return; }
-      b.textContent = "Пауза";
+      if (iv) { clearInterval(iv); iv = null; b.textContent = L.start; return; }
+      b.textContent = L.pause;
       iv = setInterval(() => {
         if (secLeft > 0) { secLeft--; renderTimer(); }
-        else { clearInterval(iv); iv = null; b.textContent = "Старт"; }
+        else { clearInterval(iv); iv = null; b.textContent = L.start; }
       }, 1000);
     }
 
     function resetRoomTimer() {
+      const L = t();
       clearInterval(iv); iv = null;
-      document.getElementById("timerToggleBtn").textContent = "Старт";
+      document.getElementById("timerToggleBtn").textContent = L.start;
       secLeft = (room?.minutes || 10) * 60;
       renderTimer();
     }
@@ -1312,6 +1948,7 @@
     });
 
     async function initSessionFromUrlOrStorage() {
+      const L = t();
       const params = new URLSearchParams(window.location.search);
       const urlCode = (params.get("room") || "").trim().toUpperCase();
       const session = loadSession();
@@ -1326,7 +1963,7 @@
       }
 
       if (loaded && session && session.code === code) {
-        myName = session.name || "Игрок";
+        myName = session.name || L.defaultPlayer;
         myPlayerId = session.playerId || "";
         myIsHost = Boolean(session.isHost);
         room = loaded;
@@ -1343,7 +1980,7 @@
       }
     }
 
-    initTopStatus();
+    applyTranslations();
     initSessionFromUrlOrStorage();
   </script>
 </body>
