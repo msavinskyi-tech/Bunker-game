@@ -238,6 +238,12 @@
       background: rgba(59, 227, 122, 0.08);
       white-space: nowrap;
     }
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+    }
     .rank-chip {
       font-family: var(--mono);
       font-size: 10px;
@@ -249,6 +255,29 @@
       color: var(--amber);
       background: rgba(234, 179, 8, 0.08);
       white-space: nowrap;
+    }
+    .rank-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      object-fit: cover;
+      border: 1px solid rgba(234, 179, 8, 0.5);
+      background: var(--panel);
+      flex-shrink: 0;
+    }
+    .rank-icon.lg {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+    }
+    .rank-row-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      flex-shrink: 0;
     }
     .xp-bar {
       width: 100%;
@@ -810,12 +839,12 @@
               <strong class="profile-name" id="landingProfileName">Игрок 1</strong>
               <span class="lvl-chip" id="landingLevelChip">УР. 1</span>
             </div>
-            <div style="margin-bottom: 6px;">
+            <div style="margin-bottom: 6px;" id="landingRankWrap">
               <span class="rank-chip" id="landingRankChip">Cavia sacrificabile</span>
             </div>
             <div class="xp-bar"><i id="landingXpBar" style="width:0%"></i></div>
             <div class="profile-sub">
-              <span id="landingXpText">0 / 250 XP</span>
+              <span id="landingXpText">0 / 2000 XP</span>
               <span id="landingGamesText">Партий: 0</span>
             </div>
           </div>
@@ -865,11 +894,11 @@
               <span class="lbl" id="profileEditorGames">Партий: 0</span>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-              <span class="rank-chip" id="profileEditorRank">Cavia sacrificabile</span>
+              <span id="profileEditorRankWrap"><span class="rank-chip" id="profileEditorRank">Cavia sacrificabile</span></span>
               <button class="pill-btn lang-btn" id="rankLangBtn" onclick="toggleRankLang()">Ранг: RU/IT</button>
             </div>
             <div class="xp-bar"><i id="profileEditorXpBar" style="width:0%"></i></div>
-            <div class="lbl" id="profileEditorXpText">0 / 250 XP до следующего уровня</div>
+            <div class="lbl" id="profileEditorXpText">0 / 2000 XP до следующего ранга</div>
           </div>
         </div>
 
@@ -1114,11 +1143,11 @@
     const XP_PER_LEVEL = 250;
 
     const RANKS = [
-      { minXp: 0,    maxXp: 2000,  it: "Cavia sacrificabile",       ru: "Расходный подопытный",    color: "#7c9485" },
-      { minXp: 2001, maxXp: 4000,  it: "Rifiuto radioattivo",        ru: "Радиоактивный отход",     color: "#3be37a" },
-      { minXp: 4001, maxXp: 6000,  it: "Veterano del bunker",        ru: "Ветеран бункера",         color: "#38bdf8" },
-      { minXp: 6001, maxXp: 8000,  it: "Spettro delle dune",         ru: "Призрак дюн",             color: "#eab308" },
-      { minXp: 8001, maxXp: 10000, it: "Architetto dell'apocalisse", ru: "Архитектор апокалипсиса", color: "#f43f5e" }
+      { minXp: 0,    maxXp: 2000,  it: "Cavia sacrificabile",       ru: "Расходный подопытный",    color: "#7c9485", icon: "./1000030481_2.png" },
+      { minXp: 2001, maxXp: 4000,  it: "Rifiuto radioattivo",        ru: "Радиоактивный отход",     color: "#3be37a", icon: "./1000030482_2.png" },
+      { minXp: 4001, maxXp: 6000,  it: "Veterano del bunker",        ru: "Ветеран бункера",         color: "#38bdf8", icon: "./1000030478_2.png" },
+      { minXp: 6001, maxXp: 8000,  it: "Spettro delle dune",         ru: "Призрак дюн",             color: "#eab308", icon: "./1000030479_2.png" },
+      { minXp: 8001, maxXp: 10000, it: "Architetto dell'apocalisse", ru: "Архитектор апокалипсиса", color: "#f43f5e", icon: "./1000033350_2.png" }
     ];
 
     function detectInitialRankLang() {
@@ -1143,7 +1172,16 @@
       const altTitle = lang === "ru" ? current.it : current.ru;
       const span = Math.max(1, current.maxXp - current.minXp);
       const pct = Math.max(0, Math.min(100, Math.round(((cleanXp - current.minXp) / span) * 100)));
-      return { index: idx, current, next, title, altTitle, pct, color: current.color };
+      return { index: idx, current, next, title, altTitle, pct, color: current.color, icon: current.icon };
+    }
+
+    function renderRankBadgeHtml(rankInfo, labelText = null, size = "sm") {
+      const text = labelText ?? rankInfo.title;
+      const iconCls = size === "lg" ? "rank-icon lg" : "rank-icon";
+      const imgHtml = rankInfo.icon
+        ? `<img class="${iconCls}" src="${rankInfo.icon}" alt="${rankInfo.title}" style="border-color:${rankInfo.color};" onerror="this.style.display='none'" />`
+        : "";
+      return `<span class="rank-badge">${imgHtml}<span class="rank-chip" style="border-color:${rankInfo.color};color:${rankInfo.color};">${text}</span></span>`;
     }
 
     function toggleRankLang() {
@@ -1458,7 +1496,7 @@
           funny: [{ title: "Tostapane ribelli", desc: "Elettrodomestici in rivolta.", cause: "Bug IA.", outside: "Caos.", threat: "Briciole." }],
           mix: [{ title: "Tempesta solare", desc: "Blackout.", cause: "Eruzione.", outside: "Silenzio.", threat: "Batterie." }]
         },
-        bunkers: [{ name: "Bункер «Cedro-7»", summary: "Rifugio profondo.", capacity: "6–8", autonomy: "15 anni", systems: "Geotermia", supplies: "Razioni", flaw: "Perdita", rule: "Voto." }],
+        bunkers: [{ name: "Бункер «Cedro-7»", summary: "Rifugio profondo.", capacity: "6–8", autonomy: "15 anni", systems: "Geotermia", supplies: "Razioni", flaw: "Perdita", rule: "Voto." }],
         roles: ["Chirurgo", "Ingegnere", "Agronomo", "Cuoco"],
         health: ["Sano (100%)", "Stanco (80%)"], hobbies: ["Pesca", "Orto"], phobias: ["Nessuna", "Buio"],
         bag: ["Kit medico", "Multiutensile"], facts1: ["Ripara generatori"], facts2: ["Scorta batterie"],
@@ -1521,7 +1559,10 @@
         const title = rankLang === "ru" ? rk.ru : rk.it;
         const sub = rankLang === "ru" ? rk.it : rk.ru;
         const active = i === rankInfo.index ? "active-rank" : "";
-        return `<div class="rank-row ${active}"><div><strong style="color:${rk.color};">${title}</strong> <span class="lbl">(${sub})</span></div><span class="lbl">${rk.minXp}–${rk.maxXp} XP</span></div>`;
+        const iconHtml = rk.icon
+          ? `<img class="rank-row-icon" src="${rk.icon}" alt="${title}" style="border-color:${rk.color};" onerror="this.style.display='none'" />`
+          : "";
+        return `<div class="rank-row ${active}"><div class="player-title">${iconHtml}<div><strong style="color:${rk.color};">${title}</strong> <span class="lbl">(${sub})</span></div></div><span class="lbl">${rk.minXp}–${rk.maxXp} XP</span></div>`;
       }).join("");
     }
     function renderProfileUI() {
@@ -1536,10 +1577,8 @@
       setAvatarBox(document.getElementById("landingAvatarBox"), profile.avatarDataUrl, profile.name);
       document.getElementById("landingProfileName").textContent = profile.name;
       document.getElementById("landingLevelChip").textContent = L.lvlChip(lvl);
-      const landRank = document.getElementById("landingRankChip");
-      landRank.textContent = `${rank.title} • ${rank.altTitle}`;
-      landRank.style.borderColor = rank.color;
-      landRank.style.color = rank.color;
+      const landRankWrap = document.getElementById("landingRankWrap");
+      if (landRankWrap) landRankWrap.innerHTML = renderRankBadgeHtml(rank, `${rank.title} • ${rank.altTitle}`, "sm");
       document.getElementById("landingXpBar").style.width = `${rank.pct}%`;
       document.getElementById("landingXpText").textContent = L.xpProgress(profile.xp, rank.current.maxXp, rank.title);
       document.getElementById("landingGamesText").textContent = L.gamesCount(profile.gamesPlayed);
@@ -1548,10 +1587,8 @@
       const activeName = document.getElementById("profileNameInput")?.value || profile.name;
       setAvatarBox(document.getElementById("profileEditorAvatar"), activeAvatar, activeName);
       document.getElementById("profileEditorLevel").textContent = L.lvlChip(lvl);
-      const edRank = document.getElementById("profileEditorRank");
-      edRank.textContent = rank.title;
-      edRank.style.borderColor = rank.color;
-      edRank.style.color = rank.color;
+      const edRankWrap = document.getElementById("profileEditorRankWrap");
+      if (edRankWrap) edRankWrap.innerHTML = renderRankBadgeHtml(rank, rank.title, "lg");
       const rankLangBtn = document.getElementById("rankLangBtn");
       if (rankLangBtn) rankLangBtn.textContent = L.rankLangBtn(rankLang);
       document.getElementById("profileEditorGames").textContent = L.gamesCount(profile.gamesPlayed);
@@ -2189,7 +2226,7 @@
         const avatar = p.avatarDataUrl || live?.avatarDataUrl || "";
         const avatarHtml = avatar ? `<img class="mini-avatar" src="${avatar}" alt="${p.name}" />` : "";
         const rk = getRankInfo(p.xp ?? live?.xp ?? 0);
-        const rankHtml = `<span class="rank-chip" style="border-color:${rk.color};color:${rk.color};">${rk.title}</span>`;
+        const rankHtml = renderRankBadgeHtml(rk, rk.title, "sm");
         const statusText = p.out ? `<span class="badge-out">${L.outTag}</span>` : !live ? `<span class="lbl">${L.offlineTag}</span>` : live.ready ? `<span class="badge-ok">${L.readyTag}</span>` : `<span class="badge-wait">${L.onlineTag}</span>`;
         return `<div class="vote-line"><span class="player-title">${avatarHtml}<strong>${p.name}</strong>${rankHtml}</span>${statusText}</div>`;
       }).join("") || `<div class="lbl">${L.waitingPlayers}</div>`;
@@ -2311,7 +2348,7 @@
         const badge = isMine ? `<span class="mine-tag">${L.myCardTag}</span>` : (!canEdit ? `<span class="readonly-tag">${L.readOnlyTag}</span>` : "");
         const avatarHtml = p.avatarDataUrl ? `<img class="mini-avatar" src="${p.avatarDataUrl}" alt="${p.name}" />` : "";
         const rk = getRankInfo(p.xp || 0);
-        const rankHtml = `<span class="rank-chip" style="border-color:${rk.color};color:${rk.color};">${rk.title}</span>`;
+        const rankHtml = renderRankBadgeHtml(rk, rk.title, "sm");
         return `<div class="player-box ${isMine ? "mine-box" : ""} ${p.out ? "out-box" : ""}"><div class="player-head"><div class="player-title">${avatarHtml}<strong>${p.name} ${p.out ? "✕" : ""}</strong>${rankHtml}</div><div class="player-head-meta">${badge}<span class="lbl">${traits.length} ${L.paramsCount}</span></div></div>${traits.map((tr) => `<div class="trait-row ${tr.hide ? "hidden" : ""} ${tr.special ? "special" : ""} ${tr.story ? "story" : ""} ${canEdit ? "" : "readonly-trait"}" ${canEdit ? `onclick="toggleTrait('${p.id}', '${tr.key}')"` : ""}><span class="lbl">${tr.k}</span><span class="val">${tr.v}</span></div>`).join("")}</div>`;
       }).join("");
       document.getElementById("voteView").innerHTML = room.players.map(p => `<div class="vote-line"><span>${p.name}</span><div style="display:flex;gap:6px;align-items:center;"><button class="mini-btn" onclick="vote('${p.id}',-1)">−</button><strong>${p.votes}</strong><button class="mini-btn ok" onclick="vote('${p.id}',1)">+</button></div></div>`).join("");
