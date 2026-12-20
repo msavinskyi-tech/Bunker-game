@@ -100,6 +100,32 @@
       padding: 16px;
       margin-bottom: 14px;
     }
+    .dossier-grid {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .dossier-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .dossier-box .lbl {
+      display: block;
+      margin-bottom: 4px;
+    }
+    .dossier-box p {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .bunker-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
     .feature { display: flex; gap: 14px; align-items: flex-start; }
     .icon-box {
       width: 42px; height: 42px; border-radius: 12px;
@@ -402,6 +428,15 @@
         <div class="lbl" id="metaView">РЕЖИМ • СЛОЖНОСТЬ • ТОН</div>
         <h3 id="catTitle" style="margin: 6px 0 4px;">Катастрофа</h3>
         <p id="catDesc" style="font-size: 13px; color: var(--muted);"></p>
+        <div class="dossier-grid" id="apocalypseDetailsView"></div>
+      </div>
+
+      <div class="card">
+        <div class="lbl">ДОСЬЕ УБЕЖИЩА</div>
+        <h3 id="bunkerTitle" style="margin: 6px 0 4px;">Бункер</h3>
+        <p id="bunkerSummary" style="font-size: 13px; color: var(--muted);"></p>
+        <div class="bunker-meta" id="bunkerMetaView"></div>
+        <div class="dossier-grid" id="bunkerDetailsView"></div>
       </div>
 
       <div class="card">
@@ -472,19 +507,136 @@
     const cfg = { mode: "normal", diff: "15", tone: "mix", time: "10" };
     const BANK = {
       serious: [
-        ["Ядерная зима", "Температура упала до −40°C, радиация в атмосфере."],
-        ["Грибковая пандемия", "Споры поражают дыхательные пути вне герметичных фильтров."],
-        ["Остановка Гольфстрима", "Планета замерзает, привычные экосистемы разрушены."]
+        {
+          title: "Ядерная зима",
+          desc: "Температура упала до −40°C, радиация в атмосфере.",
+          cause: "Серия приграничных ударов переросла в глобальный обмен боеголовками после сбоя систем раннего предупреждения.",
+          outside: "Свинцовые облака, постоянный ледяной ветер, радиоактивная пыль и разрушенные электросети.",
+          threat: "Лучевая болезнь, обморожение за минуты и дефицит чистых фильтров."
+        },
+        {
+          title: "Грибковая пандемия",
+          desc: "Споры поражают дыхательные пути вне герметичных фильтров.",
+          cause: "Мутация почвенного мицелия в тающей вечной мерзлоте ускорилась из-за промышленных выбросов.",
+          outside: "Туманные города, заросшие магистрали и заражённые животные-переносчики.",
+          threat: "Мгновенное заражение при разгерметизации шлюза и поражение лёгких."
+        },
+        {
+          title: "Остановка Гольфстрима",
+          desc: "Планета замерзает, привычные экосистемы разрушены.",
+          cause: "Резкое опреснение Северной Атлантики из-за таяния ледников нарушило океанские течения.",
+          outside: "Штормовые приливы, паковый лёд в южных широтах и гибель урожаев.",
+          threat: "Многолетний голод, нехватка топлива и миграционные конфликты."
+        },
+        {
+          title: "Синтетический мор",
+          desc: "Нано-агенты разрушают органические материалы и электронику.",
+          cause: "Экспериментальный биополимер для очистки океанов вышел из-под контроля лабораторий.",
+          outside: "Ржавеющие конструкции, липкая серая взвесь и неработающий транспорт.",
+          threat: "Отказ медтехники и быстрое гниение продовольствия."
+        }
       ],
       funny: [
-        ["Нашествие умных тостеров", "Бытовая техника объединилась и блокирует выходы из ТЦ."],
-        ["Глобальный сбой Wi-Fi", "Люди забыли базовые навыки и впали в панику."],
-        ["Бунт голубей", "Птицы координируются и атакуют всех, у кого нет семечек."]
+        {
+          title: "Нашествие умных тостеров",
+          desc: "Бытовая техника объединилась и блокирует выходы из ТЦ.",
+          cause: "Обновление прошивки облачного ИИ перепутало протокол экономии энергии с объявлением войны людям.",
+          outside: "Баррикады из холодильников, сирены роботов-пылесосов и хор перегретых микроволновок.",
+          threat: "Ожоги хлебными крошками и тотальная отмена завтраков."
+        },
+        {
+          title: "Глобальный сбой Wi-Fi",
+          desc: "Люди забыли базовые навыки и впали в панику.",
+          cause: "Крупнейший подводный кабель перегрызла стая кабельных бобров, а спутники ушли на перезагрузку.",
+          outside: "Пробки из зависших самокатов, очереди к розеткам и споры о том, как разжечь костёр.",
+          threat: "Экзистенциальный кризис и нехватка мемов."
+        },
+        {
+          title: "Бунт голубей",
+          desc: "Птицы координируются и атакуют всех, у кого нет семечек.",
+          cause: "Секретный эксперимент по дрессировке курьеров дал сбой после падения грузовика с энергетиками.",
+          outside: "Плотные эскадрильи на крышах, заминированные капоты и патрули у пекарен.",
+          threat: "Воздушные налёты и стратегический дефицит булок."
+        },
+        {
+          title: "Атака гигантских кабачков",
+          desc: "Мутировавшие овощи за ночь перекрыли дороги и дворы.",
+          cause: "Просроченное удобрение из закрытой теплицы попало в городскую ливнёвку.",
+          outside: "Катящиеся по улицам тыквы и кабачки размером с автобус.",
+          threat: "Обязательное рагу на ближайшие десять лет."
+        }
       ],
       mix: [
-        ["Солнечный шторм", "Электроника сгорела, но бункер держит автономный контур."],
-        ["Синтетический туман", "Облако меняет гравитацию в отдельных районах."],
-        ["Побег из зоолаборатории", "В городе поселились очень умные и наглые еноты."]
+        {
+          title: "Солнечный шторм",
+          desc: "Электроника сгорела, но бункер держит автономный контур.",
+          cause: "Экстремальный корональный выброс на Солнце накрыл магнитосферу Земли без предупреждения.",
+          outside: "Яркие полярные сияния над экватором, мёртвые спутники и тишина в эфире.",
+          threat: "Потеря связи, сбои навигации и перегрев резервных батарей."
+        },
+        {
+          title: "Синтетический туман",
+          desc: "Облако меняет гравитацию в отдельных районах.",
+          cause: "Авария на орбитальном испытательном полигоне распылила нестабильное полевое вещество.",
+          outside: "Плавающие обломки асфальта, непредсказуемые воздушные карманы и странное эхо.",
+          threat: "Травмы при выходе наружу и потеря грузов."
+        },
+        {
+          title: "Побег из зоолаборатории",
+          desc: "В городе поселились очень умные и наглые еноты.",
+          cause: "Отключение замков во время шторма позволило подопытным открыть остальные вольеры.",
+          outside: "Взломанные продуктовые киоски, разобранные замки и ночные засады.",
+          threat: "Кража припасов и саботаж вентиляции."
+        },
+        {
+          title: "Кислотные дожди эпохи «Неон»",
+          desc: "Осадки оставляют светящиеся ожоги и разъедают металл.",
+          cause: "Выброс промышленных реагентов после серии землетрясений в химкластере.",
+          outside: "Шипящие лужи, дымящиеся крыши и плотный жёлтый смог.",
+          threat: "Коррозия шлюзов и повреждение скафандров."
+        }
+      ],
+      bunkers: [
+        {
+          name: "Бункер «Кедр-7»",
+          summary: "Бывший узел связи на глубине 80 метров с прочным гермоконтуром.",
+          capacity: "6–8 человек",
+          autonomy: "15 лет (при экономии)",
+          systems: "Геотермальная ТЭЦ, угольные фильтры",
+          supplies: "Сухпайки, гидропоника, медблок",
+          flaw: "Подтекает дренаж в нижнем отсеке",
+          rule: "Любой конфликт у реактора решается голосованием."
+        },
+        {
+          name: "Убежище «Метро-19»",
+          summary: "Переоборудованный технический тоннель с собственной скважиной.",
+          capacity: "5–9 человек",
+          autonomy: "12 лет",
+          systems: "Дизель + солнечные коллекторы",
+          supplies: "Консервы, фильтры воды, мастерская",
+          flaw: "Мало места для изоляции больных",
+          rule: "Лишний багаж остаётся за вторым шлюзом."
+        },
+        {
+          name: "Комплекс «Атлант-М»",
+          summary: "Научный отсек с теплицей, но ограниченным ресурсом генераторов.",
+          capacity: "4–7 человек",
+          autonomy: "20 лет (по расчётам)",
+          systems: "Замкнутый цикл О2, биореактор",
+          supplies: "Семена, реагенты, архив карт",
+          flaw: "Капризная автоматика шлюза",
+          rule: "Специалисты по ремонту имеют приоритет в сменах."
+        },
+        {
+          name: "Станция «Тишина-3»",
+          summary: "Горный каземат с толстыми стенами и скромным складом.",
+          capacity: "6–10 человек",
+          autonomy: "8 лет",
+          systems: "Ручная вентиляция + малый АКБ",
+          supplies: "Крупы, аптечка, радиомаяк",
+          flaw: "Постоянный холод ниже +11°C",
+          rule: "Каждый обязан отработать смену на насосах."
+        }
       ],
       roles: [
         "Хирург", "Инженер-электрик", "Агроном", "Повар", "Радист", "Психолог",
@@ -545,7 +697,19 @@
         "Ведёт подробный дневник наблюдений",
         "Знает азбуку Морзе и радиосвязь",
         "Умеет ориентироваться по звёздам",
-        "Проходил курсы первой помощи"
+        "Проходил курсы первой помощи",
+        "Умеет заваривать медные трубы без протечек",
+        "Два года жил в автономном доме в горах",
+        "Отлично разбирается в шифрах и замках",
+        "Умеет выращивать грибы в темноте",
+        "Знает съедобные растения средней полосы",
+        "Имеет допуск к работе с высоковольтными щитами",
+        "Умеет оказывать помощь при переломах в полевых условиях",
+        "Собирал радиопередатчики из деталей старых ТВ",
+        "Спокойно переносит 36 часов без сна",
+        "Умеет делать мыло и антисептик из золы",
+        "Опыт работы в шахте более 5 лет",
+        "Знает, как перезапускать заклинившие клапаны"
       ],
       facts2: [
         "Спрятал запас батареек",
@@ -553,7 +717,19 @@
         "Не спит больше 4 часов подряд",
         "Отлично готовит на примусе",
         "Говорит на трёх языках",
-        "Знает, где поблизости есть склад с едой"
+        "Знает, где поблизости есть склад с едой",
+        "Умеет шить прочные заплаты из брезента",
+        "Вёл переговоры в кризисных ситуациях",
+        "Знает устройство противогазов старого образца",
+        "Умеет консервировать мясо и овощи без автоклава",
+        "Имеет опыт работы на гидростанции",
+        "Умеет определять погоду по давлению и облакам",
+        "Хранит копию топографических карт района",
+        "Умеет разнимать драки без оружия",
+        "Быстро находит утечки газа на слух",
+        "Знает основы психологии замкнутых коллективов",
+        "Умеет паять платы в полевых условиях",
+        "Однажды вывел группу из леса ночью"
       ],
       specialCards: [
         "Двойной голос: ваш голос при изгнании считается за два",
@@ -658,6 +834,13 @@
 
     const rand = a => a[Math.floor(Math.random() * a.length)];
 
+    function pickDistinctFactPair() {
+      const fact1 = rand(BANK.facts1);
+      const candidates = BANK.facts2.filter(f => f !== fact1);
+      const fact2 = rand(candidates.length ? candidates : BANK.facts2);
+      return [fact1, fact2];
+    }
+
     function makePlayer(name, customId = "") {
       const role = rand(BANK.roles);
       const health = rand(BANK.health);
@@ -667,8 +850,7 @@
       const hobby = rand(BANK.hobbies);
       const phobia = rand(BANK.phobias);
       const bag = rand(BANK.bag);
-      const fact1 = rand(BANK.facts1);
-      const fact2 = rand(BANK.facts2);
+      const [fact1, fact2] = pickDistinctFactPair();
       const special = rand(BANK.specialCards);
       const backstory = rand(BANK.backstoryTemplates)({
         role, health, age, gender, exp, hobby, phobia, bag, fact1, fact2
@@ -698,6 +880,17 @@
 
     function normalizeRoom(r) {
       if (!r || !Array.isArray(r.players)) return r;
+      const fallbackBunker = rand(BANK.bunkers);
+      r.bunker = {
+        ...fallbackBunker,
+        ...(r.bunker || {})
+      };
+      r.apocalypse = {
+        cause: r.apocalypse?.cause || "Причина катастрофы уточняется разведкой.",
+        outside: r.apocalypse?.outside || r.desc || "Условия снаружи крайне неблагоприятны.",
+        threat: r.apocalypse?.threat || "Высокий риск для неподготовленной группы.",
+        ...(r.apocalypse || {})
+      };
       r.players = r.players.map(p => {
         const base = makePlayer(p.name || "Игрок", p.id || "");
         const existingMap = new Map((p.traits || []).map(t => [t.k, t]));
@@ -881,7 +1074,8 @@
     async function createRoom() {
       const host = (document.getElementById("hostName").value || "Игрок 1").trim();
       const code = "BNK-" + Math.floor(1000 + Math.random() * 9000);
-      const [title, desc] = rand(BANK[cfg.tone]);
+      const scenario = rand(BANK[cfg.tone]);
+      const bunker = rand(BANK.bunkers);
       const hostPlayer = makePlayer(host);
       myPlayerId = hostPlayer.id;
 
@@ -891,8 +1085,14 @@
         diff: cfg.diff + " лет",
         tone: cfg.tone.toUpperCase(),
         minutes: Number(cfg.time),
-        title,
-        desc,
+        title: scenario.title,
+        desc: scenario.desc,
+        apocalypse: {
+          cause: scenario.cause,
+          outside: scenario.outside,
+          threat: scenario.threat
+        },
+        bunker,
         players: [hostPlayer]
       };
       saveSession(code, host, true, myPlayerId);
@@ -951,14 +1151,41 @@
       openRoom(room);
     }
 
+    function renderScenarioAndBunker() {
+      if (!room) return;
+      const apoc = room.apocalypse || {};
+      const bunker = room.bunker || {};
+
+      document.getElementById("metaView").textContent = `${room.mode} • ${room.diff} • ${room.tone}`;
+      document.getElementById("catTitle").textContent = room.title;
+      document.getElementById("catDesc").textContent = room.desc;
+
+      document.getElementById("apocalypseDetailsView").innerHTML = `
+        <div class="dossier-box"><span class="lbl">ПРИЧИНА КАТАСТРОФЫ</span><p>${apoc.cause || "—"}</p></div>
+        <div class="dossier-box"><span class="lbl">СНАРУЖИ</span><p>${apoc.outside || "—"}</p></div>
+        <div class="dossier-box"><span class="lbl">ГЛАВНАЯ УГРОЗА</span><p>${apoc.threat || "—"}</p></div>
+      `;
+
+      document.getElementById("bunkerTitle").textContent = bunker.name || "Бункер";
+      document.getElementById("bunkerSummary").textContent = bunker.summary || "";
+      document.getElementById("bunkerMetaView").innerHTML = `
+        <div class="dossier-box"><span class="lbl">ВМЕСТИМОСТЬ</span><p>${bunker.capacity || "—"}</p></div>
+        <div class="dossier-box"><span class="lbl">АВТОНОМНОСТЬ</span><p>${bunker.autonomy || "—"}</p></div>
+        <div class="dossier-box"><span class="lbl">СИСТЕМЫ</span><p>${bunker.systems || "—"}</p></div>
+        <div class="dossier-box"><span class="lbl">ЗАПАСЫ</span><p>${bunker.supplies || "—"}</p></div>
+      `;
+      document.getElementById("bunkerDetailsView").innerHTML = `
+        <div class="dossier-box"><span class="lbl">СЛАБОЕ МЕСТО</span><p>${bunker.flaw || "—"}</p></div>
+        <div class="dossier-box"><span class="lbl">ПРАВИЛО УБЕЖИЩА</span><p>${bunker.rule || "—"}</p></div>
+      `;
+    }
+
     function openRoom(r) {
       room = normalizeRoom(r);
       syncUrlRoomParam(room.code);
       document.getElementById("roomCodeView").textContent = room.code;
       setStatus(sb ? ("ОНЛАЙН • " + room.code) : (room.code + " • ЛОКАЛЬНО"));
-      document.getElementById("metaView").textContent = `${room.mode} • ${room.diff} • ${room.tone}`;
-      document.getElementById("catTitle").textContent = room.title;
-      document.getElementById("catDesc").textContent = room.desc;
+      renderScenarioAndBunker();
       secLeft = room.minutes * 60;
       renderTimer();
       renderGame();
@@ -1017,6 +1244,7 @@
     }
 
     function renderGame() {
+      renderScenarioAndBunker();
       renderLobby();
       const isPro = room?.mode === "PRO";
 
