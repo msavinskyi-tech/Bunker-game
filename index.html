@@ -1391,7 +1391,11 @@
         facts1: ["Умеет чинить дизельные генераторы", "Знает азбуку Морзе"],
         facts2: ["Спрятал запас батареек", "Бывший волонтёр МЧС"],
         specialCards: ["Двойной голос", "Обмен багажом", "Иммунитет"],
-        backstoryTemplates: [(p) => `До катастрофы ${p.age.toLowerCase()} ${p.role.toLowerCase()} работал(а) по специальности (${p.exp}).`]
+        backstoryTemplates: [
+          (p) => `До катастрофы ${p.role.toLowerCase()} (${p.exp}, ${p.age.toLowerCase()}) имел безупречную репутацию: спасал смены на авариях и делился пайком с волонтёрами. В последние часы перед сиренами вывез из зоны эвакуации чужих детей, но потерял связь с семьёй. К люку бункера пришёл с «${p.bag}», на фоне зависимости (${p.addiction}) держась за остатки самообладания.`,
+          (p) => `Прошлое у этого человека тяжёлое: ${p.role.toLowerCase()} (${p.exp}) годами закрывал глаза на подлоги ради высоких контрактов и чужих долгов. Когда мир рухнул, бывшие подельники бросили его на трассе, а сам он ушёл от погони в самый последний момент. У входа в убежище торгуется за место, скрывая ${p.phobia.toLowerCase()} и привычку (${p.addiction}).`,
+          (p) => `Жизнь до конца света была контрастной: днём ${p.role.toLowerCase()} (${p.exp}) помогал людям и увлекался темой «${p.hobby.toLowerCase()}», а по ночам решал чужие проблемы в серой зоне. Перед закрытием шлюза отдал свой транспорт раненым и добежал до бункера пешком, сжимая «${p.bag}».`
+        ]
       },
       it: {
         docTitle: "BUNKER — Sistema di sopravvivenza",
@@ -1516,7 +1520,12 @@
           "Schermi e notifiche"
         ],
         bag: ["Kit medico", "Multiutensile"], facts1: ["Ripara generatori"], facts2: ["Scorta batterie"],
-        specialCards: ["Doppio voto"], backstoryTemplates: [(p) => `${p.role} con ${p.exp}.`]
+        specialCards: ["Doppio voto"],
+        backstoryTemplates: [
+          (p) => `Prima del disastro ${p.role.toLowerCase()} (${p.exp}, ${p.age.toLowerCase()}) aveva una reputazione limpida: ha gestito emergenze e aiutato i quartieri più esposti. Nelle ultime ore ha scortato un convoglio fino al limite della zona rossa, perdendo i contatti con i suoi. Alla chiusa del bunker arriva con «${p.bag}» e il peso di ${p.addiction.toLowerCase()}.`,
+          (p) => `Il passato è tutt'altro che pulito: ${p.role.toLowerCase()} (${p.exp}) ha coperto accordi opachi e debiti scomodi finché il sistema non è collassato. Tradito dai soci durante l'esodo, si è infilato nell'ultimo varco utile nascondendo ${p.phobia.toLowerCase()} e una dipendenza (${p.addiction}).`,
+          (p) => `Una storia a doppio fondo: tra lavoro come ${p.role.toLowerCase()} (${p.exp}) e passione per «${p.hobby.toLowerCase()}» c'erano favori mai messi a verbale. Prima di arrivare al portone ha ceduto l'auto ai feriti, presentandosi all'ingresso con «${p.bag}».`
+        ]
       }
     };
 
@@ -1885,7 +1894,16 @@
     const randIdx = len => Math.floor(Math.random() * len);
     const rand = a => a[randIdx(a.length)];
     function makeInitialRoomMap(L) { const map = {}; for (const rm of L.bunkerRooms || []) map[rm.id] = rand(ROOM_STATUS_ORDER); map.living = "ok"; map.airlock = "hazard"; return map; }
-    function makePlayer(name, customId = "", defaultRoomId = "living", avatarDataUrl = "", xp = 0) {
+    function pickStoryIdx(existingPlayers = [], storyCount = 3) {
+      if (storyCount <= 1) return 0;
+      const used = new Set((existingPlayers || []).map(p => Number(p?.keys?.storyIdx)).filter(n => !Number.isNaN(n)));
+      const free = [];
+      for (let i = 0; i < storyCount; i++) {
+        if (!used.has(i)) free.push(i);
+      }
+      return free.length ? rand(free) : randIdx(storyCount);
+    }
+    function makePlayer(name, customId = "", defaultRoomId = "living", avatarDataUrl = "", xp = 0, existingPlayers = []) {
       const L = t();
       const keys = {
         roleIdx: randIdx(L.roles.length),
@@ -1900,7 +1918,7 @@
         fact1Idx: randIdx(L.facts1.length),
         fact2Idx: randIdx(L.facts2.length),
         specialIdx: randIdx(L.specialCards.length),
-        storyIdx: randIdx(L.backstoryTemplates.length)
+        storyIdx: pickStoryIdx(existingPlayers, L.backstoryTemplates.length)
       };
       return { id: customId || Math.random().toString(36).slice(2, 7), name, avatarDataUrl: avatarDataUrl || "", xp: Math.max(0, Number(xp || 0)), out: false, votes: 0, roomId: defaultRoomId, exitEventIdx: null, signalUsed: false, keys, traits: buildLocalizedTraits(keys) };
     }
@@ -1924,7 +1942,9 @@
       const fact1 = L.facts1[(keys.fact1Idx || 0) % L.facts1.length];
       const fact2 = L.facts2[(keys.fact2Idx || 0) % L.facts2.length];
       const special = L.specialCards[(keys.specialIdx || 0) % L.specialCards.length];
-      const backstory = L.backstoryTemplates[(keys.storyIdx || 0) % L.backstoryTemplates.length]({ role, health, age, gender, exp, hobby, phobia, addiction, bag, fact1, fact2 });
+      const backstory = L.backstoryTemplates[(keys.storyIdx || 0) % L.backstoryTemplates.length]({
+        role, health, age, gender, exp, hobby, phobia, addiction, bag, fact1, fact2
+      });
       const base = [
         { key: "role", k: L.traitLabels.role, v: role, hide: false, proOnly: false },
         { key: "health", k: L.traitLabels.health, v: health, hide: true, proOnly: false },
@@ -2327,7 +2347,7 @@
     async function createRoom() {
       const L = t(), profile = loadProfile(), host = (document.getElementById("hostName").value || profile.name || L.defaultHost).trim(), code = "BNK-" + Math.floor(1000 + Math.random() * 9000);
       saveProfile({ ...profile, name: host });
-      const hostPlayer = makePlayer(host, "", "living", profile.avatarDataUrl, profile.xp); myPlayerId = hostPlayer.id;
+      const hostPlayer = makePlayer(host, "", "living", profile.avatarDataUrl, profile.xp, []); myPlayerId = hostPlayer.id;
       room = { code, mode: cfg.mode.toUpperCase(), diff: `${cfg.diff} ${L.years}`, tone: cfg.tone.toUpperCase(), minutes: Number(cfg.time), scenarioIdx: 0, bunkerIdx: 0, round: 1, roundEventIdx: 0, lastKickedId: null, roomMap: makeInitialRoomMap(L), privateChats: {}, whisperCounts: {}, epilogue: null, lastXpResult: null, eventsLog: [{ type: "created", name: host }], players: [hostPlayer] };
       saveSession(code, host, true, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, host, true); openRoom(room);
     }
@@ -2340,7 +2360,7 @@
       const loaded = await fetchRoomFromDb(code) || normalizeRoom(localSaved);
       if (!loaded) return alert(L.roomNotFoundAlert);
       room = loaded;
-      const newPlayer = makePlayer(name, "", "living", profile.avatarDataUrl, profile.xp); myPlayerId = newPlayer.id; room.players.push(newPlayer);
+      const newPlayer = makePlayer(name, "", "living", profile.avatarDataUrl, profile.xp, room.players); myPlayerId = newPlayer.id; room.players.push(newPlayer);
       saveSession(code, name, false, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, name, false); openRoom(room);
     }
     function renderRoundEvent() {
@@ -2375,7 +2395,7 @@
       go("game");
     }
     async function copyInviteLink() { const L = t(), url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room.code)}`; try { await navigator.clipboard.writeText(url); document.getElementById("copyInviteBtn").textContent = L.copiedLink; } catch { prompt(L.copyPrompt, url); } setTimeout(() => { document.getElementById("copyInviteBtn").textContent = L.copyLink; }, 2000); }
-    async function addLocalPlayer() { const L = t(); room.players.push(makePlayer(`${L.defaultPlayer} ${room.players.length + 1}`)); renderGame(); await saveRoom(room); }
+    async function addLocalPlayer() { const L = t(); room.players.push(makePlayer(`${L.defaultPlayer} ${room.players.length + 1}`, "", "living", "", 0, room.players)); renderGame(); await saveRoom(room); }
     async function sendRadioSignal(pid) { const p = room.players.find(x => x.id === pid); if (!p || p.signalUsed) return; p.signalUsed = true; room.eventsLog.push({ type: "signal", name: p.name, sigIdx: 0 }); renderGame(); await saveRoom(room); }
     async function toggleTrait(pid, traitKey) {
       if (!canTogglePlayerTraits(pid)) return;
