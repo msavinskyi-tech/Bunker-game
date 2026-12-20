@@ -36,6 +36,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 24px;
+      gap: 8px;
     }
     .brand-mini {
       font-family: var(--mono);
@@ -240,11 +241,12 @@
     }
     .mini-btn.ok { background: var(--green); color: var(--green-dark); border-color: var(--green); }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <div class="wrap">
     <div class="topbar">
-      <span class="brand-mini" id="topStatus">BUNKER // OS</span>
+      <span class="brand-mini" id="topStatus">BUNKER // ОФЛАЙН</span>
       <button class="pill-btn" onclick="go('landing')">→ Меню</button>
     </div>
 
@@ -395,6 +397,16 @@
   </div>
 
   <script>
+    const SUPABASE_URL = "https://xawrmxnvaqxnfxkegrwg.supabase.co";
+    const SUPABASE_ANON_KEY = "СЮДА_ВСТАВЬ_sb_publishable_КЛЮЧ";
+    const TABLE_NAME = "Rooms";
+
+    const sb = (window.supabase && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("СЮДА_ВСТАВЬ"))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let roomChannel = null;
+
     const cfg = { mode: "normal", diff: "15", tone: "mix", time: "10" };
     const BANK = {
       serious: [
@@ -417,6 +429,10 @@
     let room = null;
     let secLeft = 600;
     let iv = null;
+
+    function setStatus(text) {
+      document.getElementById("topStatus").textContent = text;
+    }
 
     function go(id) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -447,7 +463,51 @@
       };
     }
 
-    function createRoom() {
+    async function saveRoom(r) {
+      localStorage.setItem("bunkerRoom_" + r.code, JSON.stringify(r));
+      if (!sb) return;
+      const { error } = await sb
+        .from(TABLE_NAME)
+        .upsert({
+          code: r.code,
+          state: r,
+          updated_at: new Date().toISOString()
+        });
+      if (error) {
+        console.error("Supabase save error:", error);
+        setStatus(r.code + " • ОШИБКА БД");
+      } else {
+        setStatus("ОНЛАЙН: SUPABASE • " + r.code);
+      }
+    }
+
+    function subscribeRoom(code) {
+      if (!sb) return;
+      if (roomChannel) {
+        sb.removeChannel(roomChannel);
+        roomChannel = null;
+      }
+      roomChannel = sb
+        .channel("room-" + code)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: TABLE_NAME, filter: `code=eq.${code}` },
+          (payload) => {
+            const nextState = payload.new?.state;
+            if (!nextState) return;
+            room = nextState;
+            localStorage.setItem("bunkerRoom_" + code, JSON.stringify(room));
+            renderGame();
+          }
+        )
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            setStatus("ОНЛАЙН: SUPABASE • " + code);
+          }
+        });
+    }
+
+    async function createRoom() {
       const host = (document.getElementById("hostName").value || "Игрок 1").trim();
       const code = "BNK-" + Math.floor(1000 + Math.random() * 9000);
       const [title, desc] = rand(BANK[cfg.tone]);
@@ -461,27 +521,52 @@
         desc,
         players: [makePlayer(host), makePlayer("Игрок 2"), makePlayer("Игрок 3"), makePlayer("Игрок 4")]
       };
-      localStorage.setItem("bunkerRoom_" + code, JSON.stringify(room));
+      await saveRoom(room);
+      subscribeRoom(code);
       openRoom(room);
     }
 
-    function joinRoom() {
+    async function joinRoom() {
       const name = (document.getElementById("joinName").value || "Гость").trim();
       const code = (document.getElementById("joinCode").value || "").trim().toUpperCase();
-      const saved = localStorage.getItem("bunkerRoom_" + code);
-      if (!saved) {
-        alert("Локальная комната не найдена. Для игры с разных телефонов нужен бэкенд/Realtime-БД.");
+      if (!code) {
+        alert("Введи код комнаты, например BNK-1234.");
         return;
       }
-      room = JSON.parse(saved);
+
+      let loaded = null;
+      if (sb) {
+        const { data, error } = await sb
+          .from(TABLE_NAME)
+          .select("state")
+          .eq("code", code)
+          .maybeSingle();
+        if (error) {
+          console.error("Supabase load error:", error);
+        }
+        if (data?.state) loaded = data.state;
+      }
+
+      if (!loaded) {
+        const saved = localStorage.getItem("bunkerRoom_" + code);
+        if (saved) loaded = JSON.parse(saved);
+      }
+
+      if (!loaded) {
+        alert("Комната не найдена. Проверь код, ключ Supabase и таблицу Rooms.");
+        return;
+      }
+
+      room = loaded;
       room.players.push(makePlayer(name));
-      localStorage.setItem("bunkerRoom_" + code, JSON.stringify(room));
+      await saveRoom(room);
+      subscribeRoom(code);
       openRoom(room);
     }
 
     function openRoom(r) {
       document.getElementById("roomCodeView").textContent = r.code;
-      document.getElementById("topStatus").textContent = r.code;
+      setStatus(sb ? ("ОНЛАЙН: SUPABASE • " + r.code) : (r.code + " • ЛОКАЛЬНО"));
       document.getElementById("metaView").textContent = `${r.mode} • ${r.diff} • ${r.tone}`;
       document.getElementById("catTitle").textContent = r.title;
       document.getElementById("catDesc").textContent = r.desc;
@@ -491,25 +576,28 @@
       go("game");
     }
 
-    function addLocalPlayer() {
+    async function addLocalPlayer() {
       room.players.push(makePlayer("Игрок " + (room.players.length + 1)));
       renderGame();
+      await saveRoom(room);
     }
 
-    function toggleTrait(pid, idx) {
+    async function toggleTrait(pid, idx) {
       const p = room.players.find(x => x.id === pid);
       p.traits[idx].hide = !p.traits[idx].hide;
       renderGame();
+      await saveRoom(room);
     }
 
-    function vote(pid, d) {
+    async function vote(pid, d) {
       const p = room.players.find(x => x.id === pid);
       if (p.out) return;
       p.votes = Math.max(0, p.votes + d);
       renderGame();
+      await saveRoom(room);
     }
 
-    function kickLeader() {
+    async function kickLeader() {
       const alive = room.players.filter(p => !p.out);
       const max = Math.max(0, ...alive.map(p => p.votes));
       const msg = document.getElementById("kickMsg");
@@ -520,6 +608,7 @@
       room.players.forEach(p => p.votes = 0);
       msg.textContent = `${top[0].name} выбывает.`;
       renderGame();
+      await saveRoom(room);
     }
 
     function renderGame() {
