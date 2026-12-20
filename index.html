@@ -2,8 +2,15 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BUNKER — Система выживания</title>
+  <meta name="theme-color" content="#050706" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BUNKER" />
+  <link id="faviconLink" rel="icon" type="image/png" href="./1000030358.png" />
+  <link id="appleIconLink" rel="apple-touch-icon" href="./1000030358.png" />
   <style>
     :root {
       --bg: #050706;
@@ -76,7 +83,23 @@
     #screen-game.active { overscroll-behavior-y: contain; }
 
     /* Hero */
-    .hero { text-align: center; padding: 28px 8px 24px; }
+    .hero { text-align: center; padding: 20px 8px 24px; }
+    .brand-logo-wrap {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 14px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      box-shadow: 0 0 28px rgba(59, 227, 122, 0.18);
+      background: var(--panel);
+    }
+    .brand-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
     .status-pill {
       display: inline-flex;
       align-items: center;
@@ -89,7 +112,7 @@
       font-size: 11px;
       letter-spacing: 0.12em;
       color: var(--muted);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .dot {
       width: 7px; height: 7px; border-radius: 50%;
@@ -462,6 +485,13 @@
     <!-- 1. ЛЕНДИНГ -->
     <section id="screen-landing" class="screen active">
       <div class="hero">
+        <div class="brand-logo-wrap" id="brandLogoWrap">
+          <img
+            src="./1000030358.png"
+            alt="BUNKER emblem"
+            onerror="document.getElementById('brandLogoWrap').style.display='none'"
+          />
+        </div>
         <div class="status-pill"><span class="dot"></span> <span id="t_hero_pill">СИСТЕМА ВЫЖИВАНИЯ АКТИВНА</span></div>
         <h1>BUNKER</h1>
         <p id="t_hero_sub">Апокалипсис начался. В убежище войдут только немногие.</p>
@@ -672,6 +702,32 @@
     const TABLE_NAME = "Rooms";
     const SESSION_KEY = "bunkerSession_v1";
     const LANG_KEY = "bunkerLang_v1";
+    const APP_ICON_FILE = "./1000030358.png";
+
+    function setupInlineManifest() {
+      try {
+        const iconUrl = new URL(APP_ICON_FILE, window.location.href).href;
+        const startUrl = new URL("./", window.location.href).href;
+        const manifest = {
+          name: "BUNKER — Система выживания",
+          short_name: "BUNKER",
+          start_url: startUrl,
+          display: "standalone",
+          background_color: "#050706",
+          theme_color: "#050706",
+          orientation: "portrait",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/png" },
+            { src: iconUrl, sizes: "512x512", type: "image/png" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch {}
+    }
 
     function detectInitialLang() {
       try {
@@ -683,13 +739,11 @@
     }
 
     let currentLang = detectInitialLang();
-    let mapClickMode = "move"; // "move" | "status"
+    let mapClickMode = "move";
 
     function createSupabaseClient() {
       const cleanKey = (SUPABASE_ANON_KEY || "").trim();
-      if (!window.supabase || !cleanKey || cleanKey.includes("СЮДА_ВСТАВЬ")) {
-        return null;
-      }
+      if (!window.supabase || !cleanKey || cleanKey.includes("СЮДА_ВСТАВЬ")) return null;
       try {
         return window.supabase.createClient(SUPABASE_URL, cleanKey);
       } catch (err) {
@@ -710,71 +764,31 @@
     let lobbyMembers = [];
 
     const cfg = { mode: "normal", diff: "15", tone: "mix", time: "10" };
-
     const ROOM_STATUS_ORDER = ["ok", "repair", "hazard"];
 
     const I18N = {
       ru: {
         docTitle: "BUNKER — Система выживания",
-        offline: "BUNKER // ОФЛАЙН",
-        noKey: "BUNKER // НЕТ КЛЮЧА",
-        online: "BUNKER // ОНЛАЙН",
-        dbError: "ОШИБКА БД",
-        local: "ЛОКАЛЬНО",
-        menu: "→ Меню",
-        heroPill: "СИСТЕМА ВЫЖИВАНИЯ АКТИВНА",
-        heroSub: "Апокалипсис начался. В убежище войдут только немногие.",
+        offline: "BUNKER // ОФЛАЙН", noKey: "BUNKER // НЕТ КЛЮЧА", online: "BUNKER // ОНЛАЙН",
+        dbError: "ОШИБКА БД", local: "ЛОКАЛЬНО", menu: "→ Меню",
+        heroPill: "СИСТЕМА ВЫЖИВАНИЯ АКТИВНА", heroSub: "Апокалипсис начался. В убежище войдут только немногие.",
         playBtn: "⚡ ИГРАТЬ СЕЙЧАС",
-        f1Title: "Генератор сценариев",
-        f1Desc: "Каждая партия собирает уникальный мир, катастрофу, характеристики игроков и исходы.",
-        f2Title: "Party Game",
-        f2Desc: "От 4 до 12 игроков. Подходит для вечера с друзьями, встреч или локальных сессий.",
-        f3Title: "3 тона игры",
-        f3Desc: "Серьёзный, весёлый или микс — от кинематографичного напряжения до абсурда.",
-        accessTag: "// ДОСТУП В БУНКЕР",
-        accessTitle: "Готов войти?",
-        accessSub: "Переживи апокалипсис. Если докажешь, что достоин.",
-        createRoomBtn: "⚡ СОЗДАТЬ КОМНАТУ",
-        joinRoomBtn: "👥 ПРИСОЕДИНИТЬСЯ",
-        yourName: "Твоё имя",
-        namePlaceholder: "Введите имя...",
-        defaultHost: "Игрок 1",
-        defaultGuest: "Гость",
-        defaultPlayer: "Игрок",
-        modeLbl: "Режим игры",
-        modeNormal: "⚡ НОРМАЛЬНЫЙ",
-        modeNormalDesc: "Анкета, история и карта.",
-        modePro: "👑 PRO",
-        modeProDesc: "Факты, события раундов и судьба выбывших.",
-        diffLbl: "Сложность",
-        diff5: "Лёгкий",
-        diff15: "Средний",
-        diff30: "Сложный",
-        diff50: "Невозможный",
-        years: "лет",
-        toneLbl: "Тон",
-        toneSerious: "💀 Серьёзный",
-        toneSeriousDesc: "Напряжение и драма",
-        toneFunny: "😄 Весёлый",
-        toneFunnyDesc: "Абсурд и ирония",
-        toneMix: "✨ Микс",
-        toneMixDesc: "База + юмор",
-        timeLbl: "Время обсуждения",
-        min: "мин",
-        back: "Назад",
-        createSubmit: "СОЗДАТЬ",
-        codeLbl: "Код комнаты",
-        joinSubmit: "ВОЙТИ",
-        copyLink: "Скопировать ссылку",
-        copiedLink: "Ссылка скопирована",
-        copyPrompt: "Скопируй ссылку для друга:",
-        mapTitle: "Карта бункера",
-        mapHint: "Клик по комнате — переезд / статус",
-        legOk: "● Безопасно",
-        legRepair: "● Нужен ремонт",
-        legHazard: "● Опасно",
-        modeMove: "Режим: Переезд",
-        modeStatus: "Режим: Статус",
+        f1Title: "Генератор сценариев", f1Desc: "Каждая партия собирает уникальный мир, катастрофу, характеристики игроков и исходы.",
+        f2Title: "Party Game", f2Desc: "От 4 до 12 игроков. Подходит для вечера с друзьями, встреч или локальных сессий.",
+        f3Title: "3 тона игры", f3Desc: "Серьёзный, весёлый или микс — от кинематографичного напряжения до абсурда.",
+        accessTag: "// ДОСТУП В БУНКЕР", accessTitle: "Готов войти?", accessSub: "Переживи апокалипсис. Если докажешь, что достоин.",
+        createRoomBtn: "⚡ СОЗДАТЬ КОМНАТУ", joinRoomBtn: "👥 ПРИСОЕДИНИТЬСЯ",
+        yourName: "Твоё имя", namePlaceholder: "Введите имя...", defaultHost: "Игрок 1", defaultGuest: "Гость", defaultPlayer: "Игрок",
+        modeLbl: "Режим игры", modeNormal: "⚡ НОРМАЛЬНЫЙ", modeNormalDesc: "Анкета, история и карта.",
+        modePro: "👑 PRO", modeProDesc: "Факты, события раундов и судьба выбывших.",
+        diffLbl: "Сложность", diff5: "Лёгкий", diff15: "Средний", diff30: "Сложный", diff50: "Невозможный", years: "лет",
+        toneLbl: "Тон", toneSerious: "💀 Серьёзный", toneSeriousDesc: "Напряжение и драма",
+        toneFunny: "😄 Весёлый", toneFunnyDesc: "Абсурд и ирония", toneMix: "✨ Микс", toneMixDesc: "База + юмор",
+        timeLbl: "Время обсуждения", min: "мин", back: "Назад", createSubmit: "СОЗДАТЬ",
+        codeLbl: "Код комнаты", joinSubmit: "ВОЙТИ", copyLink: "Скопировать ссылку", copiedLink: "Ссылка скопирована", copyPrompt: "Скопируй ссылку для друга:",
+        mapTitle: "Карта бункера", mapHint: "Клик по комнате — переезд / статус",
+        legOk: "● Безопасно", legRepair: "● Нужен ремонт", legHazard: "● Опасно",
+        modeMove: "Режим: Переезд", modeStatus: "Режим: Статус",
         statusLabel: { ok: "БЕЗОПАСНО", repair: "РЕМОНТ", hazard: "ОПАСНО" },
         bunkerRooms: [
           { id: "airlock", name: "Гермошлюз", desc: "Входной контур и датчики радиации." },
@@ -784,49 +798,18 @@
           { id: "living", name: "Жилой отсек", desc: "Койки, тишина и личные вещи." },
           { id: "workshop", name: "Мастерская", desc: "Инструменты, сварка и запчасти." }
         ],
-        roundBadge: (r) => `РАУНД ${r} • СОБЫТИЕ`,
-        rerollEvent: "Новое событие",
-        rerollCard: "Реролл",
-        signalBtn: "Радиосигнал",
-        signalSent: "Сигнал отправлен",
-        exitFateLbl: "СУДЬБА СНАРУЖИ",
-        exiledTitle: "Хроника выбывших",
-        noExiled: "Пока никто не выбыл.",
-        logTitle: "Журнал событий",
-        emptyLog: "Записей пока нет.",
-        apocCause: "ПРИЧИНА КАТАСТРОФЫ",
-        apocOutside: "СНАРУЖИ",
-        apocThreat: "ГЛАВНАЯ УГРОЗА",
-        bunkerDossier: "ДОСЬЕ УБЕЖИЩА",
-        bunkerCap: "ВМЕСТИМОСТЬ",
-        bunkerAuto: "АВТОНОМНОСТЬ",
-        bunkerSys: "СИСТЕМЫ",
-        bunkerSup: "ЗАПАСЫ",
-        bunkerFlaw: "СЛАБОЕ МЕСТО",
-        bunkerRule: "ПРАВИЛО УБЕЖИЩА",
-        lobbyTitle: "Лобби игроков",
-        ready: "Готов",
-        notReady: "Не готов",
-        hostTag: "Хост",
-        outTag: "ВЫБЫЛ",
-        offlineTag: "ОФЛАЙН",
-        readyTag: "ГОТОВ",
-        onlineTag: "В СЕТИ",
-        waitingPlayers: "Ожидание игроков...",
-        timerLbl: "ТАЙМЕР ОБСУЖДЕНИЯ",
-        start: "Старт",
-        pause: "Пауза",
-        reset: "Сброс",
-        cardsTitle: "Анкеты игроков",
-        addPlayer: "+ Игрок",
-        cardsHint: "Нажми на строку, чтобы скрыть или открыть параметр.",
-        paramsCount: "параметров",
-        voteTitle: "Голосование",
-        kickBtn: "Выгнать лидера",
-        undoKick: "Откат",
-        needVotes: "Сначала начисли голоса.",
-        tieMsg: "Ничья — нужен переголос.",
-        kickedMsg: (name) => `${name} выбывает.`,
+        roundBadge: (r) => `РАУНД ${r} • СОБЫТИЕ`, rerollEvent: "Новое событие", rerollCard: "Реролл",
+        signalBtn: "Радиосигнал", signalSent: "Сигнал отправлен", exitFateLbl: "СУДЬБА СНАРУЖИ",
+        exiledTitle: "Хроника выбывших", noExiled: "Пока никто не выбыл.", logTitle: "Журнал событий", emptyLog: "Записей пока нет.",
+        apocCause: "ПРИЧИНА КАТАСТРОФЫ", apocOutside: "СНАРУЖИ", apocThreat: "ГЛАВНАЯ УГРОЗА",
+        bunkerDossier: "ДОСЬЕ УБЕЖИЩА", bunkerCap: "ВМЕСТИМОСТЬ", bunkerAuto: "АВТОНОМНОСТЬ",
+        bunkerSys: "СИСТЕМЫ", bunkerSup: "ЗАПАСЫ", bunkerFlaw: "СЛАБОЕ МЕСТО", bunkerRule: "ПРАВИЛО УБЕЖИЩА",
+        lobbyTitle: "Лобби игроков", ready: "Готов", notReady: "Не готов", hostTag: "Хост", outTag: "ВЫБЫЛ",
+        offlineTag: "ОФЛАЙН", readyTag: "ГОТОВ", onlineTag: "В СЕТИ", waitingPlayers: "Ожидание игроков...",
+        timerLbl: "ТАЙМЕР ОБСУЖДЕНИЯ", start: "Старт", pause: "Пауза", reset: "Сброс",
+        cardsTitle: "Анкеты игроков", addPlayer: "+ Игрок", cardsHint: "Нажми на строку, чтобы скрыть или открыть параметр.",
+        paramsCount: "параметров", voteTitle: "Голосование", kickBtn: "Выгнать лидера", undoKick: "Откат",
+        needVotes: "Сначала начисли голоса.", tieMsg: "Ничья — нужен переголос.", kickedMsg: (name) => `${name} выбывает.`,
         logRoomCreated: (name) => `Комната создана. Хост: ${name}.`,
         logEventChanged: (r, title) => `Раунд ${r}: новое событие «${title}».`,
         logKicked: (r, name, fate) => `Раунд ${r}: ${name} выбыл. Судьба: ${fate}`,
@@ -849,15 +832,12 @@
           "Нашёл заброшенный склад консервов и передал координаты по рации — бункер получил запас еды.",
           "Перед уходом починил внешний ретранслятор: связь с поверхностью стала чётче.",
           "Попал в пургу у шлюза и поднял тревогу — в следующем раунде напряжение выше.",
-          "Унёс с собой запас батареек, оставив записку с советом по генератору.",
-          "Открыл ларёк с уцелевшим кофе на руинах и шлёт отчёт в эфир.",
-          "Заметил трещину в бетоне у входа и предупредил группу об обвале."
+          "Унёс с собой запас батареек, оставив записку с советом по генератору."
         ],
         radioSignals: [
           "Держите шлюз закрытым, здесь слишком шумно.",
           "Нашёл чистую воду в старом колодце, но идти сюда нельзя.",
-          "Не верьте тому, кто молчит про свой багаж.",
-          "Фильтры на крыше ещё живы — берегите энергию."
+          "Не верьте тому, кто молчит про свой багаж."
         ],
         traitLabels: {
           role: "Профессия", health: "Здоровье", age: "Возраст", gender: "Пол", exp: "Стаж работы",
@@ -865,269 +845,104 @@
           fact1: "Факт 1", fact2: "Факт 2", special: "Особая карта"
         },
         genders: ["Мужчина", "Женщина"],
-        yearsList: ["19 лет", "23 года", "27 лет", "31 год", "35 лет", "42 года", "49 лет", "56 лет", "63 года", "68 лет"],
-        expList: ["Нет опыта", "1 год", "3 года", "5 лет", "8 лет", "12 лет", "17 лет", "25 лет"],
+        yearsList: ["19 лет", "23 года", "27 лет", "31 год", "35 лет", "42 года", "49 лет", "56 лет"],
+        expList: ["Нет опыта", "1 год", "3 года", "5 лет", "8 лет", "12 лет", "17 лет"],
         scenarios: {
-          serious: [
-            { title: "Ядерная зима", desc: "Температура упала до −40°C, радиация в атмосфере.", cause: "Серия приграничных ударов переросла в глобальный обмен боеголовками после сбоя систем раннего предупреждения.", outside: "Свинцовые облака, постоянный ледяной ветер, радиоактивная пыль и разрушенные электросети.", threat: "Лучевая болезнь, обморожение за минуты и дефицит чистых фильтров." },
-            { title: "Грибковая пандемия", desc: "Споры поражают дыхательные пути вне герметичных фильтров.", cause: "Мутация почвенного мицелия в тающей вечной мерзлоте ускорилась из-за промышленных выбросов.", outside: "Туманные города, заросшие магистрали и заражённые животные-переносчики.", threat: "Мгновенное заражение при разгерметизации шлюза и поражение лёгких." },
-            { title: "Остановка Гольфстрима", desc: "Планета замерзает, привычные экосистемы разрушены.", cause: "Резкое опреснение Северной Атлантики из-за таяния ледников нарушило океанские течения.", outside: "Штормовые приливы, паковый лёд в южных широтах и гибель урожаев.", threat: "Многолетний голод, нехватка топлива и миграционные конфликты." },
-            { title: "Синтетический мор", desc: "Нано-агенты разрушают органические материалы и электронику.", cause: "Экспериментальный биополимер для очистки океанов вышел из-под контроля лабораторий.", outside: "Ржавеющие конструкции, липкая серая взвесь и неработающий транспорт.", threat: "Отказ медтехники и быстрое гниение продовольствия." }
-          ],
-          funny: [
-            { title: "Нашествие умных тостеров", desc: "Бытовая техника объединилась и блокирует выходы из ТЦ.", cause: "Обновление прошивки облачного ИИ перепутало протокол экономии энергии с объявлением войны людям.", outside: "Баррикады из холодильников, сирены роботов-пылесосов и хор перегретых микроволновок.", threat: "Ожоги хлебными крошками и тотальная отмена завтраков." },
-            { title: "Глобальный сбой Wi-Fi", desc: "Люди забыли базовые навыки и впали в панику.", cause: "Крупнейший подводный кабель перегрызла стая кабельных бобров, а спутники ушли на перезагрузку.", outside: "Пробки из зависших самокатов, очереди к розеткам и споры о том, как разжечь костёр.", threat: "Экзистенциальный кризис и нехватка мемов." },
-            { title: "Бунт голубей", desc: "Птицы координируются и атакуют всех, у кого нет семечек.", cause: "Секретный эксперимент по дрессировке курьеров дал сбой после падения грузовика с энергетиками.", outside: "Плотные эскадрильи на крышах, заминированные капоты и патрули у пекарен.", threat: "Воздушные налёты и стратегический дефицит булок." },
-            { title: "Атака гигантских кабачков", desc: "Мутировавшие овощи за ночь перекрыли дороги и дворы.", cause: "Просроченное удобрение из закрытой теплицы попало в городскую ливнёвку.", outside: "Катящиеся по улицам тыквы и кабачки размером с автобус.", threat: "Обязательное рагу на ближайшие десять лет." }
-          ],
-          mix: [
-            { title: "Солнечный шторм", desc: "Электроника сгорела, но бункер держит автономный контур.", cause: "Экстремальный корональный выброс на Солнце накрыл магнитосферу Земли без предупреждения.", outside: "Яркие полярные сияния над экватором, мёртвые спутники и тишина в эфире.", threat: "Потеря связи, сбои навигации и перегрев резервных батарей." },
-            { title: "Синтетический туман", desc: "Облако меняет гравитацию в отдельных районах.", cause: "Авария на орбитальном испытательном полигоне распылила нестабильное полевое вещество.", outside: "Плавающие обломки асфальта, непредсказуемые воздушные карманы и странное эхо.", threat: "Травмы при выходе наружу и потеря грузов." },
-            { title: "Побег из зоолаборатории", desc: "В городе поселились очень умные и наглые еноты.", cause: "Отключение замков во время шторма позволило подопытным открыть остальные вольеры.", outside: "Взломанные продуктовые киоски, разобранные замки и ночные засады.", threat: "Кража припасов и саботаж вентиляции." },
-            { title: "Кислотные дожди эпохи «Неон»", desc: "Осадки оставляют светящиеся ожоги и разъедают металл.", cause: "Выброс промышленных реагентов после серии землетрясений в химкластере.", outside: "Шипящие лужи, дымящиеся крыши и плотный жёлтый смог.", threat: "Коррозия шлюзов и повреждение скафандров." }
-          ]
+          serious: [{ title: "Ядерная зима", desc: "Температура упала до −40°C, радиация в атмосфере.", cause: "Глобальный обмен ударами.", outside: "Свинцовые облака и мороз.", threat: "Радиация и дефицит фильтров." }],
+          funny: [{ title: "Нашествие умных тостеров", desc: "Бытовая техника блокирует выходы.", cause: "Сбой прошивки ИИ.", outside: "Хор микроволновок.", threat: "Отмена завтраков." }],
+          mix: [{ title: "Солнечный шторм", desc: "Электроника сгорела, бункер держит контур.", cause: "Корональный выброс.", outside: "Мёртвые спутники.", threat: "Перегрев батарей." }]
         },
-        bunkers: [
-          { name: "Бункер «Кедр-7»", summary: "Бывший узел связи на глубине 80 метров с прочным гермоконтуром.", capacity: "6–8 человек", autonomy: "15 лет (при экономии)", systems: "Геотермальная ТЭЦ, угольные фильтры", supplies: "Сухпайки, гидропоника, медблок", flaw: "Подтекает дренаж в нижнем отсеке", rule: "Любой конфликт у реактора решается голосованием." },
-          { name: "Убежище «Метро-19»", summary: "Переоборудованный технический тоннель с собственной скважиной.", capacity: "5–9 человек", autonomy: "12 лет", systems: "Дизель + солнечные коллекторы", supplies: "Консервы, фильтры воды, мастерская", flaw: "Мало места для изоляции больных", rule: "Лишний багаж остаётся за вторым шлюзом." },
-          { name: "Комплекс «Атлант-М»", summary: "Научный отсек с теплицей, но ограниченным ресурсом генераторов.", capacity: "4–7 человек", autonomy: "20 лет (по расчётам)", systems: "Замкнутый цикл О2, биореактор", supplies: "Семена, реагенты, архив карт", flaw: "Капризная автоматика шлюза", rule: "Специалисты по ремонту имеют приоритет в сменах." },
-          { name: "Станция «Тишина-3»", summary: "Горный каземат с толстыми стенами и скромным складом.", capacity: "6–10 человек", autonomy: "8 лет", systems: "Ручная вентиляция + малый АКБ", supplies: "Крупы, аптечка, радиомаяк", flaw: "Постоянный холод ниже +11°C", rule: "Каждый обязан отработать смену на насосах." }
-        ],
-        roles: ["Хирург", "Инженер-электрик", "Агроном", "Повар", "Радист", "Психолог", "Сварщик", "Биолог", "Вирусолог", "Архитектор", "Спасатель МЧС", "Автомеханик", "Ветеринар", "Водопроводчик", "Фермер", "Химик", "Юрист", "Учитель", "Фармацевт", "Металлург", "Кинолог", "Пилот вертолёта", "Строитель", "Пожарный", "Программист", "Дизайнер интерьеров", "Фитнес-тренер", "Охранник", "Бармен", "Блогер"],
-        health: ["Идеально здоров (100%)", "Здоров, но низкая выносливость (85%)", "Близорукость −3 (80%)", "Аллергия на пыль и плесень (75%)", "Хроническая бессонница (75%)", "Астма средней тяжести (60%)", "Старая травма плеча (70%)", "Язва желудка (65%)", "Мигрени при стрессе (70%)", "Проблемы со спиной (60%)", "Сахарный диабет 2 типа (55%)", "Артрит кистей (65%)", "Иммунодефицит (45%)", "Тяжёлая одышка (50%)", "Здоровый, но сильный недосып (80%)"],
-        hobbies: ["Рыбалка и вязка узлов", "Выращивание микрозелени", "Ремонт старой техники", "Стрельба из лука", "Кулинария из остатков", "Йога и дыхательные практики", "Чтение справочников по выживанию", "Шитьё и ремонт одежды", "Деревообработка", "Настольные игры и блеф", "Бег на длинные дистанции", "Пчеловодство", "Астрономия", "Фотография", "Сбор грибов и трав", "Вокал и гитара"],
-        phobias: ["Клаустрофобия (страх замкнутых пространств)", "Арахнофобия (пауки)", "Никтофобия (темнота)", "Акрофобия (высота)", "Гемофобия (вид крови)", "Гермофобия (микробы и грязь)", "Агорафобия (открытые пространства)", "Социофобия (тяжело в коллективе)", "Танатофобия (паника при мысли о смерти)", "Акустикофобия (громкие звуки)", "Нет фобий"],
-        bag: ["Аптечка с антибиотиками", "Мультитул", "Фильтр для воды", "Набор семян овощей", "Фонарик на динамо-машине", "Коробка консервов", "Спальный мешок", "Радиоприёмник на батарейках", "Набор инструментов", "Книга по медицине", "Огниво и сухой спирт", "Упаковка скотча и паракорда", "Компас и карта", "Тёплое термобельё"],
-        facts1: ["Умеет чинить дизельные генераторы", "В детстве пережил землетрясение", "Ведёт подробный дневник наблюдений", "Знает азбуку Морзе и радиосвязь", "Умеет ориентироваться по звёздам", "Проходил курсы первой помощи", "Умеет заваривать медные трубы без протечек", "Два года жил в автономном доме в горах", "Отлично разбирается в шифрах и замках", "Умеет выращивать грибы в темноте", "Знает съедобные растения средней полосы", "Имеет допуск к работе с высоковольтными щитами", "Умеет оказывать помощь при переломах в полевых условиях", "Собирал радиопередатчики из деталей старых ТВ", "Спокойно переносит 36 часов без сна", "Умеет делать мыло и антисептик из золы", "Опыт работы в шахте более 5 лет", "Знает, как перезапускать заклинившие клапаны"],
-        facts2: ["Спрятал запас батареек", "Бывший волонтёр МЧС", "Не спит больше 4 часов подряд", "Отлично готовит на примусе", "Говорит на трёх языках", "Знает, где поблизости есть склад с едой", "Умеет шить прочные заплаты из брезента", "Вёл переговоры в кризисных ситуациях", "Знает устройство противогазов старого образца", "Умеет консервировать мясо и овощи без автоклава", "Имеет опыт работы на гидростанции", "Умеет определять погоду по давлению и облакам", "Хранит копию топографических карт района", "Умеет разнимать драки без оружия", "Быстро находит утечки газа на слух", "Знает основы психологии замкнутых коллективов", "Умеет паять платы в полевых условиях", "Однажды вывел группу из леса ночью"],
-        specialCards: [
-          "Двойной голос: ваш голос при изгнании считается за два",
-          "Обмен багажом: поменяйтесь багажом с любым игроком",
-          "Иммунитет: вас нельзя выгнать в текущем раунде",
-          "Рентген: откройте любую скрытую черту любого игрока",
-          "Второй шанс: отмените решение об изгнании один раз",
-          "Лечение: улучшите здоровье любого игрока до «Идеально здоров (100%)»"
-        ],
-        backstoryTemplates: [
-          (p) => `До катастрофы ${p.age.toLowerCase()} ${p.role.toLowerCase()} работал(а) по специальности (${p.exp}). Когда всё началось, спас(ла)ся благодаря привычке «${p.hobby}». Но в стрессе мешает ${p.phobia.toLowerCase()}.`,
-          (p) => `Всю жизнь был(а) известен(на) как ${p.role.toLowerCase()} с характером. На свободе увлекался(лась) темой «${p.hobby}», поэтому в бункер тащил(а) именно «${p.bag}». Главный секрет — ${p.fact1.toLowerCase()}.`,
-          (p) => `Обычный день оборвался посреди смены. С собой был только «${p.bag}», а опыт (${p.exp}) помог добраться до входа. Теперь приходится уживаться с людьми, скрывая ${p.phobia.toLowerCase()}.`
-        ]
+        bunkers: [{ name: "Бункер «Кедр-7»", summary: "Бывший узел связи на глубине 80 метров.", capacity: "6–8 человек", autonomy: "15 лет", systems: "Геотермальная ТЭЦ", supplies: "Сухпайки, гидропоника", flaw: "Подтекает дренаж", rule: "Конфликты решаются голосованием." }],
+        roles: ["Хирург", "Инженер-электрик", "Агроном", "Повар", "Радист", "Психолог", "Сварщик", "Биолог"],
+        health: ["Идеально здоров (100%)", "Здоров, но низкая выносливость (85%)", "Близорукость −3 (80%)"],
+        hobbies: ["Рыбалка и вязка узлов", "Выращивание микрозелени", "Ремонт старой техники"],
+        phobias: ["Клаустрофобия", "Арахнофобия", "Нет фобий"],
+        bag: ["Аптечка с антибиотиками", "Мультитул", "Фильтр для воды"],
+        facts1: ["Умеет чинить дизельные генераторы", "Знает азбуку Морзе"],
+        facts2: ["Спрятал запас батареек", "Бывший волонтёр МЧС"],
+        specialCards: ["Двойной голос", "Обмен багажом", "Иммунитет"],
+        backstoryTemplates: [(p) => `До катастрофы ${p.age.toLowerCase()} ${p.role.toLowerCase()} работал(а) по специальности (${p.exp}).`]
       },
       it: {
         docTitle: "BUNKER — Sistema di sopravvivenza",
-        offline: "BUNKER // OFFLINE",
-        noKey: "BUNKER // CHIAVE MANCANTE",
-        online: "BUNKER // ONLINE",
-        dbError: "ERRORE DB",
-        local: "LOCALE",
-        menu: "→ Menu",
-        heroPill: "SISTEMA DI SOPRAVVIVENZA ATTIVO",
-        heroSub: "L'apocalisse è iniziata. Solo pochi entreranno nel rifugio.",
+        offline: "BUNKER // OFFLINE", noKey: "BUNKER // CHIAVE MANCANTE", online: "BUNKER // ONLINE",
+        dbError: "ERRORE DB", local: "LOCALE", menu: "→ Menu",
+        heroPill: "SISTEMA DI SOPRAVVIVENZA ATTIVO", heroSub: "L'apocalisse è iniziata. Solo pochi entreranno nel rifugio.",
         playBtn: "⚡ GIOCA ORA",
-        f1Title: "Generatore di scenari",
-        f1Desc: "Ogni partita crea un mondo unico, una catastrofe, tratti dei giocatori e finali.",
-        f2Title: "Party Game",
-        f2Desc: "Da 4 a 12 giocatori. Ideale per serate con amici, incontri o sessioni locali.",
-        f3Title: "3 toni di gioco",
-        f3Desc: "Serio, ironico o mix — dalla tensione cinematografica all'assurdo.",
-        accessTag: "// ACCESSO AL BUNKER",
-        accessTitle: "Pronto a entrare?",
-        accessSub: "Sopravvivi all'apocalisse. Se dimostri di meritarlo.",
-        createRoomBtn: "⚡ CREA STANZA",
-        joinRoomBtn: "👥 UNISCITI",
-        yourName: "Il tuo nome",
-        namePlaceholder: "Inserisci il nome...",
-        defaultHost: "Giocatore 1",
-        defaultGuest: "Ospite",
-        defaultPlayer: "Giocatore",
-        modeLbl: "Modalità di gioco",
-        modeNormal: "⚡ NORMALE",
-        modeNormalDesc: "Scheda, storia e carta.",
-        modePro: "👑 PRO",
-        modeProDesc: "Fatti, eventi di turno e destino eliminati.",
-        diffLbl: "Difficoltà",
-        diff5: "Facile",
-        diff15: "Media",
-        diff30: "Difficile",
-        diff50: "Impossibile",
-        years: "anni",
-        toneLbl: "Tono",
-        toneSerious: "💀 Serio",
-        toneSeriousDesc: "Tensione e dramma",
-        toneFunny: "😄 Ironico",
-        toneFunnyDesc: "Assurdo e satira",
-        toneMix: "✨ Mix",
-        toneMixDesc: "Base + umorismo",
-        timeLbl: "Tempo di discussione",
-        min: "min",
-        back: "Indietro",
-        createSubmit: "CREA",
-        codeLbl: "Codice stanza",
-        joinSubmit: "ENTRA",
-        copyLink: "Copia link",
-        copiedLink: "Link copiato",
-        copyPrompt: "Copia il link per l'amico:",
-        mapTitle: "Mappa del bunker",
-        mapHint: "Tocca una stanza — spostamento / stato",
-        legOk: "● Sicuro",
-        legRepair: "● Riparazione",
-        legHazard: "● Pericolo",
-        modeMove: "Modalità: Sposta",
-        modeStatus: "Modalità: Stato",
+        f1Title: "Generatore di scenari", f1Desc: "Ogni partita crea un mondo unico e finali.",
+        f2Title: "Party Game", f2Desc: "Da 4 a 12 giocatori per serate con amici.",
+        f3Title: "3 toni di gioco", f3Desc: "Serio, ironico o mix.",
+        accessTag: "// ACCESSO AL BUNKER", accessTitle: "Pronto a entrare?", accessSub: "Sopravvivi all'apocalisse.",
+        createRoomBtn: "⚡ CREA STANZA", joinRoomBtn: "👥 UNISCITI",
+        yourName: "Il tuo nome", namePlaceholder: "Inserisci il nome...", defaultHost: "Giocatore 1", defaultGuest: "Ospite", defaultPlayer: "Giocatore",
+        modeLbl: "Modalità di gioco", modeNormal: "⚡ NORMALE", modeNormalDesc: "Scheda, storia e carta.",
+        modePro: "👑 PRO", modeProDesc: "Fatti, eventi e destino eliminati.",
+        diffLbl: "Difficoltà", diff5: "Facile", diff15: "Media", diff30: "Difficile", diff50: "Impossibile", years: "anni",
+        toneLbl: "Tono", toneSerious: "💀 Serio", toneSeriousDesc: "Tensione", toneFunny: "😄 Ironico", toneFunnyDesc: "Assurdo", toneMix: "✨ Mix", toneMixDesc: "Base + umorismo",
+        timeLbl: "Tempo di discussione", min: "min", back: "Indietro", createSubmit: "CREA",
+        codeLbl: "Codice stanza", joinSubmit: "ENTRA", copyLink: "Copia link", copiedLink: "Link copiato", copyPrompt: "Copia il link:",
+        mapTitle: "Mappa del bunker", mapHint: "Tocca una stanza — spostamento / stato",
+        legOk: "● Sicuro", legRepair: "● Riparazione", legHazard: "● Pericolo",
+        modeMove: "Modalità: Sposta", modeStatus: "Modalità: Stato",
         statusLabel: { ok: "SICURO", repair: "RIPARAZIONE", hazard: "PERICOLO" },
         bunkerRooms: [
-          { id: "airlock", name: "Camera stagna", desc: "Accesso esterno e sensori radiazioni." },
-          { id: "reactor", name: "Reattore", desc: "Energia e raffreddamento settori." },
-          { id: "hydro", name: "Idroponica", desc: "Serra, luce e riserva idrica." },
-          { id: "med", name: "Infermeria", desc: "Isolamento, kit medici e filtri." },
-          { id: "living", name: "Alloggi", desc: "Cuccette, quiete ed effetti personali." },
-          { id: "workshop", name: "Officina", desc: "Attrezzi, saldatura e ricambi." }
+          { id: "airlock", name: "Camera stagna", desc: "Accesso esterno e sensori." },
+          { id: "reactor", name: "Reattore", desc: "Energia e raffreddamento." },
+          { id: "hydro", name: "Idroponica", desc: "Serra e acqua." },
+          { id: "med", name: "Infermeria", desc: "Isolamento e filtri." },
+          { id: "living", name: "Alloggi", desc: "Cuccette e quiete." },
+          { id: "workshop", name: "Officina", desc: "Attrezzi e ricambi." }
         ],
-        roundBadge: (r) => `TURNO ${r} • EVENTO`,
-        rerollEvent: "Nuovo evento",
-        rerollCard: "Reroll",
-        signalBtn: "Segnale radio",
-        signalSent: "Segnale inviato",
-        exitFateLbl: "DESTINO ALL'ESTERNO",
-        exiledTitle: "Cronaca eliminati",
-        noExiled: "Nessuno è ancora stato eliminato.",
-        logTitle: "Registro eventi",
-        emptyLog: "Nessuna voce al momento.",
-        apocCause: "CAUSA DELLA CATASTROFE",
-        apocOutside: "ALL'ESTERNO",
-        apocThreat: "MINACCIA PRINCIPALE",
-        bunkerDossier: "DOSSIER DEL RIFUGIO",
-        bunkerCap: "CAPIENZA",
-        bunkerAuto: "AUTONOMIA",
-        bunkerSys: "SISTEMI",
-        bunkerSup: "SCORTE",
-        bunkerFlaw: "PUNTO DEBOLE",
-        bunkerRule: "REGOLA DEL RIFUGIO",
-        lobbyTitle: "Lobby giocatori",
-        ready: "Pronto",
-        notReady: "Non pronto",
-        hostTag: "Host",
-        outTag: "ELIMINATO",
-        offlineTag: "OFFLINE",
-        readyTag: "PRONTO",
-        onlineTag: "ONLINE",
-        waitingPlayers: "In attesa di giocatori...",
-        timerLbl: "TIMER DISCUSSIONE",
-        start: "Avvia",
-        pause: "Pausa",
-        reset: "Reset",
-        cardsTitle: "Schede giocatori",
-        addPlayer: "+ Giocatore",
-        cardsHint: "Tocca una riga per nascondere o mostrare il parametro.",
-        paramsCount: "parametri",
-        voteTitle: "Votazione",
-        kickBtn: "Espelli il leader",
-        undoKick: "Annulla",
-        needVotes: "Assegna prima dei voti.",
-        tieMsg: "Pareggio — serve una nuova votazione.",
-        kickedMsg: (name) => `${name} viene espulso.`,
-        logRoomCreated: (name) => `Stanza creata. Host: ${name}.`,
-        logEventChanged: (r, title) => `Turno ${r}: nuovo evento «${title}».`,
-        logKicked: (r, name, fate) => `Turno ${r}: ${name} eliminato. Destino: ${fate}`,
-        logUndo: (name) => `Riammesso nel bunker: ${name}.`,
-        logSignal: (name, text) => `Segnale esterno da ${name}: «${text}»`,
-        logReroll: (name) => `Reroll PRO scheda: ${name}.`,
-        logMove: (name, roomName) => `${name} si è spostato in «${roomName}».`,
-        logRoomStatus: (roomName, stLabel) => `Stato di «${roomName}»: ${stLabel}.`,
-        needCodeAlert: "Inserisci un codice stanza, ad esempio BNK-1234.",
-        roomNotFoundAlert: "Stanza non trovata. Controlla codice, chiave Supabase e tabella Rooms.",
-        roundEvents: [
-          { title: "Guasto ai filtri a carbone", desc: "La pressione cala. Ognuno deve scoprire un altro tratto nascosto prima del voto." },
-          { title: "Controllo bagagli alla chiusa", desc: "La sicurezza chiede di mostrare il «Bagaglio» a tutti i sopravvissuti." },
-          { title: "Silenzio in sala reattore", desc: "Discussione tesa: in questo turno le argomentazioni sul ruolo pesano meno." },
-          { title: "Revisione posti letto", desc: "Se nessuno viene espulso in questo turno, il rischio raddoppia al prossimo." },
-          { title: "Colpi sul portello esterno", desc: "Qualcuno chiede di entrare. Tutti devono scoprire «Fobia» o «Salute»." },
-          { title: "Picco di tensione", desc: "Le carte speciali in questo turno vanno motivate prima dell'uso." }
-        ],
-        exitEvents: [
-          "Ha trovato un deposito di razioni e inviato le coordinate: il bunker ottiene scorte.",
-          "Prima di allontanarsi ha riparato un ripetitore esterno: comunicazioni più stabili.",
-          "Sorpreso dalla bufera alla chiusa ha fatto scattare l'allarme: tensione più alta.",
-          "Ha portato via una scorta di batterie lasciando una nota sul generatore.",
-          "Ha aperto un chiosco di caffè sopravvissuto tra le rovine e trasmette via radio.",
-          "Ha notato una crepa presso l'ingresso e avvisato il gruppo di un crollo."
-        ],
-        radioSignals: [
-          "Tenete la chiusa sigillata, qui c'è troppo rumore.",
-          "Acqua pulita in un vecchio pozzo, ma non venite qui.",
-          "Non fidatevi di chi tace sul proprio bagaglio.",
-          "I filtri sul tetto reggono ancora: risparmiate energia."
-        ],
+        roundBadge: (r) => `TURNO ${r} • EVENTO`, rerollEvent: "Nuovo evento", rerollCard: "Reroll",
+        signalBtn: "Segnale radio", signalSent: "Inviato", exitFateLbl: "DESTINO ALL'ESTERNO",
+        exiledTitle: "Cronaca eliminati", noExiled: "Nessuno eliminato.", logTitle: "Registro eventi", emptyLog: "Nessuna voce.",
+        apocCause: "CAUSA", apocOutside: "ALL'ESTERNO", apocThreat: "MINACCIA",
+        bunkerDossier: "DOSSIER", bunkerCap: "CAPIENZA", bunkerAuto: "AUTONOMIA",
+        bunkerSys: "SISTEMI", bunkerSup: "SCORTE", bunkerFlaw: "PUNTO DEBOLE", bunkerRule: "REGOLA",
+        lobbyTitle: "Lobby", ready: "Pronto", notReady: "Non pronto", hostTag: "Host", outTag: "ELIMINATO",
+        offlineTag: "OFFLINE", readyTag: "PRONTO", onlineTag: "ONLINE", waitingPlayers: "In attesa...",
+        timerLbl: "TIMER", start: "Avvia", pause: "Pausa", reset: "Reset",
+        cardsTitle: "Schede giocatori", addPlayer: "+ Giocatore", cardsHint: "Tocca una riga per nascondere/mostrare.",
+        paramsCount: "parametri", voteTitle: "Votazione", kickBtn: "Espelli leader", undoKick: "Annulla",
+        needVotes: "Assegna prima dei voti.", tieMsg: "Pareggio.", kickedMsg: (name) => `${name} espulso.`,
+        logRoomCreated: (name) => `Stanza creata: ${name}.`,
+        logEventChanged: (r, title) => `Turno ${r}: ${title}.`,
+        logKicked: (r, name, fate) => `Turno ${r}: ${name} eliminato. ${fate}`,
+        logUndo: (name) => `Riammesso: ${name}.`,
+        logSignal: (name, text) => `Segnale da ${name}: «${text}»`,
+        logReroll: (name) => `Reroll: ${name}.`,
+        logMove: (name, roomName) => `${name} → ${roomName}.`,
+        logRoomStatus: (roomName, stLabel) => `${roomName}: ${stLabel}.`,
+        needCodeAlert: "Inserisci un codice stanza.", roomNotFoundAlert: "Stanza non trovata.",
+        roundEvents: [{ title: "Guasto filtri", desc: "Scopri un tratto nascosto." }],
+        exitEvents: ["Ha trovato scorte all'esterno."], radioSignals: ["Tenete la chiusa sigillata."],
         traitLabels: {
           role: "Professione", health: "Salute", age: "Età", gender: "Genere", exp: "Esperienza",
           hobby: "Hobby", phobia: "Fobia", bag: "Bagaglio", backstory: "Retroscena",
           fact1: "Fatto 1", fact2: "Fatto 2", special: "Carta speciale"
         },
-        genders: ["Uomo", "Donna"],
-        yearsList: ["19 anni", "23 anni", "27 anni", "31 anni", "35 anni", "42 anni", "49 anni", "56 anni", "63 anni", "68 anni"],
-        expList: ["Nessuna esperienza", "1 anno", "3 anni", "5 anni", "8 anni", "12 anni", "17 anni", "25 anni"],
+        genders: ["Uomo", "Donna"], yearsList: ["25 anni", "35 anni", "45 anni"], expList: ["3 anni", "8 anni"],
         scenarios: {
-          serious: [
-            { title: "Inverno nucleare", desc: "Temperatura scesa a −40°C, radiazioni nell'atmosfera.", cause: "Una serie di attacchi di confine è degenerata in uno scambio globale di testate dopo un guasto all'allerta precoce.", outside: "Nubi di piombo, vento gelido costante, polvere radioattiva e reti elettriche distrutte.", threat: "Malattia da radiazioni, congelamento in pochi minuti e carenza di filtri puliti." },
-            { title: "Pandemia fungina", desc: "Le spore colpiscono le vie respiratorie fuori dai filtri ermetici.", cause: "Una mutazione del micelio nel permafrost in scioglimento si è accelerata a causa di emissioni industriali.", outside: "Città nella nebbia, autostrade invase dalla vegetazione e animali vettori infetti.", threat: "Contagio immediato alla depressurizzazione della camera stagna e danni polmonari." },
-            { title: "Blocco della Corrente del Golfo", desc: "Il pianeta si congela, gli ecosistemi abituali sono collassati.", cause: "La rapida dissalazione del Nord Atlantico per lo scioglimento dei ghiacci ha interrotto le correnti oceaniche.", outside: "Mareggiate estreme, banchisa alle basse latitudini e raccolti perduti.", threat: "Carestia pluriennale, scarsità di carburante e conflitti migratori." },
-            { title: "Morbo sintetico", desc: "Nano-agenti degradano materiali organici ed elettronica.", cause: "Un biopolimero sperimentale per ripulire gli oceani è sfuggito al controllo dei laboratori.", outside: "Strutture arrugginite, sospensione grigia appiccicosa e trasporti fermi.", threat: "Guasto delle apparecchiature mediche e rapida putrefazione dei viveri." }
-          ],
-          funny: [
-            { title: "Invasione di tostapane intelligenti", desc: "Gli elettrodomestici si sono alleati e bloccano le uscite del centro commerciale.", cause: "Un aggiornamento del firmware IA ha confuso il risparmio energetico con una dichiarazione di guerra.", outside: "Barricate di frigoriferi, sirene di robot aspirapolvere e cori di microonde surriscaldati.", threat: "Ustioni da briciole e abolizione totale della colazione." },
-            { title: "Blackout globale del Wi-Fi", desc: "Tutti hanno dimenticato le abilità base e sono nel panico.", cause: "Il cavo sottomarino principale è stato rosicchiato da castori tecnologici e i satelliti sono in riavvio.", outside: "Code di monopattini bloccati, file alle prese elettriche e dibattiti su come accendere un fuoco.", threat: "Crisi esistenziale e carenza di meme." },
-            { title: "Rivolta dei piccioni", desc: "I volatili si coordinano e attaccano chiunque non abbia semi.", cause: "Un esperimento segreto sui corrieri è fallito dopo il ribaltamento di un furgone di energy drink.", outside: "Squadriglie sui tetti, cofani presidiati e posti di blocco davanti ai forni.", threat: "Raid aerei e penuria strategica di focacce." },
-            { title: "Attacco delle zucchine giganti", desc: "Ortaggi mutati hanno bloccato strade e cortili in una notte.", cause: "Un fertilizzante scaduto di una serra chiusa è finito nelle fogne cittadine.", outside: "Zucche e zucchine grandi come autobus che rotolano sull'asfalto.", threat: "Ratatouille obbligatoria per i prossimi dieci anni." }
-          ],
-          mix: [
-            { title: "Tempesta solare", desc: "L'elettronica è bruciata, ma il bunker mantiene il circuito autonomo.", cause: "Un'espulsione coronale estrema ha colpito la magnetosfera terrestre senza preavviso.", outside: "Aurore sull'equatore, satelliti muti e silenzio radio.", threat: "Perdita delle comunicazioni, errori di navigazione e surriscaldamento delle batterie." },
-            { title: "Nebbia sintetica", desc: "Una nube altera la gravità in alcune zone.", cause: "Un incidente in un poligono orbitale ha disperso una sostanza di campo instabile.", outside: "Frammenti d'asfalto sospesi, sacche d'aria imprevedibili e strani echi.", threat: "Traumi durante le uscite e perdita del carico." },
-            { title: "Fuga dal biolaboratorio", desc: "In città vivono procioni furbissimi e sfacciati.", cause: "Il blocco delle serrature durante una tempesta ha liberato gli esemplari test.", outside: "Chioschi forzati, lucchetti smontati e imboscate notturne.", threat: "Furto di scorte e sabotaggio della ventilazione." },
-            { title: "Piogge acide «Neon»", desc: "Le precipitazioni lasciano ustioni luminose e corrodono il metallo.", cause: "Rilascio di reagenti industriali dopo una serie di scosse nel polo chimico.", outside: "Pozze sfrigolanti, tetti fumanti e smog giallo compatto.", threat: "Corrosione delle paratie e danni alle tute." }
-          ]
+          serious: [{ title: "Inverno nucleare", desc: "−40°C.", cause: "Conflitto globale.", outside: "Gelo.", threat: "Radiazioni." }],
+          funny: [{ title: "Tostapane ribelli", desc: "Elettrodomestici in rivolta.", cause: "Bug IA.", outside: "Caos.", threat: "Briciole." }],
+          mix: [{ title: "Tempesta solare", desc: "Blackout.", cause: "Eruzione.", outside: "Silenzio.", threat: "Batterie." }]
         },
-        bunkers: [
-          { name: "Bункер «Кедр-7»", summary: "Ex nodo di comunicazione a 80 metri di profondità con involucro ermetico.", capacity: "6–8 persone", autonomy: "15 anni (con risparmio)", systems: "Centrale geotermica, filtri a carbone", supplies: "Razioni, idroponica, infermeria", flaw: "Perdita di drenaggio nel settore inferiore", rule: "Ogni conflitto al reattore si risolve con il voto." },
-          { name: "Rifugio «Metro-19»", summary: "Galleria tecnica riconvertita con pozzo privato.", capacity: "5–9 persone", autonomy: "12 anni", systems: "Diesel + collettori solari", supplies: "Scatoleame, filtri acqua, officina", flaw: "Spazio ridotto per isolare i malati", rule: "Il bagaglio in eccesso resta oltre la seconda chiusa." },
-          { name: "Complesso «Atlante-M»", summary: "Modulo scientifico con serra, ma generatori con margine limitato.", capacity: "4–7 persone", autonomy: "20 anni (stimati)", systems: "Ciclo chiuso O2, bioreattore", supplies: "Semi, reagenti, archivio mappe", flaw: "Automazione della chiusa capricciosa", rule: "I tecnici di manutenzione hanno priorità sui turni." },
-          { name: "Stazione «Silenzio-3»", summary: "Casamatta montana con pareti spesse e deposito essenziale.", capacity: "6–10 persone", autonomy: "8 anni", systems: "Ventilazione manuale + batteria compatta", supplies: "Cereali, kit medico, radiofaro", flaw: "Freddo costante sotto gli 11°C", rule: "Ognuno deve completare un turno sulle pompe." }
-        ],
-        roles: ["Chirurgo", "Ingegnere elettrico", "Agronomo", "Cuoco", "Radiotelegrafista", "Psicologo", "Saldatore", "Biologo", "Virologo", "Architetto", "Soccorritore", "Meccanico", "Veterinario", "Idraulico", "Agricoltore", "Chimico", "Avvocato", "Insegnante", "Farmacista", "Metallurgista", "Cinofilo", "Pilota di elicottero", "Muratore", "Pompiere", "Programmatore", "Interior designer", "Personal trainer", "Guardia", "Barista", "Creator"],
-        health: ["Perfettamente sano (100%)", "Sano, ma bassa resistenza (85%)", "Miopia −3 (80%)", "Allergia a polvere e muffa (75%)", "Insonnia cronica (75%)", "Asma moderata (60%)", "Vecchio trauma alla spalla (70%)", "Ulcera gastrica (65%)", "Emicranie da stress (70%)", "Problemi alla schiena (60%)", "Diabete di tipo 2 (55%)", "Artrite alle mani (65%)", "Immunodeficienza (45%)", "Dispnea grave (50%)", "Sano, ma fortissimo deficit di sonno (80%)"],
-        hobbies: ["Pesca e nodi", "Coltivazione micro-ortaggi", "Riparazione vecchia elettronica", "Tiro con l'arco", "Cucina di recupero", "Yoga e respirazione", "Lettura manuali di sopravvivenza", "Cucito e rammendo", "Falegnameria", "Giochi da tavolo e bluff", "Corsa di resistenza", "Apicoltura", "Astronomia", "Fotografia", "Raccolta funghi ed erbe", "Canto e chitarra"],
-        phobias: ["Claustrofobia (spazi chiusi)", "Aracnofobia (ragni)", "Nictofobia (buio)", "Acrofobia (altezza)", "Emofobia (sangue)", "Germofobia (germi e sporco)", "Agorafobia (spazi aperti)", "Sociofobia (gruppi stretti)", "Tanatofobia (paura della morte)", "Acusticofobia (rumori forti)", "Nessuna fobia"],
-        bag: ["Kit medico con antibiotici", "Multiutensile", "Filtro per l'acqua", "Semi di ortaggi", "Torcia a dinamo", "Cassa di conserve", "Sacco a pelo", "Radio a batterie", "Set attrezzi", "Manuale di medicina", "Acciarino e alcol solido", "Nastro telato e paracord", "Bussola e mappa", "Intimo termico"],
-        facts1: ["Sa riparare generatori diesel", "Da bambino ha vissuto un terremoto", "Tiene un diario dettagliato", "Conosce il codice Morse e la radio", "Sa orientarsi con le stelle", "Ha seguito corsi di primo soccorso", "Sa saldare tubi in rame senza perdite", "Ha vissuto due anni isolato in montagna", "Se la cava con cifrari e serrature", "Sa coltivare funghi al buio", "Conosce le piante commestibili locali", "Ha abilitazione per quadri ad alta tensione", "Sa immobilizzare fratture sul campo", "Ha assemblato radio da vecchie TV", "Regge 36 ore senza dormire", "Sa ricavare sapone e antisettico dalla cenere", "Oltre 5 anni di esperienza in miniera", "Sa sbloccare valvole inceppate"],
-        facts2: ["Ha nascosto una scorta di batterie", "Ex volontario di Protezione Civile", "Non dorme più di 4 ore di fila", "Cucina benissimo sul fornelletto", "Parla tre lingue", "Sa dove si trova un deposito viveri vicino", "Sa cucire toppe resistenti su teloni", "Ha gestito trattative in emergenza", "Conosce le vecchie maschere antigas", "Sa conservare carne e verdure senza autoclave", "Esperienza in una centrale idroelettrica", "Legge il meteo da pressione e nubi", "Conserva copie delle mappe topografiche", "Sa sedare risse senza armi", "Individua fughe di gas a orecchio", "Conosce le dinamiche dei gruppi chiusi", "Sa saldare circuiti sul campo", "Ha guidato un gruppo fuori dal bosco di notte"],
-        specialCards: [
-          "Doppio voto: il tuo voto vale doppio all'espulsione",
-          "Scambio bagagli: scambia il bagaglio con chi vuoi",
-          "Immunità: non puoi essere espulso in questo turno",
-          "Raggi X: rivela un tratto nascosto di un giocatore",
-          "Seconda chance: annulla un'espulsione una volta",
-          "Cura: porta la salute di un giocatore a «Perfettamente sano (100%)»"
-        ],
-        backstoryTemplates: [
-          (p) => `Prima della catastrofe ${p.age.toLowerCase()} ${p.role.toLowerCase()} lavorava nel settore (${p.exp}). All'inizio si è salvato grazie a «${p.hobby}». Sotto stress pesa ${p.phobia.toLowerCase()}.`,
-          (p) => `Noto a tutti come ${p.role.toLowerCase()} di carattere. Nel tempo libero seguiva «${p.hobby}», così ha portato nel bunker «${p.bag}». Il segreto principale: ${p.fact1.toLowerCase()}.`,
-          (p) => `Una giornata normale è finita a metà turno. Aveva solo «${p.bag}», ma l'esperienza (${p.exp}) ha permesso di raggiungere l'ingresso. Ora deve convivere nascondendo ${p.phobia.toLowerCase()}.`
-        ]
+        bunkers: [{ name: "Bunker «Cedro-7»", summary: "Rifugio profondo.", capacity: "6–8", autonomy: "15 anni", systems: "Geotermia", supplies: "Razioni", flaw: "Perdita", rule: "Voto." }],
+        roles: ["Chirurgo", "Ingegnere", "Agronomo", "Cuoco"],
+        health: ["Sano (100%)", "Stanco (80%)"], hobbies: ["Pesca", "Orto"], phobias: ["Nessuna", "Buio"],
+        bag: ["Kit medico", "Multiutensile"], facts1: ["Ripara generatori"], facts2: ["Scorta batterie"],
+        specialCards: ["Doppio voto"], backstoryTemplates: [(p) => `${p.role} con ${p.exp}.`]
       }
     };
 
-    function t() {
-      return I18N[currentLang] || I18N.ru;
-    }
+    function t() { return I18N[currentLang] || I18N.ru; }
 
     function applyTranslations() {
       const L = t();
       document.documentElement.lang = currentLang;
       document.title = L.docTitle;
-
       const langBtn = document.getElementById("langBtn");
       if (langBtn) langBtn.textContent = currentLang === "ru" ? "IT" : "RU";
-
       document.getElementById("menuBtn").textContent = L.menu;
       document.getElementById("t_hero_pill").textContent = L.heroPill;
       document.getElementById("t_hero_sub").textContent = L.heroSub;
@@ -1138,13 +953,11 @@
       document.getElementById("t_f2_desc").textContent = L.f2Desc;
       document.getElementById("t_f3_title").textContent = L.f3Title;
       document.getElementById("t_f3_desc").textContent = L.f3Desc;
-
       document.getElementById("t_access_tag").textContent = L.accessTag;
       document.getElementById("t_access_title").textContent = L.accessTitle;
       document.getElementById("t_access_sub").textContent = L.accessSub;
       document.getElementById("t_create_room_btn").textContent = L.createRoomBtn;
       document.getElementById("t_join_room_btn").textContent = L.joinRoomBtn;
-
       document.getElementById("t_your_name_create").textContent = L.yourName;
       document.getElementById("hostName").placeholder = L.namePlaceholder;
       document.getElementById("t_mode_lbl").textContent = L.modeLbl;
@@ -1152,7 +965,6 @@
       document.getElementById("t_mode_normal_desc").textContent = L.modeNormalDesc;
       document.getElementById("t_mode_pro").textContent = L.modePro;
       document.getElementById("t_mode_pro_desc").textContent = L.modeProDesc;
-
       document.getElementById("t_diff_lbl").textContent = L.diffLbl;
       document.getElementById("t_diff_5").textContent = L.diff5;
       document.getElementById("t_diff_15").textContent = L.diff15;
@@ -1162,7 +974,6 @@
       document.getElementById("t_years_15").textContent = `15 ${L.years}`;
       document.getElementById("t_years_30").textContent = `30 ${L.years}`;
       document.getElementById("t_years_50").textContent = `50 ${L.years}`;
-
       document.getElementById("t_tone_lbl").textContent = L.toneLbl;
       document.getElementById("t_tone_serious").textContent = L.toneSerious;
       document.getElementById("t_tone_serious_desc").textContent = L.toneSeriousDesc;
@@ -1170,13 +981,10 @@
       document.getElementById("t_tone_funny_desc").textContent = L.toneFunnyDesc;
       document.getElementById("t_tone_mix").textContent = L.toneMix;
       document.getElementById("t_tone_mix_desc").textContent = L.toneMixDesc;
-
       document.getElementById("t_time_lbl").textContent = L.timeLbl;
       document.querySelectorAll(".t_min").forEach(el => { el.textContent = L.min; });
-
       document.getElementById("t_back_create").textContent = L.back;
       document.getElementById("t_create_submit").textContent = L.createSubmit;
-
       document.getElementById("t_join_tag").textContent = L.accessTag;
       document.getElementById("t_join_title").textContent = L.accessTitle;
       document.getElementById("t_join_sub").textContent = L.accessSub;
@@ -1185,7 +993,6 @@
       document.getElementById("t_code_lbl").textContent = L.codeLbl;
       document.getElementById("t_back_join").textContent = L.back;
       document.getElementById("t_join_submit").textContent = L.joinSubmit;
-
       document.getElementById("copyInviteBtn").textContent = L.copyLink;
       document.getElementById("rerollEventBtn").textContent = L.rerollEvent;
       document.getElementById("t_map_title").textContent = L.mapTitle;
@@ -1208,198 +1015,63 @@
       document.getElementById("kickBtn").textContent = L.kickBtn;
       document.getElementById("undoKickBtn").textContent = L.undoKick;
       document.getElementById("t_log_title").textContent = L.logTitle;
-
       initTopStatus();
-      if (room) {
-        setStatus(sb ? `${L.onlineTag} • ${room.code}` : `${room.code} • ${L.local}`);
-        renderGame();
-      }
+      if (room) renderGame();
     }
 
     function toggleLang() {
       currentLang = currentLang === "ru" ? "it" : "ru";
-      try {
-        localStorage.setItem(LANG_KEY, currentLang);
-      } catch {}
+      try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
       applyTranslations();
     }
 
-    let room = null;
-    let secLeft = 600;
-    let iv = null;
-
-    function saveSession(code, name, isHost, playerId) {
-      const payload = { code, name, isHost: Boolean(isHost), playerId: playerId || "" };
-      try {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
-      } catch {}
-    }
-
-    function loadSession() {
-      try {
-        const raw = localStorage.getItem(SESSION_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch {
-        return null;
-      }
-    }
-
-    function clearSession() {
-      try {
-        localStorage.removeItem(SESSION_KEY);
-      } catch {}
-    }
-
+    let room = null, secLeft = 600, iv = null;
+    function saveSession(code, name, isHost, playerId) { try { localStorage.setItem(SESSION_KEY, JSON.stringify({ code, name, isHost: Boolean(isHost), playerId: playerId || "" })); } catch {} }
+    function loadSession() { try { const raw = localStorage.getItem(SESSION_KEY); return raw ? JSON.parse(raw) : null; } catch { return null; } }
+    function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch {} }
     function syncUrlRoomParam(code) {
-      if (!window.history || !window.history.replaceState) return;
+      if (!window.history?.replaceState) return;
       const url = new URL(window.location.href);
-      if (code) {
-        url.searchParams.set("room", code);
-      } else {
-        url.searchParams.delete("room");
-      }
+      if (code) url.searchParams.set("room", code); else url.searchParams.delete("room");
       window.history.replaceState({}, "", url.pathname + url.search);
     }
-
-    function setStatus(text) {
-      document.getElementById("topStatus").textContent = text;
-    }
-
+    function setStatus(text) { document.getElementById("topStatus").textContent = text; }
     function initTopStatus() {
       const L = t();
-      if (room?.code) {
-        setStatus(sb ? `${L.onlineTag} • ${room.code}` : `${room.code} • ${L.local}`);
-        return;
-      }
+      if (room?.code) return setStatus(sb ? `${L.onlineTag} • ${room.code}` : `${room.code} • ${L.local}`);
       setStatus(!sb ? L.noKey : L.online);
     }
-
-    function go(id) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById("screen-" + id).classList.add("active");
-    }
-
+    function go(id) { document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); document.getElementById("screen-" + id).classList.add("active"); }
     function cleanupChannels() {
-      if (pollTimer) {
-        clearInterval(pollTimer);
-        pollTimer = null;
-      }
-      if (sb && roomChannel) {
-        sb.removeChannel(roomChannel);
-        roomChannel = null;
-      }
-      if (sb && lobbyChannel) {
-        sb.removeChannel(lobbyChannel);
-        lobbyChannel = null;
-      }
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (sb && roomChannel) { sb.removeChannel(roomChannel); roomChannel = null; }
+      if (sb && lobbyChannel) { sb.removeChannel(lobbyChannel); lobbyChannel = null; }
       lobbyMembers = [];
     }
-
-    function leaveToLanding() {
-      cleanupChannels();
-      clearSession();
-      syncUrlRoomParam("");
-      room = null;
-      initTopStatus();
-      go("landing");
-    }
-
-    function pickOpt(el, activeClass) {
-      const group = el.dataset.group;
-      document.querySelectorAll(`[data-group="${group}"]`).forEach(x => x.classList.remove("active-green", "active-amber"));
-      el.classList.add(activeClass);
-      cfg[group] = el.dataset.val;
-    }
+    function leaveToLanding() { cleanupChannels(); clearSession(); syncUrlRoomParam(""); room = null; initTopStatus(); go("landing"); }
+    function pickOpt(el, activeClass) { const g = el.dataset.group; document.querySelectorAll(`[data-group="${g}"]`).forEach(x => x.classList.remove("active-green", "active-amber")); el.classList.add(activeClass); cfg[g] = el.dataset.val; }
     function createTimeOpt(el) { pickOpt(el, "active-green"); }
-
     const randIdx = len => Math.floor(Math.random() * len);
     const rand = a => a[randIdx(a.length)];
-
-    function pickDistinctFactIndices(L) {
-      const fact1Idx = randIdx(L.facts1.length);
-      const fact1Text = L.facts1[fact1Idx];
-      const candidates = L.facts2
-        .map((txt, idx) => ({ txt, idx }))
-        .filter(item => item.txt !== fact1Text);
-      const picked = candidates.length ? rand(candidates) : { idx: randIdx(L.facts2.length) };
-      return [fact1Idx, picked.idx];
-    }
-
-    function makeInitialRoomMap(L) {
-      const map = {};
-      for (const rm of L.bunkers ? L.bunkerRooms : []) {
-        map[rm.id] = rand(ROOM_STATUS_ORDER);
-      }
-      map.living = "ok";
-      map.airlock = "hazard";
-      return map;
-    }
-
+    function makeInitialRoomMap(L) { const map = {}; for (const rm of L.bunkerRooms || []) map[rm.id] = rand(ROOM_STATUS_ORDER); map.living = "ok"; map.airlock = "hazard"; return map; }
     function makePlayer(name, customId = "", defaultRoomId = "living") {
       const L = t();
-      const roleIdx = randIdx(L.roles.length);
-      const healthIdx = randIdx(L.health.length);
-      const ageIdx = randIdx(L.yearsList.length);
-      const genderIdx = randIdx(L.genders.length);
-      const expIdx = randIdx(L.expList.length);
-      const hobbyIdx = randIdx(L.hobbies.length);
-      const phobiaIdx = randIdx(L.phobias.length);
-      const bagIdx = randIdx(L.bag.length);
-      const [fact1Idx, fact2Idx] = pickDistinctFactIndices(L);
-      const specialIdx = randIdx(L.specialCards.length);
-      const storyIdx = randIdx(L.backstoryTemplates.length);
-
-      const keys = {
-        roleIdx, healthIdx, ageIdx, genderIdx, expIdx,
-        hobbyIdx, phobiaIdx, bagIdx, fact1Idx, fact2Idx, specialIdx, storyIdx
-      };
-
-      const traits = buildLocalizedTraits(keys);
-      return {
-        id: customId || Math.random().toString(36).slice(2, 7),
-        name,
-        out: false,
-        votes: 0,
-        roomId: defaultRoomId,
-        exitEventIdx: null,
-        signalUsed: false,
-        keys,
-        traits
-      };
+      const keys = { roleIdx: randIdx(L.roles.length), healthIdx: randIdx(L.health.length), ageIdx: randIdx(L.yearsList.length), genderIdx: randIdx(L.genders.length), expIdx: randIdx(L.expList.length), hobbyIdx: randIdx(L.hobbies.length), phobiaIdx: randIdx(L.phobias.length), bagIdx: randIdx(L.bag.length), fact1Idx: randIdx(L.facts1.length), fact2Idx: randIdx(L.facts2.length), specialIdx: randIdx(L.specialCards.length), storyIdx: randIdx(L.backstoryTemplates.length) };
+      return { id: customId || Math.random().toString(36).slice(2, 7), name, out: false, votes: 0, roomId: defaultRoomId, exitEventIdx: null, signalUsed: false, keys, traits: buildLocalizedTraits(keys) };
     }
-
     function buildLocalizedTraits(keys) {
       const L = t();
-      const role = L.roles[keys.roleIdx % L.roles.length];
-      const health = L.health[keys.healthIdx % L.health.length];
-      const age = L.yearsList[keys.ageIdx % L.yearsList.length];
-      const gender = L.genders[keys.genderIdx % L.genders.length];
-      const exp = L.expList[keys.expIdx % L.expList.length];
-      const hobby = L.hobbies[keys.hobbyIdx % L.hobbies.length];
-      const phobia = L.phobias[keys.phobiaIdx % L.phobias.length];
-      const bag = L.bag[keys.bagIdx % L.bag.length];
-      const fact1 = L.facts1[keys.fact1Idx % L.facts1.length];
-      const fact2 = L.facts2[keys.fact2Idx % L.facts2.length];
-      const special = L.specialCards[keys.specialIdx % L.specialCards.length];
-      const tpl = L.backstoryTemplates[keys.storyIdx % L.backstoryTemplates.length];
-      const backstory = tpl({ role, health, age, gender, exp, hobby, phobia, bag, fact1, fact2 });
-
+      const role = L.roles[keys.roleIdx % L.roles.length], health = L.health[keys.healthIdx % L.health.length], age = L.yearsList[keys.ageIdx % L.yearsList.length], gender = L.genders[keys.genderIdx % L.genders.length], exp = L.expList[keys.expIdx % L.expList.length], hobby = L.hobbies[keys.hobbyIdx % L.hobbies.length], phobia = L.phobias[keys.phobiaIdx % L.phobias.length], bag = L.bag[keys.bagIdx % L.bag.length], fact1 = L.facts1[keys.fact1Idx % L.facts1.length], fact2 = L.facts2[keys.fact2Idx % L.facts2.length], special = L.specialCards[keys.specialIdx % L.specialCards.length];
+      const backstory = L.backstoryTemplates[keys.storyIdx % L.backstoryTemplates.length]({ role, health, age, gender, exp, hobby, phobia, bag, fact1, fact2 });
       return [
-        { key: "role", k: L.traitLabels.role, v: role, hide: false, proOnly: false, special: false, story: false },
-        { key: "health", k: L.traitLabels.health, v: health, hide: true, proOnly: false, special: false, story: false },
-        { key: "age", k: L.traitLabels.age, v: age, hide: true, proOnly: false, special: false, story: false },
-        { key: "gender", k: L.traitLabels.gender, v: gender, hide: false, proOnly: false, special: false, story: false },
-        { key: "exp", k: L.traitLabels.exp, v: exp, hide: true, proOnly: false, special: false, story: false },
-        { key: "hobby", k: L.traitLabels.hobby, v: hobby, hide: true, proOnly: false, special: false, story: false },
-        { key: "phobia", k: L.traitLabels.phobia, v: phobia, hide: true, proOnly: false, special: false, story: false },
-        { key: "bag", k: L.traitLabels.bag, v: bag, hide: true, proOnly: false, special: false, story: false },
-        { key: "backstory", k: L.traitLabels.backstory, v: backstory, hide: true, proOnly: false, special: false, story: true },
-        { key: "fact1", k: L.traitLabels.fact1, v: fact1, hide: true, proOnly: true, special: false, story: false },
-        { key: "fact2", k: L.traitLabels.fact2, v: fact2, hide: true, proOnly: true, special: false, story: false },
-        { key: "special", k: L.traitLabels.special, v: special, hide: true, proOnly: false, special: true, story: true }
+        { key: "role", k: L.traitLabels.role, v: role, hide: false, proOnly: false }, { key: "health", k: L.traitLabels.health, v: health, hide: true, proOnly: false },
+        { key: "age", k: L.traitLabels.age, v: age, hide: true, proOnly: false }, { key: "gender", k: L.traitLabels.gender, v: gender, hide: false, proOnly: false },
+        { key: "exp", k: L.traitLabels.exp, v: exp, hide: true, proOnly: false }, { key: "hobby", k: L.traitLabels.hobby, v: hobby, hide: true, proOnly: false },
+        { key: "phobia", k: L.traitLabels.phobia, v: phobia, hide: true, proOnly: false }, { key: "bag", k: L.traitLabels.bag, v: bag, hide: true, proOnly: false },
+        { key: "backstory", k: L.traitLabels.backstory, v: backstory, hide: true, proOnly: false, story: true }, { key: "fact1", k: L.traitLabels.fact1, v: fact1, hide: true, proOnly: true },
+        { key: "fact2", k: L.traitLabels.fact2, v: fact2, hide: true, proOnly: true }, { key: "special", k: L.traitLabels.special, v: special, hide: true, proOnly: false, special: true, story: true }
       ];
     }
-
     function formatLogEntry(entry) {
       const L = t();
       if (!entry) return "";
@@ -1409,740 +1081,154 @@
       if (entry.type === "undo") return L.logUndo(entry.name);
       if (entry.type === "signal") return L.logSignal(entry.name, L.radioSignals[entry.sigIdx % L.radioSignals.length]);
       if (entry.type === "reroll") return L.logReroll(entry.name);
-      if (entry.type === "move") {
-        const rm = L.bunkerRooms.find(x => x.id === entry.roomId);
-        return L.logMove(entry.name, rm ? rm.name : entry.roomId);
-      }
-      if (entry.type === "roomStatus") {
-        const rm = L.bunkerRooms.find(x => x.id === entry.roomId);
-        return L.logRoomStatus(rm ? rm.name : entry.roomId, L.statusLabel[entry.status] || entry.status);
-      }
+      if (entry.type === "move") { const rm = L.bunkerRooms.find(x => x.id === entry.roomId); return L.logMove(entry.name, rm ? rm.name : entry.roomId); }
+      if (entry.type === "roomStatus") { const rm = L.bunkerRooms.find(x => x.id === entry.roomId); return L.logRoomStatus(rm ? rm.name : entry.roomId, L.statusLabel[entry.status] || entry.status); }
       return entry.text || "";
     }
-
     function normalizeRoom(r) {
       if (!r || !Array.isArray(r.players)) return r;
-      const L = t();
-      const toneKey = (r.tone || "MIX").toLowerCase();
-      const list = L.scenarios[toneKey] || L.scenarios.mix;
-      const scenarioIdx = typeof r.scenarioIdx === "number" ? r.scenarioIdx : 0;
-      const bunkerIdx = typeof r.bunkerIdx === "number" ? r.bunkerIdx : 0;
-      const scenario = list[scenarioIdx % list.length];
-      const bunker = L.bunkers[bunkerIdx % L.bunkers.length];
-
-      r.round = Number(r.round || 1);
-      r.roundEventIdx = typeof r.roundEventIdx === "number" ? r.roundEventIdx : 0;
-      r.lastKickedId = r.lastKickedId || null;
+      const L = t(), toneKey = (r.tone || "MIX").toLowerCase(), list = L.scenarios[toneKey] || L.scenarios.mix;
+      const scenario = list[(r.scenarioIdx || 0) % list.length], bunker = L.bunkers[(r.bunkerIdx || 0) % L.bunkers.length];
+      r.round = Number(r.round || 1); r.roundEventIdx = Number(r.roundEventIdx || 0);
       r.eventsLog = Array.isArray(r.eventsLog) ? r.eventsLog.slice(-25) : [];
       r.roomMap = r.roomMap && typeof r.roomMap === "object" ? r.roomMap : makeInitialRoomMap(L);
-      for (const rm of L.bunkerRooms) {
-        if (!ROOM_STATUS_ORDER.includes(r.roomMap[rm.id])) {
-          r.roomMap[rm.id] = "ok";
-        }
-      }
-
-      r.scenarioIdx = scenarioIdx;
-      r.bunkerIdx = bunkerIdx;
-      r.title = scenario?.title || r.title || "";
-      r.desc = scenario?.desc || r.desc || "";
-      r.apocalypse = {
-        cause: scenario?.cause || r.apocalypse?.cause || "—",
-        outside: scenario?.outside || r.apocalypse?.outside || "—",
-        threat: scenario?.threat || r.apocalypse?.threat || "—"
-      };
-      r.bunker = bunker || r.bunker || {};
-
-      const validRoomIds = new Set(L.bunkerRooms.map(x => x.id));
-      r.players = r.players.map(p => {
-        const keys = p.keys || {
-          roleIdx: 0, healthIdx: 0, ageIdx: 0, genderIdx: 0, expIdx: 0,
-          hobbyIdx: 0, phobiaIdx: 0, bagIdx: 0, fact1Idx: 0, fact2Idx: 0, specialIdx: 0, storyIdx: 0
-        };
-        const freshTraits = buildLocalizedTraits(keys);
-        const oldTraits = p.traits || [];
-        const merged = freshTraits.map((ft, idx) => {
-          const old = oldTraits.find(x => x.key === ft.key) || oldTraits[idx];
-          return { ...ft, hide: old ? Boolean(old.hide) : ft.hide };
-        });
-        return {
-          id: p.id || Math.random().toString(36).slice(2, 7),
-          name: p.name || L.defaultPlayer,
-          out: Boolean(p.out),
-          votes: Number(p.votes || 0),
-          roomId: validRoomIds.has(p.roomId) ? p.roomId : "living",
-          exitEventIdx: typeof p.exitEventIdx === "number" ? p.exitEventIdx : null,
-          signalUsed: Boolean(p.signalUsed),
-          keys,
-          traits: merged
-        };
-      });
+      r.title = scenario?.title || r.title || ""; r.desc = scenario?.desc || r.desc || "";
+      r.apocalypse = { cause: scenario?.cause || "—", outside: scenario?.outside || "—", threat: scenario?.threat || "—" };
+      r.bunker = bunker || {};
       return r;
     }
-
     async function saveRoom(r) {
-      const L = t();
-      const normalized = normalizeRoom(r);
+      const L = t(), normalized = normalizeRoom(r);
       localStorage.setItem("bunkerRoom_" + normalized.code, JSON.stringify(normalized));
       if (!sb) return;
-      const { error } = await sb
-        .from(TABLE_NAME)
-        .upsert(
-          {
-            code: normalized.code,
-            state: normalized,
-            updated_at: new Date().toISOString()
-          },
-          { onConflict: "code" }
-        );
-      if (error) {
-        console.error("Supabase save error:", error);
-        setStatus(`${normalized.code} • ${L.dbError}`);
-      } else {
-        setStatus(`${L.onlineTag} • ${normalized.code}`);
-      }
+      const { error } = await sb.from(TABLE_NAME).upsert({ code: normalized.code, state: normalized, updated_at: new Date().toISOString() }, { onConflict: "code" });
+      setStatus(error ? `${normalized.code} • ${L.dbError}` : `${L.onlineTag} • ${normalized.code}`);
     }
-
     async function fetchRoomFromDb(code) {
       if (!sb) return null;
-      const { data, error } = await sb
-        .from(TABLE_NAME)
-        .select("state")
-        .eq("code", code)
-        .maybeSingle();
-      if (error) {
-        console.error("Supabase load error:", error);
-        return null;
-      }
+      const { data } = await sb.from(TABLE_NAME).select("state").eq("code", code).maybeSingle();
       return data?.state ? normalizeRoom(data.state) : null;
     }
-
     function startRoomPolling(code) {
       if (pollTimer) clearInterval(pollTimer);
       if (!sb) return;
       pollTimer = setInterval(async () => {
         const nextState = await fetchRoomFromDb(code);
-        if (!nextState) return;
-        const prevSerialized = JSON.stringify(room);
-        const nextSerialized = JSON.stringify(nextState);
-        if (prevSerialized !== nextSerialized) {
-          room = nextState;
-          localStorage.setItem("bunkerRoom_" + code, nextSerialized);
-          renderGame();
-        }
+        if (nextState && JSON.stringify(room) !== JSON.stringify(nextState)) { room = nextState; localStorage.setItem("bunkerRoom_" + code, JSON.stringify(nextState)); renderGame(); }
       }, 3000);
     }
-
     function subscribeRoom(code) {
-      const L = t();
       if (!sb) return;
-      if (roomChannel) {
-        sb.removeChannel(roomChannel);
-        roomChannel = null;
-      }
-      roomChannel = sb
-        .channel("room-" + code)
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: TABLE_NAME, filter: `code=eq.${code}` },
-          (payload) => {
-            const nextState = payload.new?.state;
-            if (!nextState) return;
-            room = normalizeRoom(nextState);
-            localStorage.setItem("bunkerRoom_" + code, nextSerializedOr(nextState));
-            renderGame();
-          }
-        )
-        .subscribe((status) => {
-          if (status === "SUBSCRIBED") {
-            setStatus(`${L.onlineTag} • ${code}`);
-          }
-        });
+      if (roomChannel) sb.removeChannel(roomChannel);
+      roomChannel = sb.channel("room-" + code).on("postgres_changes", { event: "*", schema: "public", table: TABLE_NAME, filter: `code=eq.${code}` }, (payload) => { if (payload.new?.state) { room = normalizeRoom(payload.new.state); renderGame(); } }).subscribe();
       startRoomPolling(code);
     }
-
-    function nextSerializedOr(obj) {
-      try { return JSON.stringify(obj); } catch { return "{}"; }
-    }
-
     function renderLobby() {
-      const L = t();
-      const box = document.getElementById("lobbyView");
-      if (!box) return;
-
-      const byName = new Map();
-      for (const m of lobbyMembers) {
-        byName.set(m.name, m);
-      }
-
-      const players = room?.players || [];
-      const rows = players.map(p => {
+      const L = t(), box = document.getElementById("lobbyView"), byName = new Map(lobbyMembers.map(m => [m.name, m]));
+      box.innerHTML = (room?.players || []).map(p => {
         const live = byName.get(p.name);
-        const isHost = Boolean(live?.isHost) || (p.id && p.id === myPlayerId && myIsHost);
-        const statusText = p.out
-          ? `<span class="badge-out">${L.outTag}</span>`
-          : !live
-            ? `<span class="lbl">${L.offlineTag}</span>`
-            : live.ready
-              ? `<span class="badge-ok">${L.readyTag}</span>`
-              : `<span class="badge-wait">${L.onlineTag}</span>`;
-        return `
-          <div class="vote-line" style="opacity:${p.out ? .7 : 1};">
-            <span><strong>${p.name}</strong>${isHost ? ` <span class="lbl">• ${L.hostTag}</span>` : ""}</span>
-            ${statusText}
-          </div>
-        `;
-      });
-
-      if (!rows.length) {
-        box.innerHTML = `<div class="lbl">${L.waitingPlayers}</div>`;
-        return;
-      }
-      box.innerHTML = rows.join("");
+        const statusText = p.out ? `<span class="badge-out">${L.outTag}</span>` : !live ? `<span class="lbl">${L.offlineTag}</span>` : live.ready ? `<span class="badge-ok">${L.readyTag}</span>` : `<span class="badge-wait">${L.onlineTag}</span>`;
+        return `<div class="vote-line"><span><strong>${p.name}</strong></span>${statusText}</div>`;
+      }).join("") || `<div class="lbl">${L.waitingPlayers}</div>`;
     }
-
     function joinLobbyPresence(code, name, isHost = false) {
-      const L = t();
-      myName = name;
-      myIsHost = isHost;
-      myReady = false;
-      const btn = document.getElementById("readyBtn");
-      if (btn) btn.textContent = L.ready;
-
-      if (!sb) {
-        lobbyMembers = [{ name, isHost, ready: false }];
-        renderLobby();
-        return;
-      }
-
-      if (lobbyChannel) {
-        sb.removeChannel(lobbyChannel);
-        lobbyChannel = null;
-      }
-
-      lobbyChannel = sb.channel("lobby-" + code, {
-        config: { presence: { key: (myPlayerId || name) + "-" + Math.random().toString(36).slice(2, 6) } }
-      });
-
-      lobbyChannel
-        .on("presence", { event: "sync" }, () => {
-          const state = lobbyChannel.presenceState();
-          lobbyMembers = Object.values(state).flat();
-          renderLobby();
-        })
-        .subscribe(async (status) => {
-          if (status === "SUBSCRIBED") {
-            await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, playerId: myPlayerId });
-          }
-        });
+      myName = name; myIsHost = isHost; myReady = false;
+      if (!sb) { lobbyMembers = [{ name, isHost, ready: false }]; renderLobby(); return; }
+      if (lobbyChannel) sb.removeChannel(lobbyChannel);
+      lobbyChannel = sb.channel("lobby-" + code, { config: { presence: { key: (myPlayerId || name) + "-" + Math.random().toString(36).slice(2, 6) } } });
+      lobbyChannel.on("presence", { event: "sync" }, () => { lobbyMembers = Object.values(lobbyChannel.presenceState()).flat(); renderLobby(); })
+        .subscribe(async (s) => { if (s === "SUBSCRIBED") await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady }); });
     }
-
     async function toggleReady() {
-      const L = t();
-      myReady = !myReady;
-      const btn = document.getElementById("readyBtn");
-      if (btn) btn.textContent = myReady ? L.notReady : L.ready;
-
-      if (lobbyChannel) {
-        await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, playerId: myPlayerId });
-      } else {
-        lobbyMembers = [{ name: myName, isHost: myIsHost, ready: myReady }];
-        renderLobby();
-      }
+      const L = t(); myReady = !myReady; document.getElementById("readyBtn").textContent = myReady ? L.notReady : L.ready;
+      if (lobbyChannel) await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady });
+      else { lobbyMembers = [{ name: myName, isHost: myIsHost, ready: myReady }]; renderLobby(); }
     }
-
-    function toggleMapClickMode() {
-      const L = t();
-      mapClickMode = mapClickMode === "move" ? "status" : "move";
-      document.getElementById("cycleStatusModeBtn").textContent = mapClickMode === "move" ? L.modeMove : L.modeStatus;
-    }
-
+    function toggleMapClickMode() { const L = t(); mapClickMode = mapClickMode === "move" ? "status" : "move"; document.getElementById("cycleStatusModeBtn").textContent = mapClickMode === "move" ? L.modeMove : L.modeStatus; }
     async function handleRoomTileClick(roomId) {
       if (!room) return;
-      const L = t();
       if (mapClickMode === "status") {
-        const cur = room.roomMap[roomId] || "ok";
-        const next = ROOM_STATUS_ORDER[(ROOM_STATUS_ORDER.indexOf(cur) + 1) % ROOM_STATUS_ORDER.length];
-        room.roomMap[roomId] = next;
-        room.eventsLog.push({ type: "roomStatus", roomId, status: next });
-        renderGame();
-        await saveRoom(room);
-        return;
+        const next = ROOM_STATUS_ORDER[(ROOM_STATUS_ORDER.indexOf(room.roomMap[roomId] || "ok") + 1) % ROOM_STATUS_ORDER.length];
+        room.roomMap[roomId] = next; room.eventsLog.push({ type: "roomStatus", roomId, status: next }); renderGame(); await saveRoom(room); return;
       }
-
-      const select = document.getElementById("mapPlayerSelect");
-      const targetPlayerId = select?.value || myPlayerId;
-      const player = room.players.find(p => p.id === targetPlayerId && !p.out);
-      if (!player) return;
-      player.roomId = roomId;
-      room.eventsLog.push({ type: "move", name: player.name, roomId });
-      renderGame();
-      await saveRoom(room);
+      const p = room.players.find(x => x.id === (document.getElementById("mapPlayerSelect")?.value || myPlayerId) && !x.out);
+      if (!p) return; p.roomId = roomId; room.eventsLog.push({ type: "move", name: p.name, roomId }); renderGame(); await saveRoom(room);
     }
-
     function renderBunkerMap() {
       if (!room) return;
-      const L = t();
-      const norm = normalizeRoom(room);
-      const alivePlayers = (norm.players || []).filter(p => !p.out);
-
-      const select = document.getElementById("mapPlayerSelect");
-      if (select) {
-        const prevVal = select.value;
-        select.innerHTML = alivePlayers.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
-        if (alivePlayers.some(p => p.id === prevVal)) {
-          select.value = prevVal;
-        } else if (alivePlayers.some(p => p.id === myPlayerId)) {
-          select.value = myPlayerId;
-        }
-      }
-
-      const grid = document.getElementById("bunkerMapView");
-      grid.innerHTML = L.bunkerRooms.map(rm => {
-        const st = norm.roomMap[rm.id] || "ok";
-        const occupants = alivePlayers.filter(p => p.roomId === rm.id);
-        return `
-          <div class="room-tile st-${st}" onclick="handleRoomTileClick('${rm.id}')">
-            <div class="room-top">
-              <span class="room-name">${rm.name}</span>
-              <span class="st-pill">${L.statusLabel[st]}</span>
-            </div>
-            <div class="room-desc">${rm.desc}</div>
-            <div class="room-occupants">
-              ${occupants.map(o => `<span class="occ-tag">${o.name}</span>`).join("")}
-            </div>
-          </div>
-        `;
+      const L = t(), alive = (room.players || []).filter(p => !p.out), select = document.getElementById("mapPlayerSelect");
+      if (select) select.innerHTML = alive.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+      document.getElementById("bunkerMapView").innerHTML = L.bunkerRooms.map(rm => {
+        const st = room.roomMap[rm.id] || "ok", occupants = alive.filter(p => p.roomId === rm.id);
+        return `<div class="room-tile st-${st}" onclick="handleRoomTileClick('${rm.id}')"><div class="room-top"><span class="room-name">${rm.name}</span><span class="st-pill">${L.statusLabel[st]}</span></div><div class="room-desc">${rm.desc}</div><div class="room-occupants">${occupants.map(o => `<span class="occ-tag">${o.name}</span>`).join("")}</div></div>`;
       }).join("");
     }
-
     async function createRoom() {
-      const L = t();
-      const host = (document.getElementById("hostName").value || L.defaultHost).trim();
-      const code = "BNK-" + Math.floor(1000 + Math.random() * 9000);
-      const toneKey = cfg.tone;
-      const list = L.scenarios[toneKey] || L.scenarios.mix;
-      const scenarioIdx = randIdx(list.length);
-      const bunkerIdx = randIdx(L.bunkers.length);
-      const roundEventIdx = randIdx(L.roundEvents.length);
-      const hostPlayer = makePlayer(host);
-      myPlayerId = hostPlayer.id;
-
-      room = {
-        code,
-        mode: cfg.mode.toUpperCase(),
-        diff: `${cfg.diff} ${L.years}`,
-        tone: toneKey.toUpperCase(),
-        minutes: Number(cfg.time),
-        scenarioIdx,
-        bunkerIdx,
-        round: 1,
-        roundEventIdx,
-        lastKickedId: null,
-        roomMap: makeInitialRoomMap(L),
-        eventsLog: [{ type: "created", name: host }],
-        players: [hostPlayer]
-      };
-      saveSession(code, host, true, myPlayerId);
-      syncUrlRoomParam(code);
-      await saveRoom(room);
-      subscribeRoom(code);
-      joinLobbyPresence(code, host, true);
-      openRoom(room);
+      const L = t(), host = (document.getElementById("hostName").value || L.defaultHost).trim(), code = "BNK-" + Math.floor(1000 + Math.random() * 9000);
+      const hostPlayer = makePlayer(host); myPlayerId = hostPlayer.id;
+      room = { code, mode: cfg.mode.toUpperCase(), diff: `${cfg.diff} ${L.years}`, tone: cfg.tone.toUpperCase(), minutes: Number(cfg.time), scenarioIdx: 0, bunkerIdx: 0, round: 1, roundEventIdx: 0, lastKickedId: null, roomMap: makeInitialRoomMap(L), eventsLog: [{ type: "created", name: host }], players: [hostPlayer] };
+      saveSession(code, host, true, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, host, true); openRoom(room);
     }
-
     async function joinRoom() {
-      const L = t();
-      const name = (document.getElementById("joinName").value || L.defaultGuest).trim();
-      const code = (document.getElementById("joinCode").value || "").trim().toUpperCase();
-      if (!code) {
-        alert(L.needCodeAlert);
-        return;
-      }
-
-      let loaded = await fetchRoomFromDb(code);
-      if (!loaded) {
-        const saved = localStorage.getItem("bunkerRoom_" + code);
-        if (saved) loaded = normalizeRoom(JSON.parse(saved));
-      }
-
-      if (!loaded) {
-        alert(L.roomNotFoundAlert);
-        return;
-      }
-
-      room = loaded;
-      const prevSession = loadSession();
-      const normalizedName = name.toLowerCase();
-      let existing = null;
-
-      if (prevSession && prevSession.code === code && prevSession.playerId) {
-        existing = room.players.find(p => p.id === prevSession.playerId);
-      }
-      if (!existing) {
-        existing = room.players.find(p => (p.name || "").trim().toLowerCase() === normalizedName);
-      }
-
-      if (existing) {
-        myPlayerId = existing.id;
-      } else {
-        const newPlayer = makePlayer(name);
-        myPlayerId = newPlayer.id;
-        room.players.push(newPlayer);
-      }
-
-      const isHost = Boolean(prevSession && prevSession.code === code && prevSession.isHost);
-      saveSession(code, name, isHost, myPlayerId);
-      syncUrlRoomParam(code);
-      await saveRoom(room);
-      subscribeRoom(code);
-      joinLobbyPresence(code, name, isHost);
-      openRoom(room);
+      const L = t(), name = (document.getElementById("joinName").value || L.defaultGuest).trim(), code = (document.getElementById("joinCode").value || "").trim().toUpperCase();
+      if (!code) return alert(L.needCodeAlert);
+      const loaded = await fetchRoomFromDb(code) || JSON.parse(localStorage.getItem("bunkerRoom_" + code) || "null");
+      if (!loaded) return alert(L.roomNotFoundAlert);
+      room = normalizeRoom(loaded);
+      const newPlayer = makePlayer(name); myPlayerId = newPlayer.id; room.players.push(newPlayer);
+      saveSession(code, name, false, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, name, false); openRoom(room);
     }
-
     function renderRoundEvent() {
-      if (!room) return;
-      const L = t();
-      const norm = normalizeRoom(room);
-      const ev = L.roundEvents[norm.roundEventIdx % L.roundEvents.length];
-      document.getElementById("roundBadge").textContent = L.roundBadge(norm.round);
-      document.getElementById("roundEventTitle").textContent = ev.title;
-      document.getElementById("roundEventDesc").textContent = ev.desc;
-      document.getElementById("rerollEventBtn").style.display = norm.mode === "PRO" ? "inline-block" : "none";
+      const L = t(), ev = L.roundEvents[(room?.roundEventIdx || 0) % L.roundEvents.length];
+      document.getElementById("roundBadge").textContent = L.roundBadge(room?.round || 1);
+      document.getElementById("roundEventTitle").textContent = ev.title; document.getElementById("roundEventDesc").textContent = ev.desc;
+      document.getElementById("rerollEventBtn").style.display = room?.mode === "PRO" ? "inline-block" : "none";
     }
-
-    async function rerollRoundEvent() {
-      if (!room || room.mode !== "PRO") return;
-      const L = t();
-      let nextIdx = randIdx(L.roundEvents.length);
-      if (L.roundEvents.length > 1 && nextIdx === room.roundEventIdx) {
-        nextIdx = (nextIdx + 1) % L.roundEvents.length;
-      }
-      room.roundEventIdx = nextIdx;
-      room.eventsLog.push({ type: "event", round: room.round, idx: nextIdx });
-      renderGame();
-      await saveRoom(room);
-    }
-
+    async function rerollRoundEvent() { const L = t(); room.roundEventIdx = (room.roundEventIdx + 1) % L.roundEvents.length; room.eventsLog.push({ type: "event", round: room.round, idx: room.roundEventIdx }); renderGame(); await saveRoom(room); }
     function renderScenarioAndBunker() {
-      if (!room) return;
-      const L = t();
-      const norm = normalizeRoom(room);
-      const apoc = norm.apocalypse || {};
-      const bunker = norm.bunker || {};
-
+      const L = t(), norm = normalizeRoom(room), apoc = norm.apocalypse || {}, bunker = norm.bunker || {};
       document.getElementById("metaView").textContent = `${norm.mode} • ${norm.diff} • ${norm.tone}`;
-      document.getElementById("catTitle").textContent = norm.title;
-      document.getElementById("catDesc").textContent = norm.desc;
-
-      document.getElementById("apocalypseDetailsView").innerHTML = `
-        <div class="dossier-box"><span class="lbl">${L.apocCause}</span><p>${apoc.cause || "—"}</p></div>
-        <div class="dossier-box"><span class="lbl">${L.apocOutside}</span><p>${apoc.outside || "—"}</p></div>
-        <div class="dossier-box"><span class="lbl">${L.apocThreat}</span><p>${apoc.threat || "—"}</p></div>
-      `;
-
-      document.getElementById("bunkerTitle").textContent = bunker.name || "BUNKER";
-      document.getElementById("bunkerSummary").textContent = bunker.summary || "";
-      document.getElementById("bunkerMetaView").innerHTML = `
-        <div class="dossier-box"><span class="lbl">${L.bunkerCap}</span><p>${bunker.capacity || "—"}</p></div>
-        <div class="dossier-box"><span class="lbl">${L.bunkerAuto}</span><p>${bunker.autonomy || "—"}</p></div>
-        <div class="dossier-box"><span class="lbl">${L.bunkerSys}</span><p>${bunker.systems || "—"}</p></div>
-        <div class="dossier-box"><span class="lbl">${L.bunkerSup}</span><p>${bunker.supplies || "—"}</p></div>
-      `;
-      document.getElementById("bunkerDetailsView").innerHTML = `
-        <div class="dossier-box"><span class="lbl">${L.bunkerFlaw}</span><p>${bunker.flaw || "—"}</p></div>
-        <div class="dossier-box"><span class="lbl">${L.bunkerRule}</span><p>${bunker.rule || "—"}</p></div>
-      `;
+      document.getElementById("catTitle").textContent = norm.title; document.getElementById("catDesc").textContent = norm.desc;
+      document.getElementById("apocalypseDetailsView").innerHTML = `<div class="dossier-box"><span class="lbl">${L.apocCause}</span><p>${apoc.cause}</p></div><div class="dossier-box"><span class="lbl">${L.apocOutside}</span><p>${apoc.outside}</p></div><div class="dossier-box"><span class="lbl">${L.apocThreat}</span><p>${apoc.threat}</p></div>`;
+      document.getElementById("bunkerTitle").textContent = bunker.name || "BUNKER"; document.getElementById("bunkerSummary").textContent = bunker.summary || "";
+      document.getElementById("bunkerMetaView").innerHTML = `<div class="dossier-box"><span class="lbl">${L.bunkerCap}</span><p>${bunker.capacity}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerAuto}</span><p>${bunker.autonomy}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerSys}</span><p>${bunker.systems}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerSup}</span><p>${bunker.supplies}</p></div>`;
+      document.getElementById("bunkerDetailsView").innerHTML = `<div class="dossier-box"><span class="lbl">${L.bunkerFlaw}</span><p>${bunker.flaw}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerRule}</span><p>${bunker.rule}</p></div>`;
     }
-
-    function openRoom(r) {
-      const L = t();
-      room = normalizeRoom(r);
-      syncUrlRoomParam(room.code);
-      document.getElementById("roomCodeView").textContent = room.code;
-      setStatus(sb ? `${L.onlineTag} • ${room.code}` : `${room.code} • ${L.local}`);
-      renderScenarioAndBunker();
-      secLeft = room.minutes * 60;
-      renderTimer();
-      renderGame();
-      go("game");
-    }
-
-    async function copyInviteLink() {
-      if (!room?.code) return;
-      const L = t();
-      const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room.code)}`;
-      const btn = document.getElementById("copyInviteBtn");
-      try {
-        await navigator.clipboard.writeText(url);
-        if (btn) btn.textContent = L.copiedLink;
-      } catch {
-        prompt(L.copyPrompt, url);
-      }
-      setTimeout(() => {
-        if (btn) btn.textContent = L.copyLink;
-      }, 2000);
-    }
-
-    async function addLocalPlayer() {
-      const L = t();
-      room.players.push(makePlayer(`${L.defaultPlayer} ${room.players.length + 1}`));
-      renderGame();
-      await saveRoom(room);
-    }
-
-    async function rerollPlayer(pid) {
-      if (!room || room.mode !== "PRO") return;
-      const idx = room.players.findIndex(x => x.id === pid);
-      if (idx === -1) return;
-      const old = room.players[idx];
-      const fresh = makePlayer(old.name, old.id, old.roomId);
-      fresh.out = old.out;
-      fresh.votes = old.votes;
-      fresh.exitEventIdx = old.exitEventIdx;
-      fresh.signalUsed = old.signalUsed;
-      room.players[idx] = fresh;
-      room.eventsLog.push({ type: "reroll", name: old.name });
-      renderGame();
-      await saveRoom(room);
-    }
-
-    async function sendRadioSignal(pid) {
-      if (!room) return;
-      const L = t();
-      const p = room.players.find(x => x.id === pid);
-      if (!p || !p.out || p.signalUsed) return;
-      p.signalUsed = true;
-      const sigIdx = randIdx(L.radioSignals.length);
-      room.eventsLog.push({ type: "signal", name: p.name, sigIdx });
-      renderGame();
-      await saveRoom(room);
-    }
-
-    async function toggleTrait(pid, idx) {
-      const p = room.players.find(x => x.id === pid);
-      if (!p || !p.traits[idx]) return;
-      p.traits[idx].hide = !p.traits[idx].hide;
-      renderGame();
-      await saveRoom(room);
-    }
-
-    async function vote(pid, d) {
-      const p = room.players.find(x => x.id === pid);
-      if (!p || p.out) return;
-      p.votes = Math.max(0, p.votes + d);
-      renderGame();
-      await saveRoom(room);
-    }
-
+    function openRoom(r) { room = normalizeRoom(r); syncUrlRoomParam(room.code); document.getElementById("roomCodeView").textContent = room.code; secLeft = room.minutes * 60; renderTimer(); renderGame(); go("game"); }
+    async function copyInviteLink() { const L = t(), url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room.code)}`; try { await navigator.clipboard.writeText(url); document.getElementById("copyInviteBtn").textContent = L.copiedLink; } catch { prompt(L.copyPrompt, url); } setTimeout(() => { document.getElementById("copyInviteBtn").textContent = L.copyLink; }, 2000); }
+    async function addLocalPlayer() { const L = t(); room.players.push(makePlayer(`${L.defaultPlayer} ${room.players.length + 1}`)); renderGame(); await saveRoom(room); }
+    async function rerollPlayer(pid) { const idx = room.players.findIndex(x => x.id === pid); if (idx === -1) return; const old = room.players[idx]; room.players[idx] = makePlayer(old.name, old.id, old.roomId); room.eventsLog.push({ type: "reroll", name: old.name }); renderGame(); await saveRoom(room); }
+    async function sendRadioSignal(pid) { const p = room.players.find(x => x.id === pid); if (!p || p.signalUsed) return; p.signalUsed = true; room.eventsLog.push({ type: "signal", name: p.name, sigIdx: 0 }); renderGame(); await saveRoom(room); }
+    async function toggleTrait(pid, idx) { const p = room.players.find(x => x.id === pid); if (!p?.traits[idx]) return; p.traits[idx].hide = !p.traits[idx].hide; renderGame(); await saveRoom(room); }
+    async function vote(pid, d) { const p = room.players.find(x => x.id === pid); if (!p || p.out) return; p.votes = Math.max(0, p.votes + d); renderGame(); await saveRoom(room); }
     async function kickLeader() {
-      const L = t();
-      const alive = room.players.filter(p => !p.out);
-      const max = Math.max(0, ...alive.map(p => p.votes));
-      const msg = document.getElementById("kickMsg");
-      if (!max) { msg.textContent = L.needVotes; return; }
-      const top = alive.filter(p => p.votes === max);
-      if (top.length > 1) { msg.textContent = L.tieMsg; return; }
-
-      const kicked = top[0];
-      const fateIdx = randIdx(L.exitEvents.length);
-      kicked.out = true;
-      kicked.exitEventIdx = fateIdx;
-      room.lastKickedId = kicked.id;
-      room.players.forEach(p => p.votes = 0);
-
-      room.round = Number(room.round || 1) + 1;
-      let nextEv = randIdx(L.roundEvents.length);
-      if (L.roundEvents.length > 1 && nextEv === room.roundEventIdx) {
-        nextEv = (nextEv + 1) % L.roundEvents.length;
-      }
-      room.roundEventIdx = nextEv;
-
-      room.eventsLog.push({ type: "kicked", round: room.round - 1, name: kicked.name, fateIdx });
-      room.eventsLog.push({ type: "event", round: room.round, idx: nextEv });
-
-      msg.textContent = L.kickedMsg(kicked.name);
-      renderGame();
-      await saveRoom(room);
+      const L = t(), alive = room.players.filter(p => !p.out), max = Math.max(0, ...alive.map(p => p.votes)), msg = document.getElementById("kickMsg");
+      if (!max) return (msg.textContent = L.needVotes);
+      const top = alive.filter(p => p.votes === max); if (top.length > 1) return (msg.textContent = L.tieMsg);
+      const kicked = top[0]; kicked.out = true; kicked.exitEventIdx = 0; room.lastKickedId = kicked.id; room.players.forEach(p => p.votes = 0); room.round += 1;
+      room.eventsLog.push({ type: "kicked", round: room.round - 1, name: kicked.name, fateIdx: 0 }); msg.textContent = L.kickedMsg(kicked.name); renderGame(); await saveRoom(room);
     }
-
-    async function undoLastKick() {
-      if (!room || room.mode !== "PRO" || !room.lastKickedId) return;
-      const p = room.players.find(x => x.id === room.lastKickedId);
-      if (!p) return;
-      p.out = false;
-      p.exitEventIdx = null;
-      room.lastKickedId = null;
-      room.eventsLog.push({ type: "undo", name: p.name });
-      document.getElementById("kickMsg").textContent = "";
-      renderGame();
-      await saveRoom(room);
-    }
-
-    function renderExiledAndLog() {
-      const L = t();
-      const exiled = (room?.players || []).filter(p => p.out);
-      const exiledBox = document.getElementById("exiledView");
-      if (!exiled.length) {
-        exiledBox.innerHTML = `<div class="lbl">${L.noExiled}</div>`;
-      } else {
-        exiledBox.innerHTML = exiled.map(p => {
-          const fate = L.exitEvents[(p.exitEventIdx ?? 0) % L.exitEvents.length];
-          return `
-            <div class="exit-note">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
-                <strong>${p.name} • ${L.exitFateLbl}</strong>
-                <button class="mini-btn signal" ${p.signalUsed ? "disabled" : ""} onclick="sendRadioSignal('${p.id}')">
-                  ${p.signalUsed ? L.signalSent : L.signalBtn}
-                </button>
-              </div>
-              <div>${fate}</div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      const log = (room?.eventsLog || []).slice().reverse();
-      const logBox = document.getElementById("logView");
-      if (!log.length) {
-        logBox.innerHTML = `<div class="lbl">${L.emptyLog}</div>`;
-      } else {
-        logBox.innerHTML = log.map(item => `<div class="log-item">${formatLogEntry(item)}</div>`).join("");
-      }
-    }
-
+    async function undoLastKick() { const p = room.players.find(x => x.id === room.lastKickedId); if (!p) return; p.out = false; room.lastKickedId = null; renderGame(); await saveRoom(room); }
     function renderGame() {
-      const L = t();
-      renderRoundEvent();
-      renderBunkerMap();
-      renderScenarioAndBunker();
-      renderLobby();
-      const isPro = room?.mode === "PRO";
-
-      document.getElementById("cardsView").innerHTML = (room?.players || []).map(p => {
-        const traits = (p.traits || []).filter(tr => isPro || !tr.proOnly);
-        const fate = p.out ? L.exitEvents[(p.exitEventIdx ?? 0) % L.exitEvents.length] : "";
-        const rm = L.bunkerRooms.find(x => x.id === p.roomId);
-        return `
-          <div class="player-box ${p.out ? "out-box" : ""}" style="opacity:${p.out ? .78 : 1};">
-            <div class="player-head">
-              <strong>${p.name} ${p.out ? "✕" : ""}</strong>
-              <div class="player-actions">
-                ${!p.out && rm ? `<span class="occ-tag">${rm.name}</span>` : ""}
-                <span class="lbl">${traits.length} ${L.paramsCount}</span>
-                ${isPro ? `<button class="mini-btn" style="padding:4px 8px; font-size:11px;" onclick="rerollPlayer('${p.id}')">${L.rerollCard}</button>` : ""}
-              </div>
-            </div>
-            ${traits.map((tr) => {
-              const realIdx = p.traits.findIndex(x => x.k === tr.k);
-              return `
-                <div class="trait-row ${tr.hide ? "hidden" : ""} ${tr.special ? "special" : ""} ${tr.story ? "story" : ""}" onclick="toggleTrait('${p.id}', ${realIdx})">
-                  <span class="lbl">${tr.k}</span>
-                  <span class="val">${tr.v}</span>
-                </div>
-              `;
-            }).join("")}
-            ${p.out ? `
-              <div class="exit-note">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
-                  <strong>${L.exitFateLbl}</strong>
-                  <button class="mini-btn signal" ${p.signalUsed ? "disabled" : ""} onclick="sendRadioSignal('${p.id}')">
-                    ${p.signalUsed ? L.signalSent : L.signalBtn}
-                  </button>
-                </div>
-                <div>${fate}</div>
-              </div>
-            ` : ""}
-          </div>
-        `;
+      if (!room) return;
+      const L = t(), isPro = room.mode === "PRO";
+      renderRoundEvent(); renderBunkerMap(); renderScenarioAndBunker(); renderLobby();
+      document.getElementById("cardsView").innerHTML = room.players.map(p => {
+        const traits = p.traits.filter(tr => isPro || !tr.proOnly);
+        return `<div class="player-box ${p.out ? "out-box" : ""}"><div class="player-head"><strong>${p.name} ${p.out ? "✕" : ""}</strong><span class="lbl">${traits.length} ${L.paramsCount}</span></div>${traits.map((tr, i) => `<div class="trait-row ${tr.hide ? "hidden" : ""} ${tr.special ? "special" : ""} ${tr.story ? "story" : ""}" onclick="toggleTrait('${p.id}', ${i})"><span class="lbl">${tr.k}</span><span class="val">${tr.v}</span></div>`).join("")}</div>`;
       }).join("");
-
-      document.getElementById("voteView").innerHTML = (room?.players || []).map(p => `
-        <div class="vote-line" style="opacity:${p.out ? .45 : 1};">
-          <span>${p.name}</span>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <button class="mini-btn" ${p.out ? "disabled" : ""} onclick="vote('${p.id}', -1)">−</button>
-            <strong style="min-width:20px; text-align:center;">${p.votes}</strong>
-            <button class="mini-btn ok" ${p.out ? "disabled" : ""} onclick="vote('${p.id}', 1)">+</button>
-          </div>
-        </div>
-      `).join("");
-
-      const undoBtn = document.getElementById("undoKickBtn");
-      const voteGrid = document.getElementById("voteActionsGrid");
-      const canUndo = Boolean(isPro && room?.lastKickedId);
-      undoBtn.style.display = canUndo ? "block" : "none";
-      voteGrid.className = canUndo ? "grid-2" : "";
-
-      renderExiledAndLog();
+      document.getElementById("voteView").innerHTML = room.players.map(p => `<div class="vote-line"><span>${p.name}</span><div style="display:flex;gap:6px;align-items:center;"><button class="mini-btn" onclick="vote('${p.id}',-1)">−</button><strong>${p.votes}</strong><button class="mini-btn ok" onclick="vote('${p.id}',1)">+</button></div></div>`).join("");
+      document.getElementById("undoKickBtn").style.display = isPro && room.lastKickedId ? "block" : "none";
+      const exiled = room.players.filter(p => p.out);
+      document.getElementById("exiledView").innerHTML = exiled.length ? exiled.map(p => `<div class="exit-note"><strong>${p.name}</strong><button class="mini-btn signal" onclick="sendRadioSignal('${p.id}')">${p.signalUsed ? L.signalSent : L.signalBtn}</button></div>`).join("") : `<div class="lbl">${L.noExiled}</div>`;
+      document.getElementById("logView").innerHTML = room.eventsLog.slice().reverse().map(x => `<div class="log-item">${formatLogEntry(x)}</div>`).join("") || `<div class="lbl">${L.emptyLog}</div>`;
     }
+    function renderTimer() { document.getElementById("timerView").textContent = `${String(Math.floor(secLeft / 60)).padStart(2, "0")}:${String(secLeft % 60).padStart(2, "0")}`; }
+    function toggleTimer() { const L = t(), b = document.getElementById("timerToggleBtn"); if (iv) { clearInterval(iv); iv = null; b.textContent = L.start; return; } b.textContent = L.pause; iv = setInterval(() => { if (secLeft > 0) { secLeft--; renderTimer(); } else { clearInterval(iv); iv = null; } }, 1000); }
+    function resetRoomTimer() { clearInterval(iv); iv = null; secLeft = (room?.minutes || 10) * 60; renderTimer(); }
 
-    function renderTimer() {
-      const m = String(Math.floor(secLeft / 60)).padStart(2, "0");
-      const s = String(secLeft % 60).padStart(2, "0");
-      document.getElementById("timerView").textContent = `${m}:${s}`;
-    }
-
-    function toggleTimer() {
-      const L = t();
-      const b = document.getElementById("timerToggleBtn");
-      if (iv) { clearInterval(iv); iv = null; b.textContent = L.start; return; }
-      b.textContent = L.pause;
-      iv = setInterval(() => {
-        if (secLeft > 0) { secLeft--; renderTimer(); }
-        else { clearInterval(iv); iv = null; b.textContent = L.start; }
-      }, 1000);
-    }
-
-    function resetRoomTimer() {
-      const L = t();
-      clearInterval(iv); iv = null;
-      document.getElementById("timerToggleBtn").textContent = L.start;
-      secLeft = (room?.minutes || 10) * 60;
-      renderTimer();
-    }
-
-    window.addEventListener("beforeunload", (e) => {
-      if (room && document.getElementById("screen-game")?.classList.contains("active")) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    });
-
-    async function initSessionFromUrlOrStorage() {
-      const L = t();
-      const params = new URLSearchParams(window.location.search);
-      const urlCode = (params.get("room") || "").trim().toUpperCase();
-      const session = loadSession();
-      const code = urlCode || (session?.code || "").trim().toUpperCase();
-
-      if (!code) return;
-
-      let loaded = await fetchRoomFromDb(code);
-      if (!loaded) {
-        const saved = localStorage.getItem("bunkerRoom_" + code);
-        if (saved) loaded = normalizeRoom(JSON.parse(saved));
-      }
-
-      if (loaded && session && session.code === code) {
-        myName = session.name || L.defaultPlayer;
-        myPlayerId = session.playerId || "";
-        myIsHost = Boolean(session.isHost);
-        room = loaded;
-        subscribeRoom(code);
-        joinLobbyPresence(code, myName, myIsHost);
-        openRoom(room);
-        return;
-      }
-
-      const input = document.getElementById("joinCode");
-      if (input) {
-        input.value = code;
-        go("join");
-      }
-    }
-
+    setupInlineManifest();
     applyTranslations();
-    initSessionFromUrlOrStorage();
   </script>
 </body>
 </html>
