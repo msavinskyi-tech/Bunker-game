@@ -1311,7 +1311,15 @@
         signalBtn: "Радиосигнал", signalSent: "Сигнал отправлен", exitFateLbl: "СУДЬБА СНАРУЖИ",
         exiledTitle: "Хроника выбывших", noExiled: "Пока никто не выбыл.", logTitle: "Журнал событий", emptyLog: "Записей пока нет.",
         apocCause: "ПРИЧИНА КАТАСТРОФЫ", apocOutside: "СНАРУЖИ", apocThreat: "ГЛАВНАЯ УГРОЗА",
-        bunkerDossier: "ДОСЬЕ УБЕЖИЩА", bunkerCap: "ВМЕСТИМОСТЬ", bunkerAuto: "АВТОНОМНОСТЬ",
+        bunkerDossier: "ДОСЬЕ УБЕЖИЩА", bunkerCap: "ВМЕСТИМОСТЬ", bunkerScale: "МАСШТАБ", bunkerSize: "РАЗМЕР",
+        bunkerCapacityUnit: "мест",
+        bunkerScaleTiers: [
+          { min: 0, max: 3, seats: 4, label: "Компактный", size: "1 500 м² • 2 уровня" },
+          { min: 4, max: 6, seats: 8, label: "Средний", size: "4 500 м² • 4 уровня" },
+          { min: 7, max: 9, seats: 12, label: "Большой", size: "12 000 м² • 7 уровней" },
+          { min: 10, max: 999, seats: 20, label: "Огромный", size: "25 000+ м² • 12 уровней" }
+        ],
+        bunkerAuto: "АВТОНОМНОСТЬ",
         bunkerSys: "СИСТЕМЫ", bunkerSup: "ЗАПАСЫ", bunkerFlaw: "СЛАБОЕ МЕСТО", bunkerRule: "ПРАВИЛО УБЕЖИЩА",
         lobbyTitle: "Лобби игроков", ready: "Готов", notReady: "Не готов", hostTag: "Хост", outTag: "ВЫБЫЛ",
         offlineTag: "ОФЛАЙН", readyTag: "ГОТОВ", onlineTag: "В СЕТИ", waitingPlayers: "Ожидание игроков...",
@@ -1353,7 +1361,7 @@
         ],
         traitLabels: {
           role: "Профессия", health: "Здоровье", age: "Возраст", gender: "Пол", exp: "Стаж работы",
-          hobby: "Хобби", phobia: "Фобия", bag: "Багаж", backstory: "Предыстория",
+          hobby: "Хобби", phobia: "Фобия", addiction: "Зависимость", bag: "Багаж", backstory: "Предыстория",
           fact1: "Факт 1", fact2: "Факт 2", special: "Особая карта"
         },
         genders: ["Мужчина", "Женщина"],
@@ -1369,6 +1377,16 @@
         health: ["Идеально здоров (100%)", "Здоров, но низкая выносливость (85%)", "Близорукость −3 (80%)"],
         hobbies: ["Рыбалка и вязка узлов", "Выращивание микрозелени", "Ремонт старой техники"],
         phobias: ["Клаустрофобия", "Арахнофобия", "Нет фобий"],
+        addictions: [
+          "Нет зависимостей",
+          "Кофеин (резко падает концентрация)",
+          "Никотин / вейп",
+          "Алкоголь",
+          "Сладкое / сахар",
+          "Игромания / азарт",
+          "Трудоголизм",
+          "Цифровой детокс (ломка без экранов)"
+        ],
         bag: ["Аптечка с антибиотиками", "Мультитул", "Фильтр для воды"],
         facts1: ["Умеет чинить дизельные генераторы", "Знает азбуку Морзе"],
         facts2: ["Спрятал запас батареек", "Бывший волонтёр МЧС"],
@@ -1443,7 +1461,15 @@
         signalBtn: "Segnale radio", signalSent: "Inviato", exitFateLbl: "DESTINO ALL'ESTERNO",
         exiledTitle: "Cronaca eliminati", noExiled: "Nessuno eliminato.", logTitle: "Registro eventi", emptyLog: "Nessuna voce.",
         apocCause: "CAUSA", apocOutside: "ALL'ESTERNO", apocThreat: "MINACCIA",
-        bunkerDossier: "DOSSIER", bunkerCap: "CAPIENZA", bunkerAuto: "AUTONOMIA",
+        bunkerDossier: "DOSSIER", bunkerCap: "CAPIENZA", bunkerScale: "SCALA", bunkerSize: "DIMENSIONE",
+        bunkerCapacityUnit: "posti",
+        bunkerScaleTiers: [
+          { min: 0, max: 3, seats: 4, label: "Compatto", size: "1.500 m² • 2 livelli" },
+          { min: 4, max: 6, seats: 8, label: "Medio", size: "4.500 m² • 4 livelli" },
+          { min: 7, max: 9, seats: 12, label: "Grande", size: "12.000 m² • 7 livelli" },
+          { min: 10, max: 999, seats: 20, label: "Enorme", size: "25.000+ m² • 12 livelli" }
+        ],
+        bunkerAuto: "AUTONOMIA",
         bunkerSys: "SISTEMI", bunkerSup: "SCORTE", bunkerFlaw: "PUNTO DEBOLE", bunkerRule: "REGOLA",
         lobbyTitle: "Lobby", ready: "Pronto", notReady: "Non pronto", hostTag: "Host", outTag: "ELIMINATO",
         offlineTag: "OFFLINE", readyTag: "PRONTO", onlineTag: "ONLINE", waitingPlayers: "In attesa...",
@@ -1467,7 +1493,7 @@
         exitEvents: ["Ha trovato scorte all'esterno."], radioSignals: ["Tenete la chiusa sigillata."],
         traitLabels: {
           role: "Professione", health: "Salute", age: "Età", gender: "Genere", exp: "Esperienza",
-          hobby: "Hobby", phobia: "Fobia", bag: "Bagaglio", backstory: "Retroscena",
+          hobby: "Hobby", phobia: "Fobia", addiction: "Dipendenza", bag: "Bagaglio", backstory: "Retroscena",
           fact1: "Fatto 1", fact2: "Fatto 2", special: "Carta speciale"
         },
         genders: ["Uomo", "Donna"], yearsList: ["25 anni", "35 anni", "45 anni"], expList: ["3 anni", "8 anni"],
@@ -1479,12 +1505,37 @@
         bunkers: [{ name: "Бункер «Cedro-7»", summary: "Rifugio profondo.", capacity: "6–8", autonomy: "15 anni", systems: "Geotermia", supplies: "Razioni", flaw: "Perdita", rule: "Voto." }],
         roles: ["Chirurgo", "Ingegnere", "Agronomo", "Cuoco"],
         health: ["Sano (100%)", "Stanco (80%)"], hobbies: ["Pesca", "Orto"], phobias: ["Nessuna", "Buio"],
+        addictions: [
+          "Nessuna dipendenza",
+          "Caffeina",
+          "Nicotina",
+          "Alcol",
+          "Zuccheri",
+          "Gioco d'azzardo",
+          "Workaholism",
+          "Schermi e notifiche"
+        ],
         bag: ["Kit medico", "Multiutensile"], facts1: ["Ripara generatori"], facts2: ["Scorta batterie"],
         specialCards: ["Doppio voto"], backstoryTemplates: [(p) => `${p.role} con ${p.exp}.`]
       }
     };
 
     function t() { return I18N[currentLang] || I18N.ru; }
+
+    function getBunkerLobbyMetrics(playersCount, L) {
+      const count = Math.max(0, Number(playersCount || 0));
+      const tiers = L.bunkerScaleTiers || [];
+      const tier = tiers.find(item => count >= item.min && count <= item.max) || tiers[tiers.length - 1];
+      const seats = Math.max(count, tier ? tier.seats : count);
+      const unit = L.bunkerCapacityUnit || (currentLang === "it" ? "posti" : "мест");
+      return {
+        count,
+        seats,
+        scaleLabel: tier ? tier.label : "—",
+        sizeLabel: tier ? tier.size : "—",
+        capacityText: `${count} / ${seats} ${unit}`
+      };
+    }
 
     function loadProfile() {
       const L = t();
@@ -1836,7 +1887,21 @@
     function makeInitialRoomMap(L) { const map = {}; for (const rm of L.bunkerRooms || []) map[rm.id] = rand(ROOM_STATUS_ORDER); map.living = "ok"; map.airlock = "hazard"; return map; }
     function makePlayer(name, customId = "", defaultRoomId = "living", avatarDataUrl = "", xp = 0) {
       const L = t();
-      const keys = { roleIdx: randIdx(L.roles.length), healthIdx: randIdx(L.health.length), ageIdx: randIdx(L.yearsList.length), genderIdx: randIdx(L.genders.length), expIdx: randIdx(L.expList.length), hobbyIdx: randIdx(L.hobbies.length), phobiaIdx: randIdx(L.phobias.length), bagIdx: randIdx(L.bag.length), fact1Idx: randIdx(L.facts1.length), fact2Idx: randIdx(L.facts2.length), specialIdx: randIdx(L.specialCards.length), storyIdx: randIdx(L.backstoryTemplates.length) };
+      const keys = {
+        roleIdx: randIdx(L.roles.length),
+        healthIdx: randIdx(L.health.length),
+        ageIdx: randIdx(L.yearsList.length),
+        genderIdx: randIdx(L.genders.length),
+        expIdx: randIdx(L.expList.length),
+        hobbyIdx: randIdx(L.hobbies.length),
+        phobiaIdx: randIdx(L.phobias.length),
+        addictionIdx: randIdx(L.addictions.length),
+        bagIdx: randIdx(L.bag.length),
+        fact1Idx: randIdx(L.facts1.length),
+        fact2Idx: randIdx(L.facts2.length),
+        specialIdx: randIdx(L.specialCards.length),
+        storyIdx: randIdx(L.backstoryTemplates.length)
+      };
       return { id: customId || Math.random().toString(36).slice(2, 7), name, avatarDataUrl: avatarDataUrl || "", xp: Math.max(0, Number(xp || 0)), out: false, votes: 0, roomId: defaultRoomId, exitEventIdx: null, signalUsed: false, keys, traits: buildLocalizedTraits(keys) };
     }
     function buildLocalizedTraits(keys = {}, existingTraits = []) {
@@ -1847,15 +1912,33 @@
           if (tr?.key) hiddenByKey.set(tr.key, Boolean(tr.hide));
         }
       }
-      const role = L.roles[(keys.roleIdx || 0) % L.roles.length], health = L.health[(keys.healthIdx || 0) % L.health.length], age = L.yearsList[(keys.ageIdx || 0) % L.yearsList.length], gender = L.genders[(keys.genderIdx || 0) % L.genders.length], exp = L.expList[(keys.expIdx || 0) % L.expList.length], hobby = L.hobbies[(keys.hobbyIdx || 0) % L.hobbies.length], phobia = L.phobias[(keys.phobiaIdx || 0) % L.phobias.length], bag = L.bag[(keys.bagIdx || 0) % L.bag.length], fact1 = L.facts1[(keys.fact1Idx || 0) % L.facts1.length], fact2 = L.facts2[(keys.fact2Idx || 0) % L.facts2.length], special = L.specialCards[(keys.specialIdx || 0) % L.specialCards.length];
-      const backstory = L.backstoryTemplates[(keys.storyIdx || 0) % L.backstoryTemplates.length]({ role, health, age, gender, exp, hobby, phobia, bag, fact1, fact2 });
+      const role = L.roles[(keys.roleIdx || 0) % L.roles.length];
+      const health = L.health[(keys.healthIdx || 0) % L.health.length];
+      const age = L.yearsList[(keys.ageIdx || 0) % L.yearsList.length];
+      const gender = L.genders[(keys.genderIdx || 0) % L.genders.length];
+      const exp = L.expList[(keys.expIdx || 0) % L.expList.length];
+      const hobby = L.hobbies[(keys.hobbyIdx || 0) % L.hobbies.length];
+      const phobia = L.phobias[(keys.phobiaIdx || 0) % L.phobias.length];
+      const addiction = L.addictions[(keys.addictionIdx || 0) % L.addictions.length];
+      const bag = L.bag[(keys.bagIdx || 0) % L.bag.length];
+      const fact1 = L.facts1[(keys.fact1Idx || 0) % L.facts1.length];
+      const fact2 = L.facts2[(keys.fact2Idx || 0) % L.facts2.length];
+      const special = L.specialCards[(keys.specialIdx || 0) % L.specialCards.length];
+      const backstory = L.backstoryTemplates[(keys.storyIdx || 0) % L.backstoryTemplates.length]({ role, health, age, gender, exp, hobby, phobia, addiction, bag, fact1, fact2 });
       const base = [
-        { key: "role", k: L.traitLabels.role, v: role, hide: false, proOnly: false }, { key: "health", k: L.traitLabels.health, v: health, hide: true, proOnly: false },
-        { key: "age", k: L.traitLabels.age, v: age, hide: true, proOnly: false }, { key: "gender", k: L.traitLabels.gender, v: gender, hide: false, proOnly: false },
-        { key: "exp", k: L.traitLabels.exp, v: exp, hide: true, proOnly: false }, { key: "hobby", k: L.traitLabels.hobby, v: hobby, hide: true, proOnly: false },
-        { key: "phobia", k: L.traitLabels.phobia, v: phobia, hide: true, proOnly: false }, { key: "bag", k: L.traitLabels.bag, v: bag, hide: true, proOnly: false },
-        { key: "backstory", k: L.traitLabels.backstory, v: backstory, hide: true, proOnly: false, story: true }, { key: "fact1", k: L.traitLabels.fact1, v: fact1, hide: true, proOnly: true },
-        { key: "fact2", k: L.traitLabels.fact2, v: fact2, hide: true, proOnly: true }, { key: "special", k: L.traitLabels.special, v: special, hide: true, proOnly: false, special: true, story: true }
+        { key: "role", k: L.traitLabels.role, v: role, hide: false, proOnly: false },
+        { key: "health", k: L.traitLabels.health, v: health, hide: true, proOnly: false },
+        { key: "age", k: L.traitLabels.age, v: age, hide: true, proOnly: false },
+        { key: "gender", k: L.traitLabels.gender, v: gender, hide: false, proOnly: false },
+        { key: "exp", k: L.traitLabels.exp, v: exp, hide: true, proOnly: false },
+        { key: "hobby", k: L.traitLabels.hobby, v: hobby, hide: true, proOnly: false },
+        { key: "phobia", k: L.traitLabels.phobia, v: phobia, hide: true, proOnly: false },
+        { key: "addiction", k: L.traitLabels.addiction, v: addiction, hide: true, proOnly: false },
+        { key: "bag", k: L.traitLabels.bag, v: bag, hide: true, proOnly: false },
+        { key: "backstory", k: L.traitLabels.backstory, v: backstory, hide: true, proOnly: false, story: true },
+        { key: "fact1", k: L.traitLabels.fact1, v: fact1, hide: true, proOnly: true },
+        { key: "fact2", k: L.traitLabels.fact2, v: fact2, hide: true, proOnly: true },
+        { key: "special", k: L.traitLabels.special, v: special, hide: true, proOnly: false, special: true, story: true }
       ];
       return base.map(tr => hiddenByKey.has(tr.key) ? { ...tr, hide: hiddenByKey.get(tr.key) } : tr);
     }
@@ -2271,11 +2354,13 @@
       const L = t(), norm = normalizeRoom(room);
       if (!norm) return;
       const apoc = norm.apocalypse || {}, bunker = norm.bunker || {};
+      const lobbyCount = Array.isArray(norm.players) ? norm.players.length : 0;
+      const metrics = getBunkerLobbyMetrics(lobbyCount, L);
       document.getElementById("metaView").textContent = `${norm.mode} • ${norm.diff} • ${norm.tone}`;
       document.getElementById("catTitle").textContent = norm.title; document.getElementById("catDesc").textContent = norm.desc;
       document.getElementById("apocalypseDetailsView").innerHTML = `<div class="dossier-box"><span class="lbl">${L.apocCause}</span><p>${apoc.cause}</p></div><div class="dossier-box"><span class="lbl">${L.apocOutside}</span><p>${apoc.outside}</p></div><div class="dossier-box"><span class="lbl">${L.apocThreat}</span><p>${apoc.threat}</p></div>`;
       document.getElementById("bunkerTitle").textContent = bunker.name || "BUNKER"; document.getElementById("bunkerSummary").textContent = bunker.summary || "";
-      document.getElementById("bunkerMetaView").innerHTML = `<div class="dossier-box"><span class="lbl">${L.bunkerCap}</span><p>${bunker.capacity}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerAuto}</span><p>${bunker.autonomy}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerSys}</span><p>${bunker.systems}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerSup}</span><p>${bunker.supplies}</p></div>`;
+      document.getElementById("bunkerMetaView").innerHTML = `<div class="dossier-box"><span class="lbl">${L.bunkerCap}</span><p>${metrics.capacityText}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerScale}</span><p>${metrics.scaleLabel}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerSize}</span><p>${metrics.sizeLabel}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerAuto}</span><p>${bunker.autonomy}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerSys}</span><p>${bunker.systems}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerSup}</span><p>${bunker.supplies}</p></div>`;
       document.getElementById("bunkerDetailsView").innerHTML = `<div class="dossier-box"><span class="lbl">${L.bunkerFlaw}</span><p>${bunker.flaw}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerRule}</span><p>${bunker.rule}</p></div>`;
     }
     function openRoom(r) {
