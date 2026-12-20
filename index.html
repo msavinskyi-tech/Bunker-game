@@ -218,6 +218,7 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 6px;
+      flex-wrap: wrap;
     }
     .profile-name {
       font-size: 17px;
@@ -235,6 +236,18 @@
       border: 1px solid rgba(59, 227, 122, 0.45);
       color: var(--green);
       background: rgba(59, 227, 122, 0.08);
+      white-space: nowrap;
+    }
+    .rank-chip {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      color: var(--amber);
+      background: rgba(234, 179, 8, 0.08);
       white-space: nowrap;
     }
     .xp-bar {
@@ -518,6 +531,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .mini-avatar {
       width: 28px;
@@ -596,6 +610,7 @@
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .log-item {
       background: var(--panel);
@@ -735,6 +750,27 @@
       color: var(--amber);
       margin-bottom: 3px;
     }
+    .ranks-table {
+      display: grid;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+    .rank-row.active-rank {
+      border-color: rgba(234, 179, 8, 0.65);
+      background: rgba(234, 179, 8, 0.08);
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -773,6 +809,9 @@
             <div class="profile-top">
               <strong class="profile-name" id="landingProfileName">Игрок 1</strong>
               <span class="lvl-chip" id="landingLevelChip">УР. 1</span>
+            </div>
+            <div style="margin-bottom: 6px;">
+              <span class="rank-chip" id="landingRankChip">Cavia sacrificabile</span>
             </div>
             <div class="xp-bar"><i id="landingXpBar" style="width:0%"></i></div>
             <div class="profile-sub">
@@ -825,6 +864,10 @@
               <span class="lvl-chip" id="profileEditorLevel">УР. 1</span>
               <span class="lbl" id="profileEditorGames">Партий: 0</span>
             </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <span class="rank-chip" id="profileEditorRank">Cavia sacrificabile</span>
+              <button class="pill-btn lang-btn" id="rankLangBtn" onclick="toggleRankLang()">Ранг: RU/IT</button>
+            </div>
             <div class="xp-bar"><i id="profileEditorXpBar" style="width:0%"></i></div>
             <div class="lbl" id="profileEditorXpText">0 / 250 XP до следующего уровня</div>
           </div>
@@ -839,6 +882,9 @@
         <div class="section-title" id="t_profile_name_lbl">Имя игрока</div>
         <input id="profileNameInput" type="text" maxlength="32" placeholder="Введите имя..." />
         <p class="lbl" id="profileStatusMsg" style="margin-top: 10px;"></p>
+
+        <div class="section-title" id="t_ranks_table_lbl">Ранги бункера (0–10000 XP)</div>
+        <div class="ranks-table" id="ranksTableView"></div>
       </div>
 
       <div class="grid-2">
@@ -1062,9 +1108,50 @@
     const SESSION_KEY = "bunkerSession_v1";
     const PROFILE_KEY = "bunkerProfile_v1";
     const LANG_KEY = "bunkerLang_v1";
+    const RANK_LANG_KEY = "bunkerRankLang_v1";
     const APP_ICON_FILE = "./1000030358_5.png";
     const WHISPER_LIMIT_PER_ROUND = 2;
     const XP_PER_LEVEL = 250;
+
+    const RANKS = [
+      { minXp: 0,    maxXp: 2000,  it: "Cavia sacrificabile",       ru: "Расходный подопытный",    color: "#7c9485" },
+      { minXp: 2001, maxXp: 4000,  it: "Rifiuto radioattivo",        ru: "Радиоактивный отход",     color: "#3be37a" },
+      { minXp: 4001, maxXp: 6000,  it: "Veterano del bunker",        ru: "Ветеран бункера",         color: "#38bdf8" },
+      { minXp: 6001, maxXp: 8000,  it: "Spettro delle dune",         ru: "Призрак дюн",             color: "#eab308" },
+      { minXp: 8001, maxXp: 10000, it: "Architetto dell'apocalisse", ru: "Архитектор апокалипсиса", color: "#f43f5e" }
+    ];
+
+    function detectInitialRankLang() {
+      try {
+        const saved = localStorage.getItem(RANK_LANG_KEY);
+        if (saved === "ru" || saved === "it") return saved;
+      } catch {}
+      return "it";
+    }
+    let rankLang = detectInitialRankLang();
+
+    function getRankInfo(xp, langOverride = null) {
+      const cleanXp = Math.max(0, Number(xp || 0));
+      let idx = 0;
+      for (let i = 0; i < RANKS.length; i++) {
+        if (cleanXp >= RANKS[i].minXp) idx = i;
+      }
+      const current = RANKS[idx];
+      const next = RANKS[idx + 1] || null;
+      const lang = langOverride || rankLang || currentLang;
+      const title = lang === "ru" ? current.ru : current.it;
+      const altTitle = lang === "ru" ? current.it : current.ru;
+      const span = Math.max(1, current.maxXp - current.minXp);
+      const pct = Math.max(0, Math.min(100, Math.round(((cleanXp - current.minXp) / span) * 100)));
+      return { index: idx, current, next, title, altTitle, pct, color: current.color };
+    }
+
+    function toggleRankLang() {
+      rankLang = rankLang === "it" ? "ru" : "it";
+      try { localStorage.setItem(RANK_LANG_KEY, rankLang); } catch {}
+      renderProfileUI();
+      if (room) renderGame();
+    }
 
     let manifestObjectUrl = null;
     function setupInlineManifest() {
@@ -1144,7 +1231,9 @@
         xpBadge: (lvl, xp) => `УР. ${lvl} • ${xp} XP`,
         lvlChip: (lvl) => `УР. ${lvl}`,
         gamesCount: (n) => `Партий: ${n}`,
-        xpProgress: (cur, need, nextLvl) => `${cur} / ${need} XP • до УР. ${nextLvl}`,
+        xpProgress: (cur, max, rankName) => `${cur} / ${max} XP • ${rankName}`,
+        ranksTableLbl: "Ранги бункера (0–10000 XP)",
+        rankLangBtn: (rl) => rl === "it" ? "Ранг: IT → RU" : "Ранг: RU → IT",
         profileBtn: "👤 ПРОФИЛЬ И АВАТАР",
         profileTag: "// ЛИЧНОЕ ДОСЬЕ", profileTitle: "Профиль игрока",
         profileSub: "Имя, фото на аватар и прогресс сохраняются на устройстве.",
@@ -1275,7 +1364,9 @@
         xpBadge: (lvl, xp) => `LIV. ${lvl} • ${xp} XP`,
         lvlChip: (lvl) => `LIV. ${lvl}`,
         gamesCount: (n) => `Partite: ${n}`,
-        xpProgress: (cur, need, nextLvl) => `${cur} / ${need} XP • al LIV. ${nextLvl}`,
+        xpProgress: (cur, max, rankName) => `${cur} / ${max} XP • ${rankName}`,
+        ranksTableLbl: "Gradi del bunker (0–10000 XP)",
+        rankLangBtn: (rl) => rl === "it" ? "Grado: IT → RU" : "Grado: RU → IT",
         profileBtn: "👤 PROFILO E AVATAR",
         profileTag: "// DOSSIER PERSONALE", profileTitle: "Profilo giocatore",
         profileSub: "Nome, foto avatar e progressi restano sul dispositivo.",
@@ -1367,7 +1458,7 @@
           funny: [{ title: "Tostapane ribelli", desc: "Elettrodomestici in rivolta.", cause: "Bug IA.", outside: "Caos.", threat: "Briciole." }],
           mix: [{ title: "Tempesta solare", desc: "Blackout.", cause: "Eruzione.", outside: "Silenzio.", threat: "Batterie." }]
         },
-        bunkers: [{ name: "Bunker «Cedro-7»", summary: "Rifugio profondo.", capacity: "6–8", autonomy: "15 anni", systems: "Geotermia", supplies: "Razioni", flaw: "Perdita", rule: "Voto." }],
+        bunkers: [{ name: "Bункер «Cedro-7»", summary: "Rifugio profondo.", capacity: "6–8", autonomy: "15 anni", systems: "Geotermia", supplies: "Razioni", flaw: "Perdita", rule: "Voto." }],
         roles: ["Chirurgo", "Ingegnere", "Agronomo", "Cuoco"],
         health: ["Sano (100%)", "Stanco (80%)"], hobbies: ["Pesca", "Orto"], phobias: ["Nessuna", "Buio"],
         bag: ["Kit medico", "Multiutensile"], facts1: ["Ripara generatori"], facts2: ["Scorta batterie"],
@@ -1422,30 +1513,52 @@
         el.textContent = getInitials(name);
       }
     }
+    function renderRanksTable(xp) {
+      const box = document.getElementById("ranksTableView");
+      if (!box) return;
+      const rankInfo = getRankInfo(xp);
+      box.innerHTML = RANKS.map((rk, i) => {
+        const title = rankLang === "ru" ? rk.ru : rk.it;
+        const sub = rankLang === "ru" ? rk.it : rk.ru;
+        const active = i === rankInfo.index ? "active-rank" : "";
+        return `<div class="rank-row ${active}"><div><strong style="color:${rk.color};">${title}</strong> <span class="lbl">(${sub})</span></div><span class="lbl">${rk.minXp}–${rk.maxXp} XP</span></div>`;
+      }).join("");
+    }
     function renderProfileUI() {
       const L = t();
       const profile = loadProfile();
       const lvl = xpToLevel(profile.xp);
-      const curInLvl = profile.xp % XP_PER_LEVEL;
-      const pct = Math.max(0, Math.min(100, Math.round((curInLvl / XP_PER_LEVEL) * 100)));
+      const rank = getRankInfo(profile.xp);
 
       const badge = document.getElementById("xpBadge");
-      if (badge) badge.textContent = L.xpBadge(lvl, profile.xp);
+      if (badge) badge.textContent = `${L.lvlChip(lvl)} • ${rank.title}`;
 
       setAvatarBox(document.getElementById("landingAvatarBox"), profile.avatarDataUrl, profile.name);
       document.getElementById("landingProfileName").textContent = profile.name;
       document.getElementById("landingLevelChip").textContent = L.lvlChip(lvl);
-      document.getElementById("landingXpBar").style.width = `${pct}%`;
-      document.getElementById("landingXpText").textContent = L.xpProgress(curInLvl, XP_PER_LEVEL, lvl + 1);
+      const landRank = document.getElementById("landingRankChip");
+      landRank.textContent = `${rank.title} • ${rank.altTitle}`;
+      landRank.style.borderColor = rank.color;
+      landRank.style.color = rank.color;
+      document.getElementById("landingXpBar").style.width = `${rank.pct}%`;
+      document.getElementById("landingXpText").textContent = L.xpProgress(profile.xp, rank.current.maxXp, rank.title);
       document.getElementById("landingGamesText").textContent = L.gamesCount(profile.gamesPlayed);
 
       const activeAvatar = draftAvatarDataUrl || profile.avatarDataUrl;
       const activeName = document.getElementById("profileNameInput")?.value || profile.name;
       setAvatarBox(document.getElementById("profileEditorAvatar"), activeAvatar, activeName);
       document.getElementById("profileEditorLevel").textContent = L.lvlChip(lvl);
+      const edRank = document.getElementById("profileEditorRank");
+      edRank.textContent = rank.title;
+      edRank.style.borderColor = rank.color;
+      edRank.style.color = rank.color;
+      const rankLangBtn = document.getElementById("rankLangBtn");
+      if (rankLangBtn) rankLangBtn.textContent = L.rankLangBtn(rankLang);
       document.getElementById("profileEditorGames").textContent = L.gamesCount(profile.gamesPlayed);
-      document.getElementById("profileEditorXpBar").style.width = `${pct}%`;
-      document.getElementById("profileEditorXpText").textContent = L.xpProgress(curInLvl, XP_PER_LEVEL, lvl + 1);
+      document.getElementById("profileEditorXpBar").style.width = `${rank.pct}%`;
+      document.getElementById("profileEditorXpText").textContent = `${profile.xp} / ${rank.current.maxXp} XP • ${rank.altTitle}`;
+      document.getElementById("t_ranks_table_lbl").textContent = L.ranksTableLbl;
+      renderRanksTable(profile.xp);
     }
     function openProfileScreen() {
       const profile = loadProfile();
@@ -1527,11 +1640,12 @@
         if (me) {
           me.name = nextName;
           me.avatarDataUrl = nextProfile.avatarDataUrl;
+          me.xp = nextProfile.xp;
           renderGame();
           await saveRoom(room);
         }
         if (lobbyChannel) {
-          try { await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: nextProfile.avatarDataUrl }); } catch {}
+          try { await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: nextProfile.avatarDataUrl, xp: nextProfile.xp }); } catch {}
         }
       }
     }
@@ -1559,6 +1673,7 @@
         saveProfile(profile);
       }
 
+      me.xp = profile.xp;
       renderProfileUI();
       return {
         delta,
@@ -1705,10 +1820,10 @@
     const randIdx = len => Math.floor(Math.random() * len);
     const rand = a => a[randIdx(a.length)];
     function makeInitialRoomMap(L) { const map = {}; for (const rm of L.bunkerRooms || []) map[rm.id] = rand(ROOM_STATUS_ORDER); map.living = "ok"; map.airlock = "hazard"; return map; }
-    function makePlayer(name, customId = "", defaultRoomId = "living", avatarDataUrl = "") {
+    function makePlayer(name, customId = "", defaultRoomId = "living", avatarDataUrl = "", xp = 0) {
       const L = t();
       const keys = { roleIdx: randIdx(L.roles.length), healthIdx: randIdx(L.health.length), ageIdx: randIdx(L.yearsList.length), genderIdx: randIdx(L.genders.length), expIdx: randIdx(L.expList.length), hobbyIdx: randIdx(L.hobbies.length), phobiaIdx: randIdx(L.phobias.length), bagIdx: randIdx(L.bag.length), fact1Idx: randIdx(L.facts1.length), fact2Idx: randIdx(L.facts2.length), specialIdx: randIdx(L.specialCards.length), storyIdx: randIdx(L.backstoryTemplates.length) };
-      return { id: customId || Math.random().toString(36).slice(2, 7), name, avatarDataUrl: avatarDataUrl || "", out: false, votes: 0, roomId: defaultRoomId, exitEventIdx: null, signalUsed: false, keys, traits: buildLocalizedTraits(keys) };
+      return { id: customId || Math.random().toString(36).slice(2, 7), name, avatarDataUrl: avatarDataUrl || "", xp: Math.max(0, Number(xp || 0)), out: false, votes: 0, roomId: defaultRoomId, exitEventIdx: null, signalUsed: false, keys, traits: buildLocalizedTraits(keys) };
     }
     function buildLocalizedTraits(keys = {}, existingTraits = []) {
       const L = t();
@@ -1979,6 +2094,7 @@
           id: p?.id || `p-${idx}`,
           name: p?.name || `${L.defaultPlayer} ${idx + 1}`,
           avatarDataUrl: typeof p?.avatarDataUrl === "string" ? p.avatarDataUrl : "",
+          xp: Math.max(0, Number(p?.xp || 0)),
           out: Boolean(p?.out),
           votes: Number(p?.votes || 0),
           roomId: p?.roomId || "living",
@@ -2072,23 +2188,25 @@
         const live = byName.get(p.name);
         const avatar = p.avatarDataUrl || live?.avatarDataUrl || "";
         const avatarHtml = avatar ? `<img class="mini-avatar" src="${avatar}" alt="${p.name}" />` : "";
+        const rk = getRankInfo(p.xp ?? live?.xp ?? 0);
+        const rankHtml = `<span class="rank-chip" style="border-color:${rk.color};color:${rk.color};">${rk.title}</span>`;
         const statusText = p.out ? `<span class="badge-out">${L.outTag}</span>` : !live ? `<span class="lbl">${L.offlineTag}</span>` : live.ready ? `<span class="badge-ok">${L.readyTag}</span>` : `<span class="badge-wait">${L.onlineTag}</span>`;
-        return `<div class="vote-line"><span class="player-title">${avatarHtml}<strong>${p.name}</strong></span>${statusText}</div>`;
+        return `<div class="vote-line"><span class="player-title">${avatarHtml}<strong>${p.name}</strong>${rankHtml}</span>${statusText}</div>`;
       }).join("") || `<div class="lbl">${L.waitingPlayers}</div>`;
     }
     function joinLobbyPresence(code, name, isHost = false) {
       const profile = loadProfile();
       myName = name; myIsHost = isHost; myReady = false;
-      if (!sb) { lobbyMembers = [{ name, isHost, ready: false, avatarDataUrl: profile.avatarDataUrl }]; renderLobby(); return; }
+      if (!sb) { lobbyMembers = [{ name, isHost, ready: false, avatarDataUrl: profile.avatarDataUrl, xp: profile.xp }]; renderLobby(); return; }
       if (lobbyChannel) sb.removeChannel(lobbyChannel);
       lobbyChannel = sb.channel("lobby-" + code, { config: { presence: { key: (myPlayerId || name) + "-" + Math.random().toString(36).slice(2, 6) } } });
       lobbyChannel.on("presence", { event: "sync" }, () => { lobbyMembers = Object.values(lobbyChannel.presenceState()).flat(); renderLobby(); })
-        .subscribe(async (s) => { if (s === "SUBSCRIBED") await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: profile.avatarDataUrl }); });
+        .subscribe(async (s) => { if (s === "SUBSCRIBED") await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: profile.avatarDataUrl, xp: profile.xp }); });
     }
     async function toggleReady() {
       const L = t(), profile = loadProfile(); myReady = !myReady; document.getElementById("readyBtn").textContent = myReady ? L.notReady : L.ready;
-      if (lobbyChannel) await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: profile.avatarDataUrl });
-      else { lobbyMembers = [{ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: profile.avatarDataUrl }]; renderLobby(); }
+      if (lobbyChannel) await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: profile.avatarDataUrl, xp: profile.xp });
+      else { lobbyMembers = [{ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: profile.avatarDataUrl, xp: profile.xp }]; renderLobby(); }
     }
     function toggleMapClickMode() { const L = t(); mapClickMode = mapClickMode === "move" ? "status" : "move"; document.getElementById("cycleStatusModeBtn").textContent = mapClickMode === "move" ? L.modeMove : L.modeStatus; }
     async function handleRoomTileClick(roomId) {
@@ -2112,7 +2230,7 @@
     async function createRoom() {
       const L = t(), profile = loadProfile(), host = (document.getElementById("hostName").value || profile.name || L.defaultHost).trim(), code = "BNK-" + Math.floor(1000 + Math.random() * 9000);
       saveProfile({ ...profile, name: host });
-      const hostPlayer = makePlayer(host, "", "living", profile.avatarDataUrl); myPlayerId = hostPlayer.id;
+      const hostPlayer = makePlayer(host, "", "living", profile.avatarDataUrl, profile.xp); myPlayerId = hostPlayer.id;
       room = { code, mode: cfg.mode.toUpperCase(), diff: `${cfg.diff} ${L.years}`, tone: cfg.tone.toUpperCase(), minutes: Number(cfg.time), scenarioIdx: 0, bunkerIdx: 0, round: 1, roundEventIdx: 0, lastKickedId: null, roomMap: makeInitialRoomMap(L), privateChats: {}, whisperCounts: {}, epilogue: null, lastXpResult: null, eventsLog: [{ type: "created", name: host }], players: [hostPlayer] };
       saveSession(code, host, true, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, host, true); openRoom(room);
     }
@@ -2125,7 +2243,7 @@
       const loaded = await fetchRoomFromDb(code) || normalizeRoom(localSaved);
       if (!loaded) return alert(L.roomNotFoundAlert);
       room = loaded;
-      const newPlayer = makePlayer(name, "", "living", profile.avatarDataUrl); myPlayerId = newPlayer.id; room.players.push(newPlayer);
+      const newPlayer = makePlayer(name, "", "living", profile.avatarDataUrl, profile.xp); myPlayerId = newPlayer.id; room.players.push(newPlayer);
       saveSession(code, name, false, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, name, false); openRoom(room);
     }
     function renderRoundEvent() {
@@ -2192,7 +2310,9 @@
         const canEdit = canTogglePlayerTraits(p.id);
         const badge = isMine ? `<span class="mine-tag">${L.myCardTag}</span>` : (!canEdit ? `<span class="readonly-tag">${L.readOnlyTag}</span>` : "");
         const avatarHtml = p.avatarDataUrl ? `<img class="mini-avatar" src="${p.avatarDataUrl}" alt="${p.name}" />` : "";
-        return `<div class="player-box ${isMine ? "mine-box" : ""} ${p.out ? "out-box" : ""}"><div class="player-head"><div class="player-title">${avatarHtml}<strong>${p.name} ${p.out ? "✕" : ""}</strong></div><div class="player-head-meta">${badge}<span class="lbl">${traits.length} ${L.paramsCount}</span></div></div>${traits.map((tr) => `<div class="trait-row ${tr.hide ? "hidden" : ""} ${tr.special ? "special" : ""} ${tr.story ? "story" : ""} ${canEdit ? "" : "readonly-trait"}" ${canEdit ? `onclick="toggleTrait('${p.id}', '${tr.key}')"` : ""}><span class="lbl">${tr.k}</span><span class="val">${tr.v}</span></div>`).join("")}</div>`;
+        const rk = getRankInfo(p.xp || 0);
+        const rankHtml = `<span class="rank-chip" style="border-color:${rk.color};color:${rk.color};">${rk.title}</span>`;
+        return `<div class="player-box ${isMine ? "mine-box" : ""} ${p.out ? "out-box" : ""}"><div class="player-head"><div class="player-title">${avatarHtml}<strong>${p.name} ${p.out ? "✕" : ""}</strong>${rankHtml}</div><div class="player-head-meta">${badge}<span class="lbl">${traits.length} ${L.paramsCount}</span></div></div>${traits.map((tr) => `<div class="trait-row ${tr.hide ? "hidden" : ""} ${tr.special ? "special" : ""} ${tr.story ? "story" : ""} ${canEdit ? "" : "readonly-trait"}" ${canEdit ? `onclick="toggleTrait('${p.id}', '${tr.key}')"` : ""}><span class="lbl">${tr.k}</span><span class="val">${tr.v}</span></div>`).join("")}</div>`;
       }).join("");
       document.getElementById("voteView").innerHTML = room.players.map(p => `<div class="vote-line"><span>${p.name}</span><div style="display:flex;gap:6px;align-items:center;"><button class="mini-btn" onclick="vote('${p.id}',-1)">−</button><strong>${p.votes}</strong><button class="mini-btn ok" onclick="vote('${p.id}',1)">+</button></div></div>`).join("");
       document.getElementById("undoKickBtn").style.display = isPro && room.lastKickedId ? "block" : "none";
