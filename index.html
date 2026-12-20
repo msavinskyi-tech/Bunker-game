@@ -85,6 +85,7 @@
     /* Hero */
     .hero { text-align: center; padding: 20px 8px 24px; }
     .brand-logo-wrap {
+      position: relative;
       width: 112px;
       height: 112px;
       margin: 0 auto 14px;
@@ -93,12 +94,25 @@
       border: 1px solid rgba(234, 179, 8, 0.55);
       box-shadow: 0 0 32px rgba(59, 227, 122, 0.22);
       background: var(--panel);
+      display: grid;
+      place-items: center;
     }
     .brand-logo-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      position: relative;
+      z-index: 2;
+    }
+    .brand-logo-fallback {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 40px;
+      color: var(--amber);
+      z-index: 1;
     }
     .status-pill {
       display: inline-flex;
@@ -469,10 +483,11 @@
     <section id="screen-landing" class="screen active">
       <div class="hero">
         <div class="brand-logo-wrap" id="brandLogoWrap">
+          <span class="brand-logo-fallback" aria-hidden="true">⛨</span>
           <img
             src="./1000030358_2.png"
             alt="BUNKER logo"
-            onerror="document.getElementById('brandLogoWrap').style.display='none'"
+            onerror="this.style.display='none'"
           />
         </div>
         <div class="status-pill"><span class="dot"></span> <span id="t_hero_pill">СИСТЕМА ВЫЖИВАНИЯ АКТИВНА</span></div>
@@ -1048,11 +1063,17 @@
       const keys = { roleIdx: randIdx(L.roles.length), healthIdx: randIdx(L.health.length), ageIdx: randIdx(L.yearsList.length), genderIdx: randIdx(L.genders.length), expIdx: randIdx(L.expList.length), hobbyIdx: randIdx(L.hobbies.length), phobiaIdx: randIdx(L.phobias.length), bagIdx: randIdx(L.bag.length), fact1Idx: randIdx(L.facts1.length), fact2Idx: randIdx(L.facts2.length), specialIdx: randIdx(L.specialCards.length), storyIdx: randIdx(L.backstoryTemplates.length) };
       return { id: customId || Math.random().toString(36).slice(2, 7), name, out: false, votes: 0, roomId: defaultRoomId, exitEventIdx: null, signalUsed: false, keys, traits: buildLocalizedTraits(keys) };
     }
-    function buildLocalizedTraits(keys = {}) {
+    function buildLocalizedTraits(keys = {}, existingTraits = []) {
       const L = t();
+      const hiddenByKey = new Map();
+      if (Array.isArray(existingTraits)) {
+        for (const tr of existingTraits) {
+          if (tr?.key) hiddenByKey.set(tr.key, Boolean(tr.hide));
+        }
+      }
       const role = L.roles[(keys.roleIdx || 0) % L.roles.length], health = L.health[(keys.healthIdx || 0) % L.health.length], age = L.yearsList[(keys.ageIdx || 0) % L.yearsList.length], gender = L.genders[(keys.genderIdx || 0) % L.genders.length], exp = L.expList[(keys.expIdx || 0) % L.expList.length], hobby = L.hobbies[(keys.hobbyIdx || 0) % L.hobbies.length], phobia = L.phobias[(keys.phobiaIdx || 0) % L.phobias.length], bag = L.bag[(keys.bagIdx || 0) % L.bag.length], fact1 = L.facts1[(keys.fact1Idx || 0) % L.facts1.length], fact2 = L.facts2[(keys.fact2Idx || 0) % L.facts2.length], special = L.specialCards[(keys.specialIdx || 0) % L.specialCards.length];
       const backstory = L.backstoryTemplates[(keys.storyIdx || 0) % L.backstoryTemplates.length]({ role, health, age, gender, exp, hobby, phobia, bag, fact1, fact2 });
-      return [
+      const base = [
         { key: "role", k: L.traitLabels.role, v: role, hide: false, proOnly: false }, { key: "health", k: L.traitLabels.health, v: health, hide: true, proOnly: false },
         { key: "age", k: L.traitLabels.age, v: age, hide: true, proOnly: false }, { key: "gender", k: L.traitLabels.gender, v: gender, hide: false, proOnly: false },
         { key: "exp", k: L.traitLabels.exp, v: exp, hide: true, proOnly: false }, { key: "hobby", k: L.traitLabels.hobby, v: hobby, hide: true, proOnly: false },
@@ -1060,6 +1081,7 @@
         { key: "backstory", k: L.traitLabels.backstory, v: backstory, hide: true, proOnly: false, story: true }, { key: "fact1", k: L.traitLabels.fact1, v: fact1, hide: true, proOnly: true },
         { key: "fact2", k: L.traitLabels.fact2, v: fact2, hide: true, proOnly: true }, { key: "special", k: L.traitLabels.special, v: special, hide: true, proOnly: false, special: true, story: true }
       ];
+      return base.map(tr => hiddenByKey.has(tr.key) ? { ...tr, hide: hiddenByKey.get(tr.key) } : tr);
     }
     function formatLogEntry(entry) {
       const L = t();
@@ -1082,17 +1104,20 @@
       r.minutes = Number(r.minutes || 10);
       r.eventsLog = Array.isArray(r.eventsLog) ? r.eventsLog.slice(-25) : [];
       r.roomMap = r.roomMap && typeof r.roomMap === "object" ? r.roomMap : makeInitialRoomMap(L);
-      r.players = Array.isArray(r.players) ? r.players.map((p, idx) => ({
-        id: p?.id || `p-${idx}`,
-        name: p?.name || `${L.defaultPlayer} ${idx + 1}`,
-        out: Boolean(p?.out),
-        votes: Number(p?.votes || 0),
-        roomId: p?.roomId || "living",
-        exitEventIdx: p?.exitEventIdx ?? null,
-        signalUsed: Boolean(p?.signalUsed),
-        keys: p?.keys || {},
-        traits: Array.isArray(p?.traits) && p.traits.length ? p.traits : buildLocalizedTraits(p?.keys || {})
-      })) : [];
+      r.players = Array.isArray(r.players) ? r.players.map((p, idx) => {
+        const keys = p?.keys || {};
+        return {
+          id: p?.id || `p-${idx}`,
+          name: p?.name || `${L.defaultPlayer} ${idx + 1}`,
+          out: Boolean(p?.out),
+          votes: Number(p?.votes || 0),
+          roomId: p?.roomId || "living",
+          exitEventIdx: p?.exitEventIdx ?? null,
+          signalUsed: Boolean(p?.signalUsed),
+          keys,
+          traits: buildLocalizedTraits(keys, p?.traits)
+        };
+      }) : [];
       r.title = scenario?.title || r.title || ""; r.desc = scenario?.desc || r.desc || "";
       r.apocalypse = { cause: scenario?.cause || "—", outside: scenario?.outside || "—", threat: scenario?.threat || "—" };
       r.bunker = bunker || {};
@@ -1232,7 +1257,16 @@
     async function copyInviteLink() { const L = t(), url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room.code)}`; try { await navigator.clipboard.writeText(url); document.getElementById("copyInviteBtn").textContent = L.copiedLink; } catch { prompt(L.copyPrompt, url); } setTimeout(() => { document.getElementById("copyInviteBtn").textContent = L.copyLink; }, 2000); }
     async function addLocalPlayer() { const L = t(); room.players.push(makePlayer(`${L.defaultPlayer} ${room.players.length + 1}`)); renderGame(); await saveRoom(room); }
     async function sendRadioSignal(pid) { const p = room.players.find(x => x.id === pid); if (!p || p.signalUsed) return; p.signalUsed = true; room.eventsLog.push({ type: "signal", name: p.name, sigIdx: 0 }); renderGame(); await saveRoom(room); }
-    async function toggleTrait(pid, idx) { const p = room.players.find(x => x.id === pid); if (!p?.traits[idx]) return; p.traits[idx].hide = !p.traits[idx].hide; renderGame(); await saveRoom(room); }
+    async function toggleTrait(pid, traitKey) {
+      const p = room.players.find(x => x.id === pid);
+      if (!p) return;
+      p.traits = buildLocalizedTraits(p.keys || {}, p.traits);
+      const tr = p.traits.find(x => x.key === traitKey);
+      if (!tr) return;
+      tr.hide = !tr.hide;
+      renderGame();
+      await saveRoom(room);
+    }
     async function vote(pid, d) { const p = room.players.find(x => x.id === pid); if (!p || p.out) return; p.votes = Math.max(0, p.votes + d); renderGame(); await saveRoom(room); }
     async function kickLeader() {
       const L = t(), alive = room.players.filter(p => !p.out), max = Math.max(0, ...alive.map(p => p.votes)), msg = document.getElementById("kickMsg");
@@ -1247,8 +1281,10 @@
       const L = t(), isPro = room.mode === "PRO";
       renderRoundEvent(); renderBunkerMap(); renderScenarioAndBunker(); renderLobby();
       document.getElementById("cardsView").innerHTML = room.players.map(p => {
-        const traits = p.traits.filter(tr => isPro || !tr.proOnly);
-        return `<div class="player-box ${p.out ? "out-box" : ""}"><div class="player-head"><strong>${p.name} ${p.out ? "✕" : ""}</strong><span class="lbl">${traits.length} ${L.paramsCount}</span></div>${traits.map((tr, i) => `<div class="trait-row ${tr.hide ? "hidden" : ""} ${tr.special ? "special" : ""} ${tr.story ? "story" : ""}" onclick="toggleTrait('${p.id}', ${i})"><span class="lbl">${tr.k}</span><span class="val">${tr.v}</span></div>`).join("")}</div>`;
+        const localizedTraits = buildLocalizedTraits(p.keys || {}, p.traits);
+        p.traits = localizedTraits;
+        const traits = localizedTraits.filter(tr => isPro || !tr.proOnly);
+        return `<div class="player-box ${p.out ? "out-box" : ""}"><div class="player-head"><strong>${p.name} ${p.out ? "✕" : ""}</strong><span class="lbl">${traits.length} ${L.paramsCount}</span></div>${traits.map((tr) => `<div class="trait-row ${tr.hide ? "hidden" : ""} ${tr.special ? "special" : ""} ${tr.story ? "story" : ""}" onclick="toggleTrait('${p.id}', '${tr.key}')"><span class="lbl">${tr.k}</span><span class="val">${tr.v}</span></div>`).join("")}</div>`;
       }).join("");
       document.getElementById("voteView").innerHTML = room.players.map(p => `<div class="vote-line"><span>${p.name}</span><div style="display:flex;gap:6px;align-items:center;"><button class="mini-btn" onclick="vote('${p.id}',-1)">−</button><strong>${p.votes}</strong><button class="mini-btn ok" onclick="vote('${p.id}',1)">+</button></div></div>`).join("");
       document.getElementById("undoKickBtn").style.display = isPro && room.lastKickedId ? "block" : "none";
