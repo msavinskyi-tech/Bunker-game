@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Бункер — веб-игра</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #121517; color: #f1f5f9; margin: 0; padding: 20px; }
+    .card { max-width: 640px; margin: 0 auto; background: #1e2429; border-radius: 14px; padding: 20px; }
+    button { background: #22c55e; color: #052e16; border: none; padding: 12px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 12px; }
+    .box { background: #121517; padding: 12px; border-radius: 10px; margin-top: 12px; }
+    ul { padding-left: 18px; margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Бункер</h1>
+    <p>Нажмите кнопку, чтобы сгенерировать раунд для компании.</p>
+    <button onclick="generateGame()">Сгенерировать сценарий и игроков</button>
+    <div id="output"></div>
+  </div>
+
+  <script>
+    const disasters = ["Ядерная зима (5 лет)", "Вирус «Стекло» (3 года)", "Падение астероида (10 лет)"];
+    const bunkers = ["40 м², генератор есть, медицины нет", "25 м², гидропоника, мало воды", "60 м², старый фильтр воздуха, склад консервов"];
+    const jobs = ["Хирург", "Инженер", "Повар", "Учитель", "Электрик", "Психолог"];
+    const health = ["Здоров", "Астма", "Близорукость", "Аллергия на пыль"];
+    const items = ["Аптечка", "Набор инструментов", "Гитара", "Фонарик и батарейки"];
+    const phobias = ["Клаустрофобия", "Боязнь темноты", "Нет фобий", "Паранойя"];
+
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+    function generateGame() {
+      const players = Array.from({ length: 4 }, (_, i) => `
+        <div class="box">
+          <strong>Игрок ${i + 1}</strong>
+          <ul>
+            <li>Профессия: ${pick(jobs)}</li>
+            <li>Здоровье: ${pick(health)}</li>
+            <li>Багаж: ${pick(items)}</li>
+            <li>Фобия: ${pick(phobias)}</li>
+          </ul>
+        </div>
+      `).join("");
+
+      document.getElementById("output").innerHTML = `
+        <div class="box"><strong>Катастрофа:</strong> ${pick(disasters)}</div>
+        <div class="box"><strong>Бункер:</strong> ${pick(bunkers)}</div>
+        ${players}
+      `;
+    }
+  </script>
+</body>
+</html>
