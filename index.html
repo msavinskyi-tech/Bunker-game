@@ -159,6 +159,10 @@
       border-color: rgba(234, 179, 8, 0.45);
       background: linear-gradient(180deg, rgba(234, 179, 8, 0.07), var(--card) 55%);
     }
+    .card.epilogue-card {
+      border-color: rgba(59, 227, 122, 0.45);
+      background: linear-gradient(180deg, rgba(59, 227, 122, 0.08), var(--card) 55%);
+    }
     .dossier-grid {
       display: grid;
       gap: 8px;
@@ -466,6 +470,105 @@
       border-color: rgba(234, 179, 8, 0.55);
       color: var(--amber);
     }
+
+    /* Скрытый чат */
+    .whisper-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .whisper-quota {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(59, 227, 122, 0.4);
+      color: var(--green);
+      background: rgba(59, 227, 122, 0.08);
+    }
+    .whisper-quota.empty {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.09);
+    }
+    .whisper-thread {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      max-height: 210px;
+      overflow-y: auto;
+      display: grid;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .whisper-msg {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .whisper-msg.mine {
+      border-color: rgba(59, 227, 122, 0.4);
+      background: rgba(59, 227, 122, 0.07);
+    }
+    .whisper-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .whisper-form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    /* Эпилог */
+    .epilogue-score {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(59, 227, 122, 0.45);
+      color: var(--green);
+      background: rgba(59, 227, 122, 0.08);
+    }
+    .epilogue-score.doom {
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.1);
+    }
+    .epilogue-chapters {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .epilogue-ch {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+    .epilogue-ch strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--amber);
+      margin-bottom: 3px;
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -601,8 +704,9 @@
     <!-- 5. ИГРОВАЯ КОМНАТА -->
     <section id="screen-game" class="screen">
       <div class="room-code" id="roomCodeView">BNK-0000</div>
-      <div style="display:flex; gap:8px; justify-content:center; margin-bottom:14px;">
+      <div style="display:flex; gap:8px; justify-content:center; margin-bottom:14px; flex-wrap:wrap;">
         <button class="pill-btn" onclick="copyInviteLink()" id="copyInviteBtn">Скопировать ссылку</button>
+        <button class="pill-btn amber-btn" onclick="finishAndComputeEpilogue()" id="finishGameBtn">Завершить и расчёт</button>
       </div>
 
       <div class="card event-card">
@@ -612,6 +716,22 @@
         </div>
         <h3 id="roundEventTitle" style="margin: 6px 0 4px;">Событие раунда</h3>
         <p id="roundEventDesc" style="font-size: 13px; color: var(--muted); line-height: 1.45;"></p>
+      </div>
+
+      <div class="card">
+        <div class="whisper-head">
+          <h3 id="t_whisper_title">Скрытый чат</h3>
+          <span class="whisper-quota" id="whisperQuotaBadge">2 / 2</span>
+        </div>
+        <div style="margin-bottom: 10px;">
+          <select id="whisperPeerSelect" aria-label="Whisper recipient" onchange="onWhisperPeerChange()"></select>
+        </div>
+        <div class="whisper-thread" id="whisperThreadView"></div>
+        <div class="whisper-form">
+          <input id="whisperInput" type="text" maxlength="240" placeholder="Шёпот игроку..." onkeydown="if(event.key==='Enter')sendWhisper()" />
+          <button class="mini-btn ok" id="whisperSendBtn" onclick="sendWhisper()">Отправить</button>
+        </div>
+        <p class="lbl" id="whisperStatusMsg" style="margin-top: 8px;"></p>
       </div>
 
       <div class="card">
@@ -687,6 +807,21 @@
         <p id="kickMsg" class="brand-mini" style="text-align:center; margin-top:10px;"></p>
       </div>
 
+      <div class="card epilogue-card" id="epilogueCard" style="display:none;">
+        <div class="whisper-head">
+          <h3 id="t_epilogue_title">Эпилог бункера</h3>
+          <span class="epilogue-score" id="epilogueScoreBadge">0%</span>
+        </div>
+        <div class="lbl" id="epilogueMeta"></div>
+        <h4 id="epilogueVerdictTitle" style="margin: 6px 0 6px; font-size: 16px;"></h4>
+        <p id="epilogueSummary" style="font-size: 13px; color: var(--muted); line-height: 1.45;"></p>
+        <div class="epilogue-chapters" id="epilogueChaptersView"></div>
+        <div class="grid-2" style="margin-top: 12px;">
+          <button class="pill-btn amber-btn" id="rerollEpilogueBtn" onclick="finishAndComputeEpilogue(true)" style="display:none;">Новый эпилог</button>
+          <button class="pill-btn" id="clearEpilogueBtn" onclick="clearEpilogue()">Скрыть финал</button>
+        </div>
+      </div>
+
       <div class="card">
         <h3 style="margin-bottom: 10px;" id="t_log_title">Журнал событий</h3>
         <div id="logView"></div>
@@ -701,6 +836,7 @@
     const SESSION_KEY = "bunkerSession_v1";
     const LANG_KEY = "bunkerLang_v1";
     const APP_ICON_FILE = "./1000030358_5.png";
+    const WHISPER_LIMIT_PER_ROUND = 2;
 
     let manifestObjectUrl = null;
     function setupInlineManifest() {
@@ -744,6 +880,7 @@
 
     let currentLang = detectInitialLang();
     let mapClickMode = "move";
+    let selectedWhisperPeerId = "";
 
     function createSupabaseClient() {
       const cleanKey = (SUPABASE_ANON_KEY || "").trim();
@@ -790,6 +927,25 @@
         toneFunny: "😄 Весёлый", toneFunnyDesc: "Абсурд и ирония", toneMix: "✨ Микс", toneMixDesc: "База + юмор",
         timeLbl: "Время обсуждения", min: "мин", back: "Назад", createSubmit: "СОЗДАТЬ",
         codeLbl: "Код комнаты", joinSubmit: "ВОЙТИ", copyLink: "Скопировать ссылку", copiedLink: "Ссылка скопирована", copyPrompt: "Скопируй ссылку для друга:",
+        finishGameBtn: "Завершить и расчёт", epilogueTitle: "Эпилог бункера", rerollEpilogue: "Новый эпилог", clearEpilogue: "Скрыть финал",
+        epilogueMeta: (alive, total, years) => `Вошло: ${alive} из ${total} • Срок: ${years} лет`,
+        epilogueVerdicts: {
+          doom: { title: "Крах в бункере", summary: "Срок в {years} лет оказался непосильным: контур не выдержал, и команда погибла до выхода наверх." },
+          fragile: { title: "Хрупкое выживание", summary: "Бункер пережил {years} лет, но поверхность всё ещё враждебна — люди остались ждать следующего окна." },
+          return: { title: "Возвращение на Землю", summary: "Спустя {years} лет выжившие открыли шлюз и заложили первое поселение, заплатив высокую цену." },
+          era: { title: "Новая эра", summary: "За {years} лет команда сохранила бункер, восстановила жизнь на поверхности и дала Земле второй шанс." }
+        },
+        epilogueChapters: (years, names, exiledNames, verdictKey) => [
+          { head: `Годы 1–${Math.max(1, Math.round(years * 0.25))}`, text: names.length ? `Внутри закрепились: ${names.join(", ")}. Снаружи остались ${exiledNames.length ? exiledNames.join(", ") : "никто"}.` : "В бункере не осталось ни одного выжившего." },
+          { head: `Годы ${Math.max(1, Math.round(years * 0.25) + 1)}–${Math.max(2, Math.round(years * 0.75))}`, text: years >= 30 ? "Сменилось поколение: фильтры, генератор и запасы проверяли каждый союз на прочность." : "Основные системы изнашивались планово; споры из-за отсеков решались по очереди." },
+          { head: `Год ${years} • Итог`, text: verdictKey === "doom" ? "Сигнал оборвался до истечения срока." : verdictKey === "fragile" ? "Люки приоткрыли, но разведка велела дождаться ещё одного цикла." : "Первые ростки и маяк на поверхности подтвердили: жизнь продолжается." }
+        ],
+        whisperTitle: "Скрытый чат", whisperPlaceholder: "Шёпот игроку...", whisperSend: "Отправить",
+        whisperQuota: (left, max, round) => `Раунд ${round}: осталось ${left}/${max}`,
+        whisperEmpty: "Сообщений пока нет.", whisperNoPeer: "Нужен ещё один игрок в комнате.",
+        whisperLimitReached: "Лимит 2 сообщения за раунд исчерпан.",
+        whisperExiledReadOnly: "Выбывшие могут только читать свои старые сообщения.",
+        whisperYou: "Вы", whisperRoundTag: (r) => `Р${r}`,
         mapTitle: "Карта бункера", mapHint: "Клик по комнате — переезд / статус",
         legOk: "● Безопасно", legRepair: "● Нужен ремонт", legHazard: "● Опасно",
         modeMove: "Режим: Переезд", modeStatus: "Режим: Статус",
@@ -822,6 +978,7 @@
         logReroll: (name) => `PRO-реролл анкеты: ${name}.`,
         logMove: (name, roomName) => `${name} перешёл в отсек «${roomName}».`,
         logRoomStatus: (roomName, stLabel) => `Статус отсека «${roomName}»: ${stLabel}.`,
+        logEpilogue: (years, score) => `Рассчитан эпилог на ${years} лет (${score}%).`,
         needCodeAlert: "Введи код комнаты, например BNK-1234.",
         roomNotFoundAlert: "Комната не найдена. Проверь код, ключ Supabase и таблицу Rooms.",
         roundEvents: [
@@ -885,6 +1042,25 @@
         toneLbl: "Tono", toneSerious: "💀 Serio", toneSeriousDesc: "Tensione", toneFunny: "😄 Ironico", toneFunnyDesc: "Assurdo", toneMix: "✨ Mix", toneMixDesc: "Base + umorismo",
         timeLbl: "Tempo di discussione", min: "min", back: "Indietro", createSubmit: "CREA",
         codeLbl: "Codice stanza", joinSubmit: "ENTRA", copyLink: "Copia link", copiedLink: "Link copiato", copyPrompt: "Copia il link:",
+        finishGameBtn: "Termina e calcola", epilogueTitle: "Epilogo del bunker", rerollEpilogue: "Nuovo epilogo", clearEpilogue: "Nascondi finale",
+        epilogueMeta: (alive, total, years) => `Entrati: ${alive} su ${total} • Durata: ${years} anni`,
+        epilogueVerdicts: {
+          doom: { title: "Crollo nel bunker", summary: "I {years} anni sono stati troppi: il sistema ha ceduto prima dell'uscita." },
+          fragile: { title: "Sopravvivenza fragile", summary: "Il bunker ha retto {years} anni, ma la superficie resta ostile." },
+          return: { title: "Ritorno sulla Terra", summary: "Dopo {years} anni i superstiti hanno aperto la chiusa e fondato un avamposto." },
+          era: { title: "Nuova era", summary: "In {years} anni la squadra ha salvato il bunker e riavviato la vita all'aperto." }
+        },
+        epilogueChapters: (years, names, exiledNames, verdictKey) => [
+          { head: `Anni 1–${Math.max(1, Math.round(years * 0.25))}`, text: names.length ? `All'interno: ${names.join(", ")}. Fuori: ${exiledNames.length ? exiledNames.join(", ") : "nessuno"}.` : "Nessun superstite." },
+          { head: `Anni ${Math.max(1, Math.round(years * 0.25) + 1)}–${Math.max(2, Math.round(years * 0.75))}`, text: years >= 30 ? "Cambio generazionale: filtri e generatori sotto pressione." : "Manutenzione continua e voti tesi tra i comparti." },
+          { head: `Anno ${years} • Esito`, text: verdictKey === "doom" ? "Segnale perso prima della fine." : verdictKey === "fragile" ? "Uscita rinviata a un nuovo ciclo." : "Primi segnali di vita stabile in superficie." }
+        ],
+        whisperTitle: "Chat segreta", whisperPlaceholder: "Sussurra a un giocatore...", whisperSend: "Invia",
+        whisperQuota: (left, max, round) => `Turno ${round}: rimasti ${left}/${max}`,
+        whisperEmpty: "Nessun messaggio.", whisperNoPeer: "Serve un altro giocatore.",
+        whisperLimitReached: "Limite di 2 messaggi per turno raggiunto.",
+        whisperExiledReadOnly: "Gli eliminati possono solo leggere i vecchi messaggi.",
+        whisperYou: "Tu", whisperRoundTag: (r) => `T${r}`,
         mapTitle: "Mappa del bunker", mapHint: "Tocca una stanza — spostamento / stato",
         legOk: "● Sicuro", legRepair: "● Riparazione", legHazard: "● Pericolo",
         modeMove: "Modalità: Sposta", modeStatus: "Modalità: Stato",
@@ -917,6 +1093,7 @@
         logReroll: (name) => `Reroll: ${name}.`,
         logMove: (name, roomName) => `${name} → ${roomName}.`,
         logRoomStatus: (roomName, stLabel) => `${roomName}: ${stLabel}.`,
+        logEpilogue: (years, score) => `Epilogo calcolato (${years} anni, ${score}%).`,
         needCodeAlert: "Inserisci un codice stanza.", roomNotFoundAlert: "Stanza non trovata.",
         roundEvents: [{ title: "Guasto filtri", desc: "Scopri un tratto nascosto." }],
         exitEvents: ["Ha trovato scorte all'esterno."], radioSignals: ["Tenete la chiusa sigillata."],
@@ -998,7 +1175,11 @@
       document.getElementById("t_back_join").textContent = L.back;
       document.getElementById("t_join_submit").textContent = L.joinSubmit;
       document.getElementById("copyInviteBtn").textContent = L.copyLink;
+      document.getElementById("finishGameBtn").textContent = L.finishGameBtn;
       document.getElementById("rerollEventBtn").textContent = L.rerollEvent;
+      document.getElementById("t_whisper_title").textContent = L.whisperTitle;
+      document.getElementById("whisperInput").placeholder = L.whisperPlaceholder;
+      document.getElementById("whisperSendBtn").textContent = L.whisperSend;
       document.getElementById("t_map_title").textContent = L.mapTitle;
       document.getElementById("t_map_hint").textContent = L.mapHint;
       document.getElementById("t_leg_ok").textContent = L.legOk;
@@ -1018,6 +1199,9 @@
       document.getElementById("t_vote_title").textContent = L.voteTitle;
       document.getElementById("kickBtn").textContent = L.kickBtn;
       document.getElementById("undoKickBtn").textContent = L.undoKick;
+      document.getElementById("t_epilogue_title").textContent = L.epilogueTitle;
+      document.getElementById("rerollEpilogueBtn").textContent = L.rerollEpilogue;
+      document.getElementById("clearEpilogueBtn").textContent = L.clearEpilogue;
       document.getElementById("t_log_title").textContent = L.logTitle;
       initTopStatus();
       if (room) renderGame();
@@ -1094,8 +1278,193 @@
       if (entry.type === "reroll") return L.logReroll(entry.name);
       if (entry.type === "move") { const rm = L.bunkerRooms.find(x => x.id === entry.roomId); return L.logMove(entry.name, rm ? rm.name : entry.roomId); }
       if (entry.type === "roomStatus") { const rm = L.bunkerRooms.find(x => x.id === entry.roomId); return L.logRoomStatus(rm ? rm.name : entry.roomId, L.statusLabel[entry.status] || entry.status); }
+      if (entry.type === "epilogue") return L.logEpilogue(entry.years, entry.score);
       return entry.text || "";
     }
+
+    function parseDiffYears(diffStr) {
+      const m = String(diffStr || "").match(/\d+/);
+      const n = m ? Number(m[0]) : 15;
+      return [5, 15, 30, 50].includes(n) ? n : 15;
+    }
+    function computeEpilogue(r, jitter = 0) {
+      const L = t();
+      const years = parseDiffYears(r.diff);
+      const players = Array.isArray(r.players) ? r.players : [];
+      const alive = players.filter(p => !p.out);
+      const exiled = players.filter(p => p.out);
+      const total = Math.max(1, players.length);
+
+      let points = alive.length * 14;
+      for (const p of alive) {
+        const role = String(p.traits?.find(tr => tr.key === "role")?.v || "").toLowerCase();
+        if (role.includes("хирург") || role.includes("chirurg")) points += 10;
+        if (role.includes("инженер") || role.includes("ingegn")) points += 10;
+        if (role.includes("агроном") || role.includes("agron")) points += 10;
+        if (role.includes("биолог") || role.includes("сварщик")) points += 6;
+      }
+      const roomVals = Object.values(r.roomMap || {});
+      const repairCount = roomVals.filter(s => s === "repair").length;
+      const hazardCount = roomVals.filter(s => s === "hazard").length;
+      points -= repairCount * 5 + hazardCount * 9;
+      if (r.tone === "SERIOUS") points -= 4;
+      if (r.tone === "FUNNY") points += 3;
+
+      const yearThreshold = years === 5 ? 26 : years === 15 ? 46 : years === 30 ? 68 : 88;
+      const rawPct = Math.round(((points + jitter) / yearThreshold) * 58);
+      const score = Math.max(5, Math.min(99, alive.length === 0 ? 5 : rawPct));
+
+      const verdictKey = score < 32 ? "doom" : score < 55 ? "fragile" : score < 80 ? "return" : "era";
+      const verdictObj = L.epilogueVerdicts[verdictKey];
+      const chapters = L.epilogueChapters(years, alive.map(p => p.name), exiled.map(p => p.name), verdictKey);
+
+      return {
+        years,
+        aliveCount: alive.length,
+        totalCount: total,
+        score,
+        verdictKey,
+        title: verdictObj.title,
+        summary: verdictObj.summary.replace("{years}", String(years)),
+        chapters
+      };
+    }
+    async function finishAndComputeEpilogue(isReroll = false) {
+      if (!room) return;
+      const jitter = isReroll ? Math.floor(Math.random() * 15) - 7 : 0;
+      const ep = computeEpilogue(room, jitter);
+      room.epilogue = ep;
+      room.eventsLog.push({ type: "epilogue", years: ep.years, score: ep.score });
+      renderGame();
+      await saveRoom(room);
+      document.getElementById("epilogueCard")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    async function clearEpilogue() {
+      if (!room) return;
+      room.epilogue = null;
+      renderGame();
+      await saveRoom(room);
+    }
+    function renderEpilogue() {
+      const card = document.getElementById("epilogueCard");
+      if (!room?.epilogue) {
+        card.style.display = "none";
+        return;
+      }
+      const L = t(), ep = room.epilogue;
+      card.style.display = "block";
+      document.getElementById("t_epilogue_title").textContent = L.epilogueTitle;
+      const badge = document.getElementById("epilogueScoreBadge");
+      badge.textContent = `${ep.score}%`;
+      badge.classList.toggle("doom", ep.score < 32);
+      document.getElementById("epilogueMeta").textContent = L.epilogueMeta(ep.aliveCount, ep.totalCount, ep.years);
+      document.getElementById("epilogueVerdictTitle").textContent = ep.title;
+      document.getElementById("epilogueSummary").textContent = ep.summary;
+      document.getElementById("epilogueChaptersView").innerHTML = (ep.chapters || []).map(ch => `<div class="epilogue-ch"><strong>${ch.head}</strong><div>${ch.text}</div></div>`).join("");
+      document.getElementById("rerollEpilogueBtn").style.display = room.mode === "PRO" ? "inline-block" : "none";
+    }
+
+    function whisperPairKey(a, b) {
+      return [String(a || ""), String(b || "")].sort().join("__");
+    }
+    function getWhisperSentCount(round, playerId) {
+      if (!room?.whisperCounts || !playerId) return 0;
+      return Number(room.whisperCounts?.[String(round)]?.[playerId] || 0);
+    }
+    function onWhisperPeerChange() {
+      const sel = document.getElementById("whisperPeerSelect");
+      if (sel) selectedWhisperPeerId = sel.value;
+      renderWhisperChat();
+    }
+    function renderWhisperChat() {
+      if (!room) return;
+      const L = t();
+      const me = room.players.find(p => p.id === myPlayerId);
+      const peers = room.players.filter(p => p.id !== myPlayerId);
+      const sel = document.getElementById("whisperPeerSelect");
+      const threadBox = document.getElementById("whisperThreadView");
+      const input = document.getElementById("whisperInput");
+      const btn = document.getElementById("whisperSendBtn");
+      const badge = document.getElementById("whisperQuotaBadge");
+      const statusMsg = document.getElementById("whisperStatusMsg");
+
+      const sent = getWhisperSentCount(room.round, myPlayerId);
+      const left = Math.max(0, WHISPER_LIMIT_PER_ROUND - sent);
+      badge.textContent = L.whisperQuota(left, WHISPER_LIMIT_PER_ROUND, room.round);
+      badge.classList.toggle("empty", left === 0);
+
+      if (!peers.length || !myPlayerId) {
+        sel.innerHTML = `<option value="">${L.whisperNoPeer}</option>`;
+        threadBox.innerHTML = `<div class="lbl">${L.whisperNoPeer}</div>`;
+        input.disabled = true;
+        btn.disabled = true;
+        statusMsg.textContent = "";
+        return;
+      }
+
+      if (!peers.some(p => p.id === selectedWhisperPeerId)) {
+        selectedWhisperPeerId = peers[0].id;
+      }
+      sel.innerHTML = peers.map(p => `<option value="${p.id}" ${p.id === selectedWhisperPeerId ? "selected" : ""}>${p.name}${p.out ? ` (${L.outTag})` : ""}</option>`).join("");
+
+      const pairKey = whisperPairKey(myPlayerId, selectedWhisperPeerId);
+      const messages = (room.privateChats?.[pairKey] || []).filter(m => m.fromId === myPlayerId || m.toId === myPlayerId);
+      const byId = new Map(room.players.map(p => [p.id, p.name]));
+
+      threadBox.innerHTML = messages.length
+        ? messages.map(m => {
+            const mine = m.fromId === myPlayerId;
+            const author = mine ? L.whisperYou : (byId.get(m.fromId) || L.defaultPlayer);
+            return `<div class="whisper-msg ${mine ? "mine" : ""}"><div class="whisper-meta"><strong>${author}</strong><span>${L.whisperRoundTag(m.round)}</span></div><div>${m.text}</div></div>`;
+          }).join("")
+        : `<div class="lbl">${L.whisperEmpty}</div>`;
+
+      const isOut = Boolean(me?.out);
+      const canSend = !isOut && left > 0 && Boolean(selectedWhisperPeerId);
+      input.disabled = !canSend;
+      btn.disabled = !canSend;
+      if (isOut) statusMsg.textContent = L.whisperExiledReadOnly;
+      else if (left === 0) statusMsg.textContent = L.whisperLimitReached;
+      else statusMsg.textContent = "";
+    }
+    async function sendWhisper() {
+      if (!room || !myPlayerId) return;
+      const L = t();
+      const me = room.players.find(p => p.id === myPlayerId);
+      if (!me || me.out) return;
+      const peerId = selectedWhisperPeerId || document.getElementById("whisperPeerSelect")?.value || "";
+      if (!peerId || peerId === myPlayerId) return;
+
+      const roundKey = String(room.round || 1);
+      room.whisperCounts = room.whisperCounts && typeof room.whisperCounts === "object" ? room.whisperCounts : {};
+      room.whisperCounts[roundKey] = room.whisperCounts[roundKey] && typeof room.whisperCounts[roundKey] === "object" ? room.whisperCounts[roundKey] : {};
+      const sent = Number(room.whisperCounts[roundKey][myPlayerId] || 0);
+      if (sent >= WHISPER_LIMIT_PER_ROUND) {
+        renderWhisperChat();
+        return;
+      }
+
+      const input = document.getElementById("whisperInput");
+      const text = (input.value || "").trim().slice(0, 240);
+      if (!text) return;
+
+      const pairKey = whisperPairKey(myPlayerId, peerId);
+      room.privateChats = room.privateChats && typeof room.privateChats === "object" ? room.privateChats : {};
+      room.privateChats[pairKey] = Array.isArray(room.privateChats[pairKey]) ? room.privateChats[pairKey] : [];
+      room.privateChats[pairKey].push({
+        id: Math.random().toString(36).slice(2, 9),
+        fromId: myPlayerId,
+        toId: peerId,
+        round: room.round,
+        text,
+        ts: Date.now()
+      });
+      room.whisperCounts[roundKey][myPlayerId] = sent + 1;
+      input.value = "";
+      renderWhisperChat();
+      await saveRoom(room);
+    }
+
     function normalizeRoom(r) {
       if (!r || typeof r !== "object" || !r.code) return null;
       const L = t(), toneKey = (r.tone || "MIX").toLowerCase(), list = L.scenarios[toneKey] || L.scenarios.mix;
@@ -1104,6 +1473,9 @@
       r.minutes = Number(r.minutes || 10);
       r.eventsLog = Array.isArray(r.eventsLog) ? r.eventsLog.slice(-25) : [];
       r.roomMap = r.roomMap && typeof r.roomMap === "object" ? r.roomMap : makeInitialRoomMap(L);
+      r.privateChats = r.privateChats && typeof r.privateChats === "object" ? r.privateChats : {};
+      r.whisperCounts = r.whisperCounts && typeof r.whisperCounts === "object" ? r.whisperCounts : {};
+      r.epilogue = r.epilogue && typeof r.epilogue === "object" ? r.epilogue : null;
       r.players = Array.isArray(r.players) ? r.players.map((p, idx) => {
         const keys = p?.keys || {};
         return {
@@ -1211,7 +1583,7 @@
     async function createRoom() {
       const L = t(), host = (document.getElementById("hostName").value || L.defaultHost).trim(), code = "BNK-" + Math.floor(1000 + Math.random() * 9000);
       const hostPlayer = makePlayer(host); myPlayerId = hostPlayer.id;
-      room = { code, mode: cfg.mode.toUpperCase(), diff: `${cfg.diff} ${L.years}`, tone: cfg.tone.toUpperCase(), minutes: Number(cfg.time), scenarioIdx: 0, bunkerIdx: 0, round: 1, roundEventIdx: 0, lastKickedId: null, roomMap: makeInitialRoomMap(L), eventsLog: [{ type: "created", name: host }], players: [hostPlayer] };
+      room = { code, mode: cfg.mode.toUpperCase(), diff: `${cfg.diff} ${L.years}`, tone: cfg.tone.toUpperCase(), minutes: Number(cfg.time), scenarioIdx: 0, bunkerIdx: 0, round: 1, roundEventIdx: 0, lastKickedId: null, roomMap: makeInitialRoomMap(L), privateChats: {}, whisperCounts: {}, epilogue: null, eventsLog: [{ type: "created", name: host }], players: [hostPlayer] };
       saveSession(code, host, true, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, host, true); openRoom(room);
     }
     async function joinRoom() {
@@ -1279,7 +1651,7 @@
     function renderGame() {
       if (!room) return;
       const L = t(), isPro = room.mode === "PRO";
-      renderRoundEvent(); renderBunkerMap(); renderScenarioAndBunker(); renderLobby();
+      renderRoundEvent(); renderWhisperChat(); renderBunkerMap(); renderScenarioAndBunker(); renderLobby();
       document.getElementById("cardsView").innerHTML = room.players.map(p => {
         const localizedTraits = buildLocalizedTraits(p.keys || {}, p.traits);
         p.traits = localizedTraits;
@@ -1290,6 +1662,7 @@
       document.getElementById("undoKickBtn").style.display = isPro && room.lastKickedId ? "block" : "none";
       const exiled = room.players.filter(p => p.out);
       document.getElementById("exiledView").innerHTML = exiled.length ? exiled.map(p => `<div class="exit-note"><strong>${p.name}</strong><button class="mini-btn signal" onclick="sendRadioSignal('${p.id}')">${p.signalUsed ? L.signalSent : L.signalBtn}</button></div>`).join("") : `<div class="lbl">${L.noExiled}</div>`;
+      renderEpilogue();
       document.getElementById("logView").innerHTML = room.eventsLog.slice().reverse().map(x => `<div class="log-item">${formatLogEntry(x)}</div>`).join("") || `<div class="lbl">${L.emptyLog}</div>`;
     }
     function renderTimer() { document.getElementById("timerView").textContent = `${String(Math.floor(secLeft / 60)).padStart(2, "0")}:${String(secLeft % 60).padStart(2, "0")}`; }
