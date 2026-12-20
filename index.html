@@ -392,6 +392,10 @@
       padding: 12px;
       margin-bottom: 12px;
     }
+    .player-box.mine-box {
+      border-color: rgba(59, 227, 122, 0.5);
+      background: rgba(59, 227, 122, 0.04);
+    }
     .player-box.out-box {
       border-color: rgba(239, 68, 68, 0.35);
       background: rgba(239, 68, 68, 0.04);
@@ -403,6 +407,31 @@
       margin-bottom: 8px;
       gap: 8px;
       flex-wrap: wrap;
+    }
+    .player-head-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mine-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: var(--green);
+      border: 1px solid rgba(59, 227, 122, 0.45);
+      background: rgba(59, 227, 122, 0.1);
+    }
+    .readonly-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background: var(--panel);
     }
     .exit-note {
       margin-top: 8px;
@@ -433,6 +462,9 @@
       cursor: pointer;
       font-size: 13px;
       overflow-wrap: anywhere;
+    }
+    .trait-row.readonly-trait {
+      cursor: default;
     }
     .trait-row.story { flex-direction: column; gap: 5px; }
     .trait-row.story .val { text-align: left; line-height: 1.45; font-weight: 500; }
@@ -788,7 +820,7 @@
           <h3 id="t_cards_title">Анкеты игроков</h3>
           <button class="pill-btn" id="addPlayerBtn" onclick="addLocalPlayer()">+ Игрок</button>
         </div>
-        <div class="lbl" style="margin-bottom:10px;" id="t_cards_hint">Нажми на строку, чтобы скрыть или открыть параметр.</div>
+        <div class="lbl" style="margin-bottom:10px;" id="t_cards_hint">Открывать и скрывать параметры можешь только ты в своей анкете.</div>
         <div id="cardsView"></div>
       </div>
 
@@ -967,7 +999,9 @@
         lobbyTitle: "Лобби игроков", ready: "Готов", notReady: "Не готов", hostTag: "Хост", outTag: "ВЫБЫЛ",
         offlineTag: "ОФЛАЙН", readyTag: "ГОТОВ", onlineTag: "В СЕТИ", waitingPlayers: "Ожидание игроков...",
         timerLbl: "ТАЙМЕР ОБСУЖДЕНИЯ", start: "Старт", pause: "Пауза", reset: "Сброс",
-        cardsTitle: "Анкеты игроков", addPlayer: "+ Игрок", cardsHint: "Нажми на строку, чтобы скрыть или открыть параметр.",
+        cardsTitle: "Анкеты игроков", addPlayer: "+ Игрок",
+        cardsHint: "Открывать и скрывать параметры можешь только ты в своей анкете.",
+        myCardTag: "ТВОЯ АНКЕТА", readOnlyTag: "ТОЛЬКО ПРОСМОТР",
         paramsCount: "параметров", voteTitle: "Голосование", kickBtn: "Выгнать лидера", undoKick: "Откат",
         needVotes: "Сначала начисли голоса.", tieMsg: "Ничья — нужен переголос.", kickedMsg: (name) => `${name} выбывает.`,
         logRoomCreated: (name) => `Комната создана. Хост: ${name}.`,
@@ -1082,7 +1116,9 @@
         lobbyTitle: "Lobby", ready: "Pronto", notReady: "Non pronto", hostTag: "Host", outTag: "ELIMINATO",
         offlineTag: "OFFLINE", readyTag: "PRONTO", onlineTag: "ONLINE", waitingPlayers: "In attesa...",
         timerLbl: "TIMER", start: "Avvia", pause: "Pausa", reset: "Reset",
-        cardsTitle: "Schede giocatori", addPlayer: "+ Giocatore", cardsHint: "Tocca una riga per nascondere/mostrare.",
+        cardsTitle: "Schede giocatori", addPlayer: "+ Giocatore",
+        cardsHint: "Solo tu puoi mostrare o nascondere i parametri della tua scheda.",
+        myCardTag: "LA TUA SCHEDA", readOnlyTag: "SOLA LETTURA",
         paramsCount: "parametri", voteTitle: "Votazione", kickBtn: "Espelli leader", undoKick: "Annulla",
         needVotes: "Assegna prima dei voti.", tieMsg: "Pareggio.", kickedMsg: (name) => `${name} espulso.`,
         logRoomCreated: (name) => `Stanza creata: ${name}.`,
@@ -1266,6 +1302,12 @@
         { key: "fact2", k: L.traitLabels.fact2, v: fact2, hide: true, proOnly: true }, { key: "special", k: L.traitLabels.special, v: special, hide: true, proOnly: false, special: true, story: true }
       ];
       return base.map(tr => hiddenByKey.has(tr.key) ? { ...tr, hide: hiddenByKey.get(tr.key) } : tr);
+    }
+    function canTogglePlayerTraits(pid) {
+      if (!room) return false;
+      if (!myPlayerId) return true;
+      if (pid === myPlayerId) return true;
+      return room.players.length === 1 && room.players[0]?.id === myPlayerId;
     }
     function formatLogEntry(entry) {
       const L = t();
@@ -1495,9 +1537,37 @@
       r.bunker = bunker || {};
       return r;
     }
+    function mergeRoomWithFreshDb(localNorm, freshNorm) {
+      if (!freshNorm) return localNorm;
+      const freshById = new Map((freshNorm.players || []).map(p => [p.id, p]));
+      const mergedPlayers = (localNorm.players || []).map(p => {
+        const fp = freshById.get(p.id);
+        if (!fp || p.id === myPlayerId) return p;
+        const freshHide = new Map((fp.traits || []).map(tr => [tr.key, Boolean(tr.hide)]));
+        return {
+          ...p,
+          traits: (p.traits || []).map(tr => freshHide.has(tr.key) ? { ...tr, hide: freshHide.get(tr.key) } : tr)
+        };
+      });
+      const mergedChats = { ...(freshNorm.privateChats || {}), ...(localNorm.privateChats || {}) };
+      const mergedCounts = { ...(freshNorm.whisperCounts || {}), ...(localNorm.whisperCounts || {}) };
+      return normalizeRoom({
+        ...freshNorm,
+        ...localNorm,
+        players: mergedPlayers,
+        privateChats: mergedChats,
+        whisperCounts: mergedCounts
+      });
+    }
     async function saveRoom(r) {
-      const L = t(), normalized = normalizeRoom(r);
+      const L = t();
+      let normalized = normalizeRoom(r);
       if (!normalized) return;
+      if (sb) {
+        const fresh = await fetchRoomFromDb(normalized.code);
+        if (fresh) normalized = mergeRoomWithFreshDb(normalized, fresh);
+      }
+      room = normalized;
       try { localStorage.setItem("bunkerRoom_" + normalized.code, JSON.stringify(normalized)); } catch {}
       if (!sb) return;
       try {
@@ -1630,6 +1700,7 @@
     async function addLocalPlayer() { const L = t(); room.players.push(makePlayer(`${L.defaultPlayer} ${room.players.length + 1}`)); renderGame(); await saveRoom(room); }
     async function sendRadioSignal(pid) { const p = room.players.find(x => x.id === pid); if (!p || p.signalUsed) return; p.signalUsed = true; room.eventsLog.push({ type: "signal", name: p.name, sigIdx: 0 }); renderGame(); await saveRoom(room); }
     async function toggleTrait(pid, traitKey) {
+      if (!canTogglePlayerTraits(pid)) return;
       const p = room.players.find(x => x.id === pid);
       if (!p) return;
       p.traits = buildLocalizedTraits(p.keys || {}, p.traits);
@@ -1656,7 +1727,10 @@
         const localizedTraits = buildLocalizedTraits(p.keys || {}, p.traits);
         p.traits = localizedTraits;
         const traits = localizedTraits.filter(tr => isPro || !tr.proOnly);
-        return `<div class="player-box ${p.out ? "out-box" : ""}"><div class="player-head"><strong>${p.name} ${p.out ? "✕" : ""}</strong><span class="lbl">${traits.length} ${L.paramsCount}</span></div>${traits.map((tr) => `<div class="trait-row ${tr.hide ? "hidden" : ""} ${tr.special ? "special" : ""} ${tr.story ? "story" : ""}" onclick="toggleTrait('${p.id}', '${tr.key}')"><span class="lbl">${tr.k}</span><span class="val">${tr.v}</span></div>`).join("")}</div>`;
+        const isMine = p.id === myPlayerId;
+        const canEdit = canTogglePlayerTraits(p.id);
+        const badge = isMine ? `<span class="mine-tag">${L.myCardTag}</span>` : (!canEdit ? `<span class="readonly-tag">${L.readOnlyTag}</span>` : "");
+        return `<div class="player-box ${isMine ? "mine-box" : ""} ${p.out ? "out-box" : ""}"><div class="player-head"><strong>${p.name} ${p.out ? "✕" : ""}</strong><div class="player-head-meta">${badge}<span class="lbl">${traits.length} ${L.paramsCount}</span></div></div>${traits.map((tr) => `<div class="trait-row ${tr.hide ? "hidden" : ""} ${tr.special ? "special" : ""} ${tr.story ? "story" : ""} ${canEdit ? "" : "readonly-trait"}" ${canEdit ? `onclick="toggleTrait('${p.id}', '${tr.key}')"` : ""}><span class="lbl">${tr.k}</span><span class="val">${tr.v}</span></div>`).join("")}</div>`;
       }).join("");
       document.getElementById("voteView").innerHTML = room.players.map(p => `<div class="vote-line"><span>${p.name}</span><div style="display:flex;gap:6px;align-items:center;"><button class="mini-btn" onclick="vote('${p.id}',-1)">−</button><strong>${p.votes}</strong><button class="mini-btn ok" onclick="vote('${p.id}',1)">+</button></div></div>`).join("");
       document.getElementById("undoKickBtn").style.display = isPro && room.lastKickedId ? "block" : "none";
