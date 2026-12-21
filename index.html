@@ -424,6 +424,7 @@
       text-transform: uppercase;
       cursor: pointer;
     }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--green); color: var(--green-dark); }
     .btn-outline {
       background: rgba(16, 23, 19, 0.85);
@@ -587,6 +588,16 @@
       color: var(--green);
       border: 1px solid rgba(59, 227, 122, 0.45);
       background: rgba(59, 227, 122, 0.1);
+    }
+    .host-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: var(--amber);
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      background: rgba(234, 179, 8, 0.1);
     }
     .readonly-tag {
       font-family: var(--mono);
@@ -1006,11 +1017,49 @@
       </div>
     </section>
 
+    <!-- 4B. ОБЩЕЕ ЛОББИ ПЕРЕД СТАРТОМ -->
+    <section id="screen-lobby" class="screen">
+      <div class="hero" style="padding-bottom: 10px;">
+        <div class="mono-tag" id="t_stage_lobby_tag">// СБОР КОМАНДЫ У ШЛЮЗА</div>
+        <h2 style="font-size: 30px; margin-bottom: 8px;" id="t_stage_lobby_title">Общее лобби</h2>
+        <p style="margin-bottom: 10px;" id="t_stage_lobby_sub">Дождитесь всех игроков. Хост нажмёт «Начать игру».</p>
+      </div>
+
+      <div class="room-code" id="stageRoomCodeView">BNK-0000</div>
+
+      <div class="card">
+        <div class="lbl" id="stageMetaView">РЕЖИМ • СЛОЖНОСТЬ • ТОН</div>
+        <div class="dossier-grid" style="margin-top: 8px;">
+          <div class="dossier-box">
+            <span class="lbl" id="t_stage_ready_counter_lbl">ГОТОВНОСТЬ</span>
+            <p id="stageReadyCounter">0 / 0</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <h3 id="t_stage_players_title">Участники</h3>
+          <button class="pill-btn" id="stageReadyBtn" onclick="toggleReady()">Готов</button>
+        </div>
+        <div id="stageLobbyView"></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 10px;">
+        <button class="btn btn-outline" id="stageCopyInviteBtn" onclick="copyInviteLink()">Скопировать ссылку</button>
+        <button class="btn btn-ghost" id="stageAddBotBtn" onclick="addLocalPlayer()" style="display:none;">+ Игрок</button>
+      </div>
+
+      <button class="btn btn-primary" id="startGameBtn" onclick="startGameFromLobby()">⚡ НАЧАТЬ ИГРУ</button>
+      <p class="lbl" id="stageHostHint" style="text-align:center; margin-top: 10px;"></p>
+    </section>
+
     <!-- 5. ИГРОВАЯ КОМНАТА -->
     <section id="screen-game" class="screen">
       <div class="room-code" id="roomCodeView">BNK-0000</div>
       <div style="display:flex; gap:8px; justify-content:center; margin-bottom:14px; flex-wrap:wrap;">
         <button class="pill-btn" onclick="copyInviteLink()" id="copyInviteBtn">Скопировать ссылку</button>
+        <button class="pill-btn" onclick="returnRoomToLobby()" id="backToLobbyBtn" style="display:none;">В лобби</button>
         <button class="pill-btn amber-btn" onclick="finishAndComputeEpilogue()" id="finishGameBtn">Завершить и расчёт</button>
       </div>
 
@@ -1136,7 +1185,6 @@
   </div>
 
   <script>
-    // Защита от масштабирования (насколько позволяют браузер и ОС)
     (function installZoomGuard() {
       document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
       document.addEventListener("gesturechange", (e) => e.preventDefault(), { passive: false });
@@ -1309,6 +1357,13 @@
         f3Title: "3 тона игры", f3Desc: "Серьёзный, весёлый или микс — от кинематографичного напряжения до абсурда.",
         accessTag: "// ДОСТУП В БУНКЕР", accessTitle: "Готов войти?", accessSub: "Переживи апокалипсис. Если докажешь, что достоин.",
         createRoomBtn: "⚡ СОЗДАТЬ КОМНАТУ", joinRoomBtn: "👥 ПРИСОЕДИНИТЬСЯ",
+        stageLobbyTag: "// СБОР КОМАНДЫ У ШЛЮЗА", stageLobbyTitle: "Общее лобби",
+        stageLobbySub: "Дождитесь всех игроков. Хост нажмёт «Начать игру».",
+        stageReadyLbl: "ГОТОВНОСТЬ", stagePlayersTitle: "Участники",
+        startGameBtn: "⚡ НАЧАТЬ ИГРУ", backToLobbyBtn: "В лобби",
+        stageHostWaiting: "Ожидание старта от хоста...",
+        stageHostReadyHint: "Можно запускать игру.",
+        stageMinPlayersHint: "Нужно минимум 2 игрока для старта.",
         yourName: "Твоё имя", namePlaceholder: "Введите имя...", defaultHost: "Игрок 1", defaultGuest: "Гость", defaultPlayer: "Игрок",
         modeLbl: "Режим игры", modeNormal: "⚡ НОРМАЛЬНЫЙ", modeNormalDesc: "Анкета, история и карта.",
         modePro: "👑 PRO", modeProDesc: "Факты, события раундов и судьба выбывших.",
@@ -1371,6 +1426,7 @@
         paramsCount: "параметров", voteTitle: "Голосование", kickBtn: "Выгнать лидера", undoKick: "Откат",
         needVotes: "Сначала начисли голоса.", tieMsg: "Ничья — нужен переголос.", kickedMsg: (name) => `${name} выбывает.`,
         logRoomCreated: (name) => `Комната создана. Хост: ${name}.`,
+        logGameStarted: (name) => `Хост ${name} запустил игру.`,
         logEventChanged: (r, title) => `Раунд ${r}: новое событие «${title}».`,
         logKicked: (r, name, fate) => `Раунд ${r}: ${name} выбыл. Судьба: ${fate}`,
         logUndo: (name) => `Возвращён в бункер: ${name}.`,
@@ -1518,6 +1574,13 @@
         f3Title: "3 toni di gioco", f3Desc: "Serio, ironico o mix.",
         accessTag: "// ACCESSO AL BUNKER", accessTitle: "Pronto a entrare?", accessSub: "Sopravvivi all'apocalisse.",
         createRoomBtn: "⚡ CREA STANZA", joinRoomBtn: "👥 UNISCITI",
+        stageLobbyTag: "// RADUNO ALLA CHIUSA", stageLobbyTitle: "Lobby generale",
+        stageLobbySub: "Attendi i giocatori. L'host avvierà la partita.",
+        stageReadyLbl: "PRONTI", stagePlayersTitle: "Partecipanti",
+        startGameBtn: "⚡ AVVIA PARTITA", backToLobbyBtn: "Lobby",
+        stageHostWaiting: "In attesa che l'host avvii...",
+        stageHostReadyHint: "Puoi avviare la partita.",
+        stageMinPlayersHint: "Servono almeno 2 giocatori.",
         yourName: "Il tuo nome", namePlaceholder: "Inserisci il nome...", defaultHost: "Giocatore 1", defaultGuest: "Ospite", defaultPlayer: "Giocatore",
         modeLbl: "Modalità di gioco", modeNormal: "⚡ NORMALE", modeNormalDesc: "Scheda, storia e carta.",
         modePro: "👑 PRO", modeProDesc: "Fatti, eventi e destino eliminati.",
@@ -1579,6 +1642,7 @@
         paramsCount: "parametri", voteTitle: "Votazione", kickBtn: "Espelli leader", undoKick: "Annulla",
         needVotes: "Assegna prima dei voti.", tieMsg: "Pareggio.", kickedMsg: (name) => `${name} espulso.`,
         logRoomCreated: (name) => `Stanza creata: ${name}.`,
+        logGameStarted: (name) => `L'host ${name} ha avviato la partita.`,
         logEventChanged: (r, title) => `Turno ${r}: ${title}.`,
         logKicked: (r, name, fate) => `Turno ${r}: ${name} eliminato. ${fate}`,
         logUndo: (name) => `Riammesso: ${name}.`,
@@ -1916,6 +1980,7 @@
           me.name = nextName;
           me.avatarDataUrl = nextProfile.avatarDataUrl;
           me.xp = nextProfile.xp;
+          renderLobbyStage();
           renderGame();
           await saveRoom(room);
         }
@@ -1991,6 +2056,15 @@
       document.getElementById("t_access_sub").textContent = L.accessSub;
       document.getElementById("t_create_room_btn").textContent = L.createRoomBtn;
       document.getElementById("t_join_room_btn").textContent = L.joinRoomBtn;
+      document.getElementById("t_stage_lobby_tag").textContent = L.stageLobbyTag;
+      document.getElementById("t_stage_lobby_title").textContent = L.stageLobbyTitle;
+      document.getElementById("t_stage_lobby_sub").textContent = L.stageLobbySub;
+      document.getElementById("t_stage_ready_counter_lbl").textContent = L.stageReadyLbl;
+      document.getElementById("t_stage_players_title").textContent = L.stagePlayersTitle;
+      document.getElementById("startGameBtn").textContent = L.startGameBtn;
+      document.getElementById("stageCopyInviteBtn").textContent = L.copyLink;
+      document.getElementById("stageAddBotBtn").textContent = L.addPlayer;
+      document.getElementById("backToLobbyBtn").textContent = L.backToLobbyBtn;
       document.getElementById("t_your_name_create").textContent = L.yourName;
       document.getElementById("hostName").placeholder = L.namePlaceholder;
       document.getElementById("t_mode_lbl").textContent = L.modeLbl;
@@ -2041,6 +2115,7 @@
       document.getElementById("t_bunker_dossier").textContent = L.bunkerDossier;
       document.getElementById("t_lobby_title").textContent = L.lobbyTitle;
       document.getElementById("readyBtn").textContent = myReady ? L.notReady : L.ready;
+      document.getElementById("stageReadyBtn").textContent = myReady ? L.notReady : L.ready;
       document.getElementById("t_timer_lbl").textContent = L.timerLbl;
       document.getElementById("timerToggleBtn").textContent = iv ? L.pause : L.start;
       document.getElementById("timerResetBtn").textContent = L.reset;
@@ -2057,7 +2132,10 @@
       document.getElementById("t_log_title").textContent = L.logTitle;
       renderProfileUI();
       initTopStatus();
-      if (room) renderGame();
+      if (room) {
+        renderLobbyStage();
+        renderGame();
+      }
     }
 
     function toggleLang() {
@@ -2180,6 +2258,7 @@
       if (!entry) return "";
       const pool = getTonePool(room?.tone || "MIX", L);
       if (entry.type === "created") return L.logRoomCreated(entry.name);
+      if (entry.type === "started") return L.logGameStarted(entry.name);
       if (entry.type === "event") return L.logEventChanged(entry.round, pool.roundEvents[(entry.idx || 0) % pool.roundEvents.length].title);
       if (entry.type === "kicked") return L.logKicked(entry.round, entry.name, pool.exitEvents[(entry.fateIdx || 0) % pool.exitEvents.length]);
       if (entry.type === "undo") return L.logUndo(entry.name);
@@ -2407,12 +2486,14 @@
       const L = t(), toneKey = (r.tone || "MIX").toLowerCase(), list = L.scenarios[toneKey] || L.scenarios.mix;
       const scenario = list[(r.scenarioIdx || 0) % list.length], bunker = L.bunkers[(r.bunkerIdx || 0) % L.bunkers.length];
       r.tone = (r.tone || "MIX").toUpperCase();
+      r.phase = r.phase === "playing" ? "playing" : "lobby";
       r.round = Number(r.round || 1); r.roundEventIdx = Number(r.roundEventIdx || 0);
       r.minutes = Number(r.minutes || 10);
       r.eventsLog = Array.isArray(r.eventsLog) ? r.eventsLog.slice(-25) : [];
       r.roomMap = r.roomMap && typeof r.roomMap === "object" ? r.roomMap : makeInitialRoomMap(L);
       r.privateChats = r.privateChats && typeof r.privateChats === "object" ? r.privateChats : {};
       r.whisperCounts = r.whisperCounts && typeof r.whisperCounts === "object" ? r.whisperCounts : {};
+      r.readyById = r.readyById && typeof r.readyById === "object" ? r.readyById : {};
       r.epilogue = r.epilogue && typeof r.epilogue === "object" ? r.epilogue : null;
       r.players = Array.isArray(r.players) ? r.players.map((p, idx) => {
         const keys = p?.keys || {};
@@ -2430,6 +2511,7 @@
           traits: buildLocalizedTraits(keys, p?.traits, r.tone)
         };
       }) : [];
+      r.hostId = r.hostId || r.players?.[0]?.id || "";
       r.title = scenario?.title || r.title || ""; r.desc = scenario?.desc || r.desc || "";
       r.apocalypse = { cause: scenario?.cause || "—", outside: scenario?.outside || "—", threat: scenario?.threat || "—" };
       r.bunker = bunker || {};
@@ -2449,12 +2531,14 @@
       });
       const mergedChats = { ...(freshNorm.privateChats || {}), ...(localNorm.privateChats || {}) };
       const mergedCounts = { ...(freshNorm.whisperCounts || {}), ...(localNorm.whisperCounts || {}) };
+      const mergedReady = { ...(freshNorm.readyById || {}), ...(localNorm.readyById || {}) };
       return normalizeRoom({
         ...freshNorm,
         ...localNorm,
         players: mergedPlayers,
         privateChats: mergedChats,
-        whisperCounts: mergedCounts
+        whisperCounts: mergedCounts,
+        readyById: mergedReady
       });
     }
     async function saveRoom(r) {
@@ -2485,6 +2569,20 @@
         return null;
       }
     }
+    function syncPhaseScreen() {
+      if (!room) return;
+      const activeScreen = document.querySelector(".screen.active")?.id || "";
+      if (activeScreen === "screen-profile") return;
+      if (room.phase === "lobby") {
+        document.getElementById("stageRoomCodeView").textContent = room.code;
+        renderLobbyStage();
+        go("lobby");
+      } else {
+        document.getElementById("roomCodeView").textContent = room.code;
+        renderGame();
+        go("game");
+      }
+    }
     function startRoomPolling(code) {
       if (pollTimer) clearInterval(pollTimer);
       if (!sb) return;
@@ -2493,7 +2591,7 @@
         if (nextState && JSON.stringify(room) !== JSON.stringify(nextState)) {
           room = nextState;
           try { localStorage.setItem("bunkerRoom_" + code, JSON.stringify(nextState)); } catch {}
-          renderGame();
+          syncPhaseScreen();
         }
       }, 3000);
     }
@@ -2503,10 +2601,18 @@
       roomChannel = sb.channel("room-" + code).on("postgres_changes", { event: "*", schema: "public", table: TABLE_NAME, filter: `code=eq.${code}` }, (payload) => {
         if (payload.new?.state) {
           const next = normalizeRoom(payload.new.state);
-          if (next) { room = next; renderGame(); }
+          if (next) { room = next; syncPhaseScreen(); }
         }
       }).subscribe();
       startRoomPolling(code);
+    }
+    function isPlayerReady(p) {
+      if (!room) return false;
+      if (room.readyById && Object.prototype.hasOwnProperty.call(room.readyById, p.id)) {
+        return Boolean(room.readyById[p.id]);
+      }
+      const live = lobbyMembers.find(m => m.name === p.name);
+      return Boolean(live?.ready);
     }
     function renderLobby() {
       const L = t(), box = document.getElementById("lobbyView"), byName = new Map(lobbyMembers.map(m => [m.name, m]));
@@ -2516,23 +2622,99 @@
         const avatarHtml = avatar ? `<img class="mini-avatar" src="${avatar}" alt="${p.name}" />` : "";
         const rk = getRankInfo(p.xp ?? live?.xp ?? 0);
         const rankHtml = renderRankBadgeHtml(rk, rk.title, "sm");
-        const statusText = p.out ? `<span class="badge-out">${L.outTag}</span>` : !live ? `<span class="lbl">${L.offlineTag}</span>` : live.ready ? `<span class="badge-ok">${L.readyTag}</span>` : `<span class="badge-wait">${L.onlineTag}</span>`;
-        return `<div class="vote-line"><span class="player-title">${avatarHtml}<strong>${p.name}</strong>${rankHtml}</span>${statusText}</div>`;
+        const isHostP = p.id === room?.hostId;
+        const ready = isPlayerReady(p);
+        const statusText = p.out
+          ? `<span class="badge-out">${L.outTag}</span>`
+          : ready
+            ? `<span class="badge-ok">${L.readyTag}</span>`
+            : live
+              ? `<span class="badge-wait">${L.onlineTag}</span>`
+              : `<span class="lbl">${L.offlineTag}</span>`;
+        return `<div class="vote-line"><span class="player-title">${avatarHtml}<strong>${p.name}</strong>${isHostP ? `<span class="host-tag">${L.hostTag}</span>` : ""}${rankHtml}</span>${statusText}</div>`;
       }).join("") || `<div class="lbl">${L.waitingPlayers}</div>`;
+    }
+    function isCurrentUserHost() {
+      if (!room) return myIsHost;
+      return Boolean(myIsHost || (myPlayerId && room.hostId === myPlayerId));
+    }
+    function renderLobbyStage() {
+      if (!room) return;
+      const L = t();
+      const players = room.players || [];
+      const readyCount = players.filter(p => isPlayerReady(p)).length;
+      const isHost = isCurrentUserHost();
+      myReady = Boolean(room.readyById?.[myPlayerId]);
+
+      document.getElementById("stageRoomCodeView").textContent = room.code;
+      document.getElementById("stageMetaView").textContent = `${room.mode} • ${room.diff} • ${room.tone}`;
+      document.getElementById("stageReadyCounter").textContent = `${readyCount} / ${players.length}`;
+      document.getElementById("stageReadyBtn").textContent = myReady ? L.notReady : L.ready;
+      document.getElementById("stageAddBotBtn").style.display = isHost ? "block" : "none";
+
+      const startBtn = document.getElementById("startGameBtn");
+      const hintEl = document.getElementById("stageHostHint");
+      startBtn.style.display = isHost ? "block" : "none";
+      const canStart = players.length >= 2;
+      startBtn.disabled = !canStart;
+      if (!isHost) {
+        hintEl.textContent = L.stageHostWaiting;
+      } else if (!canStart) {
+        hintEl.textContent = L.stageMinPlayersHint;
+      } else {
+        hintEl.textContent = L.stageHostReadyHint;
+      }
+
+      const byName = new Map(lobbyMembers.map(m => [m.name, m]));
+      document.getElementById("stageLobbyView").innerHTML = players.map(p => {
+        const live = byName.get(p.name);
+        const avatar = p.avatarDataUrl || live?.avatarDataUrl || "";
+        const avatarHtml = avatar ? `<img class="mini-avatar" src="${avatar}" alt="${p.name}" />` : "";
+        const rk = getRankInfo(p.xp ?? live?.xp ?? 0);
+        const rankHtml = renderRankBadgeHtml(rk, rk.title, "sm");
+        const isHostP = p.id === room.hostId;
+        const ready = isPlayerReady(p);
+        const badge = ready ? `<span class="badge-ok">${L.readyTag}</span>` : `<span class="badge-wait">${L.waitingPlayers}</span>`;
+        return `<div class="vote-line"><span class="player-title">${avatarHtml}<strong>${p.name}</strong>${isHostP ? `<span class="host-tag">${L.hostTag}</span>` : ""}${rankHtml}</span>${badge}</div>`;
+      }).join("") || `<div class="lbl">${L.waitingPlayers}</div>`;
+    }
+    async function startGameFromLobby() {
+      if (!room || !isCurrentUserHost()) return;
+      const L = t();
+      room.phase = "playing";
+      room.eventsLog.push({ type: "started", name: myName || L.defaultHost });
+      await saveRoom(room);
+      openRoom(room);
+    }
+    async function returnRoomToLobby() {
+      if (!room || !isCurrentUserHost()) return;
+      room.phase = "lobby";
+      await saveRoom(room);
+      openRoom(room);
     }
     function joinLobbyPresence(code, name, isHost = false) {
       const profile = loadProfile();
-      myName = name; myIsHost = isHost; myReady = false;
-      if (!sb) { lobbyMembers = [{ name, isHost, ready: false, avatarDataUrl: profile.avatarDataUrl, xp: profile.xp }]; renderLobby(); return; }
+      myName = name; myIsHost = isHost; myReady = Boolean(room?.readyById?.[myPlayerId]);
+      if (!sb) { lobbyMembers = [{ name, isHost, ready: myReady, avatarDataUrl: profile.avatarDataUrl, xp: profile.xp }]; renderLobby(); renderLobbyStage(); return; }
       if (lobbyChannel) sb.removeChannel(lobbyChannel);
       lobbyChannel = sb.channel("lobby-" + code, { config: { presence: { key: (myPlayerId || name) + "-" + Math.random().toString(36).slice(2, 6) } } });
-      lobbyChannel.on("presence", { event: "sync" }, () => { lobbyMembers = Object.values(lobbyChannel.presenceState()).flat(); renderLobby(); })
+      lobbyChannel.on("presence", { event: "sync" }, () => { lobbyMembers = Object.values(lobbyChannel.presenceState()).flat(); renderLobby(); renderLobbyStage(); })
         .subscribe(async (s) => { if (s === "SUBSCRIBED") await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: profile.avatarDataUrl, xp: profile.xp }); });
     }
     async function toggleReady() {
-      const L = t(), profile = loadProfile(); myReady = !myReady; document.getElementById("readyBtn").textContent = myReady ? L.notReady : L.ready;
+      const L = t(), profile = loadProfile();
+      myReady = !myReady;
+      if (room && myPlayerId) {
+        room.readyById = room.readyById && typeof room.readyById === "object" ? room.readyById : {};
+        room.readyById[myPlayerId] = myReady;
+      }
+      document.getElementById("readyBtn").textContent = myReady ? L.notReady : L.ready;
+      document.getElementById("stageReadyBtn").textContent = myReady ? L.notReady : L.ready;
+      renderLobby();
+      renderLobbyStage();
+      if (room) await saveRoom(room);
       if (lobbyChannel) await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: profile.avatarDataUrl, xp: profile.xp });
-      else { lobbyMembers = [{ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: profile.avatarDataUrl, xp: profile.xp }]; renderLobby(); }
+      else { lobbyMembers = [{ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: profile.avatarDataUrl, xp: profile.xp }]; renderLobby(); renderLobbyStage(); }
     }
     function toggleMapClickMode() { const L = t(); mapClickMode = mapClickMode === "move" ? "status" : "move"; document.getElementById("cycleStatusModeBtn").textContent = mapClickMode === "move" ? L.modeMove : L.modeStatus; }
     async function handleRoomTileClick(roomId) {
@@ -2558,7 +2740,7 @@
       saveProfile({ ...profile, name: host });
       const toneUpper = String(cfg.tone || "mix").toUpperCase();
       const hostPlayer = makePlayer(host, "", "living", profile.avatarDataUrl, profile.xp, [], toneUpper); myPlayerId = hostPlayer.id;
-      room = { code, mode: cfg.mode.toUpperCase(), diff: `${cfg.diff} ${L.years}`, tone: toneUpper, minutes: Number(cfg.time), scenarioIdx: 0, bunkerIdx: 0, round: 1, roundEventIdx: 0, lastKickedId: null, roomMap: makeInitialRoomMap(L), privateChats: {}, whisperCounts: {}, epilogue: null, lastXpResult: null, eventsLog: [{ type: "created", name: host }], players: [hostPlayer] };
+      room = { code, phase: "lobby", hostId: hostPlayer.id, mode: cfg.mode.toUpperCase(), diff: `${cfg.diff} ${L.years}`, tone: toneUpper, minutes: Number(cfg.time), scenarioIdx: 0, bunkerIdx: 0, round: 1, roundEventIdx: 0, lastKickedId: null, roomMap: makeInitialRoomMap(L), privateChats: {}, whisperCounts: {}, readyById: { [hostPlayer.id]: false }, epilogue: null, lastXpResult: null, eventsLog: [{ type: "created", name: host }], players: [hostPlayer] };
       saveSession(code, host, true, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, host, true); openRoom(room);
     }
     async function joinRoom() {
@@ -2570,7 +2752,16 @@
       const loaded = await fetchRoomFromDb(code) || normalizeRoom(localSaved);
       if (!loaded) return alert(L.roomNotFoundAlert);
       room = loaded;
-      const newPlayer = makePlayer(name, "", "living", profile.avatarDataUrl, profile.xp, room.players, room.tone); myPlayerId = newPlayer.id; room.players.push(newPlayer);
+      const existing = room.players.find(p => p.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        myPlayerId = existing.id;
+      } else {
+        const newPlayer = makePlayer(name, "", "living", profile.avatarDataUrl, profile.xp, room.players, room.tone);
+        myPlayerId = newPlayer.id;
+        room.players.push(newPlayer);
+      }
+      room.readyById = room.readyById && typeof room.readyById === "object" ? room.readyById : {};
+      if (!Object.prototype.hasOwnProperty.call(room.readyById, myPlayerId)) room.readyById[myPlayerId] = false;
       saveSession(code, name, false, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, name, false); openRoom(room);
     }
     function renderRoundEvent() {
@@ -2598,14 +2789,27 @@
       if (!norm) { clearSession(); syncUrlRoomParam(""); go("landing"); return; }
       room = norm;
       syncUrlRoomParam(room.code);
+      if (room.phase === "lobby") {
+        document.getElementById("stageRoomCodeView").textContent = room.code;
+        renderLobbyStage();
+        go("lobby");
+        return;
+      }
       document.getElementById("roomCodeView").textContent = room.code;
+      document.getElementById("backToLobbyBtn").style.display = isCurrentUserHost() ? "inline-block" : "none";
       secLeft = (room.minutes || 10) * 60;
       renderTimer();
       renderGame();
       go("game");
     }
-    async function copyInviteLink() { const L = t(), url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room.code)}`; try { await navigator.clipboard.writeText(url); document.getElementById("copyInviteBtn").textContent = L.copiedLink; } catch { prompt(L.copyPrompt, url); } setTimeout(() => { document.getElementById("copyInviteBtn").textContent = L.copyLink; }, 2000); }
-    async function addLocalPlayer() { const L = t(); room.players.push(makePlayer(`${L.defaultPlayer} ${room.players.length + 1}`, "", "living", "", 0, room.players, room.tone)); renderGame(); await saveRoom(room); }
+    async function copyInviteLink() {
+      const L = t(), url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room.code)}`;
+      const btns = [document.getElementById("copyInviteBtn"), document.getElementById("stageCopyInviteBtn")].filter(Boolean);
+      try { await navigator.clipboard.writeText(url); btns.forEach(b => { b.textContent = L.copiedLink; }); }
+      catch { prompt(L.copyPrompt, url); }
+      setTimeout(() => { btns.forEach(b => { b.textContent = L.copyLink; }); }, 2000);
+    }
+    async function addLocalPlayer() { const L = t(); room.players.push(makePlayer(`${L.defaultPlayer} ${room.players.length + 1}`, "", "living", "", 0, room.players, room.tone)); renderLobbyStage(); renderGame(); await saveRoom(room); }
     async function sendRadioSignal(pid) { const p = room.players.find(x => x.id === pid); if (!p || p.signalUsed) return; p.signalUsed = true; room.eventsLog.push({ type: "signal", name: p.name, sigIdx: 0 }); renderGame(); await saveRoom(room); }
     async function toggleTrait(pid, traitKey) {
       if (!canTogglePlayerTraits(pid)) return;
@@ -2630,6 +2834,7 @@
     function renderGame() {
       if (!room) return;
       const L = t(), isPro = room.mode === "PRO";
+      document.getElementById("backToLobbyBtn").style.display = isCurrentUserHost() ? "inline-block" : "none";
       renderProfileUI(); renderRoundEvent(); renderWhisperChat(); renderBunkerMap(); renderScenarioAndBunker(); renderLobby();
       document.getElementById("cardsView").innerHTML = room.players.map(p => {
         const localizedTraits = buildLocalizedTraits(p.keys || {}, p.traits, room.tone);
@@ -2677,13 +2882,25 @@
       }
 
       if (loaded) {
+        room = loaded;
         myName = session?.name || profile.name || L.defaultPlayer;
-        myPlayerId = session?.playerId || loaded.players?.[0]?.id || "";
-        myIsHost = Boolean(session?.isHost);
+        const matched = loaded.players.find(p => p.id === session?.playerId) || (urlCode ? null : loaded.players?.[0]);
+        if (matched) {
+          myPlayerId = matched.id;
+          myIsHost = Boolean(session?.isHost || loaded.hostId === myPlayerId);
+        } else {
+          const newPlayer = makePlayer(myName, "", "living", profile.avatarDataUrl, profile.xp, loaded.players, loaded.tone);
+          myPlayerId = newPlayer.id;
+          myIsHost = false;
+          room.players.push(newPlayer);
+          room.readyById[myPlayerId] = false;
+          await saveRoom(room);
+        }
+        myReady = Boolean(room.readyById?.[myPlayerId]);
         saveSession(code, myName, myIsHost, myPlayerId);
         subscribeRoom(code);
         joinLobbyPresence(code, myName, myIsHost);
-        openRoom(loaded);
+        openRoom(room);
         return;
       }
 
