@@ -1158,7 +1158,7 @@
         </div>
         <div class="choice left" data-group="mode" data-val="deluxe" onclick="pickMode(this)">
           <strong id="t_mode_deluxe">☣️ DELUXE</strong>
-          <span id="t_mode_deluxe_desc">Другие правила: тайные контракты, диверсии, красный протокол и x1.5 XP.</span>
+          <span id="t_mode_deluxe_desc">Другие правила: моделька симптомов, особые карты, капсула на 3–4 чел., диверсии и x1.5 XP.</span>
         </div>
       </div>
 
@@ -1531,11 +1531,11 @@
         stageReadyLbl: "ГОТОВНОСТЬ", stagePlayersTitle: "Участники",
         startGameBtn: "⚡ НАЧАТЬ ИГРУ", backToLobbyBtn: "В лобби",
         stageHostWaiting: "Ожидание старта от хоста...", stageHostReadyHint: "Можно запускать игру.", stageMinPlayersHint: "Нужно минимум 2 игрока для старта.",
-        deluxeRuleBanner: "☣️ ПРОТОКОЛ DELUXE: тревожный шлюз, тайные контракты, диверсии на карте, 4 шёпота/раунд и x1.5 XP.",
+        deluxeRuleBanner: "☣️ ПРОТОКОЛ DELUXE: капсула 3–4 чел., моделька симптомов, особые карты, диверсии, 4 шёпота/раунд и x1.5 XP.",
         yourName: "Твоё имя", namePlaceholder: "Введите имя...", defaultHost: "Игрок 1", defaultGuest: "Гость", defaultPlayer: "Игрок",
         modeLbl: "Режим игры", modeNormal: "⚡ НОРМАЛЬНЫЙ", modeNormalDesc: "Анкета, история и карта.",
         modePro: "👑 PRO", modeProDesc: "Факты, события раундов и судьба выбывших.",
-        modeDeluxe: "☣️ DELUXE", modeDeluxeDesc: "Другие правила: тайные контракты, диверсии, красный протокол и x1.5 XP.",
+        modeDeluxe: "☣️ DELUXE", modeDeluxeDesc: "Другие правила: моделька симптомов, особые карты, капсула на 3–4 чел., диверсии и x1.5 XP.",
         diffLbl: "Сложность", diff5: "Лёгкий", diff15: "Средний", diff30: "Сложный", diff50: "Невозможный", years: "лет",
         toneLbl: "Тон", toneSerious: "💀 Серьёзный", toneSeriousDesc: "Напряжение и драма",
         toneFunny: "😄 Весёлый", toneFunnyDesc: "Абсурд и ирония", toneMix: "✨ Микс", toneMixDesc: "База + юмор",
@@ -1638,9 +1638,24 @@
           mix: [{ title: "Солнечный шторм", desc: "Электроника сгорела, бункер держит контур.", cause: "Корональный выброс.", outside: "Мёртвые спутники.", threat: "Перегрев батарей." }]
         },
         bunkers: [{ name: "Бункер «Кедр-7»", summary: "Бывший узел связи на глубине 80 метров.", capacity: "6–8 человек", autonomy: "15 лет", systems: "Геотермальная ТЭЦ", supplies: "Сухпайки, гидропоника", flaw: "Подтекает дренаж", rule: "Конфликты решаются голосованием." }],
+        deluxeBunker: {
+          name: "Капсула-04 (DELUXE)",
+          summary: "Тесный аварийный отсек на 3–4 койки без резервных залов.",
+          capacity: "3–4 человека",
+          autonomy: "5–8 лет (жёсткий лимит)",
+          systems: "Один контур регенерации",
+          supplies: "Жёсткий паёк на 3–4 персоны",
+          flaw: "Перегрев при 5+ людях и теснота",
+          rule: "Лишний уходит за шлюз до закрытия."
+        },
         facts1: ["Умеет чинить дизельные генераторы", "Знает азбуку Морзе"],
         facts2: ["Спрятал запас батареек", "Бывший волонтёр МЧС"],
-        specialCards: ["Двойной голос", "Обмен багажом", "Иммунитет"],
+        specialCards: [
+          "🛡️ Щит шлюза: сними 2 голоса против себя до конца раунда.",
+          "📡 Сканер: открой 1 скрытый параметр любого игрока.",
+          "🔄 Обходной контур: смени отсек без записи в журнал диверсий.",
+          "⚡ Перезапуск: заставь хоста сменить событие раунда."
+        ],
         tonePools: {
           serious: {
             roles: ["Хирург", "Инженер-электрик", "Агроном", "Радист", "Сварщик", "Биолог", "Токсиколог", "Офицер охраны"],
@@ -1719,11 +1734,11 @@
         stageReadyLbl: "PRONTI", stagePlayersTitle: "Partecipanti",
         startGameBtn: "⚡ AVVIA PARTITA", backToLobbyBtn: "Lobby",
         stageHostWaiting: "In attesa che l'host avvii...", stageHostReadyHint: "Puoi avviare la partita.", stageMinPlayersHint: "Servono almeno 2 giocatori.",
-        deluxeRuleBanner: "☣️ PROTOCOLLO DELUXE: chiusa in allarme, contratti segreti, sabotaggi, 4 sussurri/turno e x1.5 XP.",
+        deluxeRuleBanner: "☣️ PROTOCOLLO DELUXE: capsula 3–4 pers., modello sintomi, carte speciali, sabotaggi, 4 sussurri/turno e x1.5 XP.",
         yourName: "Il tuo nome", namePlaceholder: "Inserisci il nome...", defaultHost: "Giocatore 1", defaultGuest: "Ospite", defaultPlayer: "Giocatore",
         modeLbl: "Modalità di gioco", modeNormal: "⚡ NORMALE", modeNormalDesc: "Scheda, storia e carta.",
         modePro: "👑 PRO", modeProDesc: "Fatti, eventi e destino eliminati.",
-        modeDeluxe: "☣️ DELUXE", modeDeluxeDesc: "Regole diverse: contratti segreti, sabotaggi, protocollo rosso e x1.5 XP.",
+        modeDeluxe: "☣️ DELUXE", modeDeluxeDesc: "Regole diverse: modello sintomi, carte speciali, capsula 3–4 pers., sabotaggi e x1.5 XP.",
         diffLbl: "Difficoltà", diff5: "Facile", diff15: "Media", diff30: "Difficile", diff50: "Impossibile", years: "anni",
         toneLbl: "Tono", toneSerious: "💀 Serio", toneSeriousDesc: "Tensione", toneFunny: "😄 Ironico", toneFunnyDesc: "Assurdo", toneMix: "✨ Mix", toneMixDesc: "Base + umorismo",
         timeLbl: "Tempo di discussione", min: "min", back: "Indietro", createSubmit: "CREA",
@@ -1807,7 +1822,23 @@
           mix: [{ title: "Tempesta solare", desc: "Blackout.", cause: "Eruzione.", outside: "Silenzio.", threat: "Batterie." }]
         },
         bunkers: [{ name: "Bunker «Cedro-7»", summary: "Rifugio profondo.", capacity: "6–8", autonomy: "15 anni", systems: "Geotermia", supplies: "Razioni", flaw: "Perdita", rule: "Voto." }],
-        facts1: ["Ripara generatori"], facts2: ["Scorta batterie"], specialCards: ["Doppio voto"],
+        deluxeBunker: {
+          name: "Capsula-04 (DELUXE)",
+          summary: "Modulo d'emergenza minuscolo da 3–4 cuccette, niente sale extra.",
+          capacity: "3–4 persone",
+          autonomy: "5–8 anni (limite rigido)",
+          systems: "Singolo circuito di riciclo",
+          supplies: "Razioni strette per 3–4 persone",
+          flaw: "Sovraccarico oltre i 4 occupanti",
+          rule: "Chi eccede resta fuori prima del sigillo."
+        },
+        facts1: ["Ripara generatori"], facts2: ["Scorta batterie"],
+        specialCards: [
+          "🛡️ Scudo chiusa: rimuovi 2 voti contro di te nel turno.",
+          "📡 Scanner: rivela 1 tratto nascosto di un giocatore.",
+          "🔄 Bypass: cambia settore senza log di sabotaggio.",
+          "⚡ Riavvio: forza un nuovo evento di turno."
+        ],
         tonePools: {
           serious: {
             roles: ["Chirurgo", "Ingegnere", "Radio-operatore", "Biologo"],
@@ -1916,13 +1947,31 @@
       `;
     }
 
-    function getBunkerLobbyMetrics(playersCount, L) {
+    function getBunkerLobbyMetrics(playersCount, L, modeVal = "NORMAL") {
       const count = Math.max(0, Number(playersCount || 0));
+      const unit = L.bunkerCapacityUnit || (currentLang === "it" ? "posti" : "мест");
+
+      if (isDeluxeMode(modeVal)) {
+        const seats = 4;
+        return {
+          count,
+          seats,
+          scaleLabel: currentLang === "it" ? "Micro-capsula" : "Микро-капсула",
+          sizeLabel: currentLang === "it" ? "140 m² • 1 livello" : "140 м² • 1 уровень",
+          capacityText: `${count} / 3–4 ${unit}`
+        };
+      }
+
       const tiers = L.bunkerScaleTiers || [];
       const tier = tiers.find(item => count >= item.min && count <= item.max) || tiers[tiers.length - 1];
       const seats = Math.max(count, tier ? tier.seats : count);
-      const unit = L.bunkerCapacityUnit || (currentLang === "it" ? "posti" : "мест");
-      return { count, seats, scaleLabel: tier ? tier.label : "—", sizeLabel: tier ? tier.size : "—", capacityText: `${count} / ${seats} ${unit}` };
+      return {
+        count,
+        seats,
+        scaleLabel: tier ? tier.label : "—",
+        sizeLabel: tier ? tier.size : "—",
+        capacityText: `${count} / ${seats} ${unit}`
+      };
     }
 
     function loadProfile() {
@@ -2227,7 +2276,7 @@
         { key: "fact2", k: L.traitLabels.fact2, v: fact2, hide: true, proOnly: true },
         { key: "contract", k: L.traitLabels.contract, v: contract, hide: true, deluxeOnly: true, story: true },
         { key: "sabotage", k: L.traitLabels.sabotage, v: sabotage, hide: true, deluxeOnly: true, story: true },
-        { key: "special", k: L.traitLabels.special, v: special, hide: true, proOnly: false, special: true, story: true }
+        { key: "special", k: L.traitLabels.special, v: special, hide: true, proOnly: false, deluxeOnly: true, special: true, story: true }
       ];
       return base.map(tr => hiddenByKey.has(tr.key) ? { ...tr, hide: hiddenByKey.get(tr.key) } : tr);
     }
@@ -2270,7 +2319,10 @@
       }
       const roomVals = Object.values(r.roomMap || {});
       points -= roomVals.filter(s => s === "repair").length * 5 + roomVals.filter(s => s === "hazard").length * 9;
-      if (isDeluxeMode(r.mode)) points -= 6;
+      if (isDeluxeMode(r.mode)) {
+        points -= 6;
+        if (alive.length > 4) points -= (alive.length - 4) * 14;
+      }
       const yearThreshold = years === 5 ? 26 : years === 15 ? 46 : years === 30 ? 68 : 88;
       const score = Math.max(5, Math.min(99, alive.length === 0 ? 5 : Math.round(((points + jitter) / yearThreshold) * 58)));
       const verdictKey = score < 32 ? "doom" : score < 55 ? "fragile" : score < 80 ? "return" : "era";
@@ -2576,7 +2628,14 @@
     function renderScenarioAndBunker() {
       const L = t(), norm = normalizeRoom(room);
       if (!norm) return;
-      const apoc = norm.apocalypse || {}, bunker = norm.bunker || {}, metrics = getBunkerLobbyMetrics(norm.players?.length || 0, L);
+      const isDel = isDeluxeMode(norm.mode);
+      const apoc = norm.apocalypse || {};
+      const bunker = isDel && L.deluxeBunker ? L.deluxeBunker : (norm.bunker || {});
+      const metrics = getBunkerLobbyMetrics(norm.players?.length || 0, L, norm.mode);
+
+      const bunkerCard = document.getElementById("bunkerTitle")?.closest(".card");
+      if (bunkerCard) bunkerCard.classList.toggle("deluxe-protocol-card", isDel);
+
       document.getElementById("metaView").textContent = `${norm.mode} • ${norm.diff} • ${norm.tone}`;
       document.getElementById("catTitle").textContent = norm.title; document.getElementById("catDesc").textContent = norm.desc;
       document.getElementById("apocalypseDetailsView").innerHTML = `<div class="dossier-box"><span class="lbl">${L.apocCause}</span><p>${apoc.cause}</p></div><div class="dossier-box"><span class="lbl">${L.apocOutside}</span><p>${apoc.outside}</p></div><div class="dossier-box"><span class="lbl">${L.apocThreat}</span><p>${apoc.threat}</p></div>`;
@@ -2633,6 +2692,7 @@
         const localizedTraits = buildLocalizedTraits(p.keys || {}, p.traits, room.tone);
         p.traits = localizedTraits;
         const traits = localizedTraits.filter(tr => {
+          if (tr.key === "special") return isDel;
           if (tr.deluxeOnly) return isDel;
           if (tr.proOnly) return isPro || isDel;
           return true;
