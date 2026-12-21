@@ -825,7 +825,7 @@
               <span class="lvl-chip" id="landingLevelChip">УР. 1</span>
             </div>
             <div style="margin-bottom: 6px;" id="landingRankWrap">
-              <span class="rank-chip" id="landingRankChip">🧪 Cavia sacrificabile</span>
+              <span class="rank-chip" id="landingRankChip">🧪 Расходный подопытный</span>
             </div>
             <div class="xp-bar"><i id="landingXpBar" style="width:0%"></i></div>
             <div class="profile-sub">
@@ -879,8 +879,8 @@
               <span class="lbl" id="profileEditorGames">Партий: 0</span>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-              <span id="profileEditorRankWrap"><span class="rank-chip" id="profileEditorRank">🧪 Cavia sacrificabile</span></span>
-              <button class="pill-btn lang-btn" id="rankLangBtn" onclick="toggleRankLang()">Ранг: RU/IT</button>
+              <span id="profileEditorRankWrap"><span class="rank-chip" id="profileEditorRank">🧪 Расходный подопытный</span></span>
+              <button class="pill-btn lang-btn" id="rankLangBtn" onclick="toggleRankLang()">Ранг: IT</button>
             </div>
             <div class="xp-bar"><i id="profileEditorXpBar" style="width:0%"></i></div>
             <div class="lbl" id="profileEditorXpText">0 / 2000 XP до следующего ранга</div>
@@ -1135,12 +1135,23 @@
       { minXp: 8001, maxXp: 10000, it: "Architetto dell'apocalisse", ru: "Архитектор апокалипсиса", color: "#f43f5e", emoji: "🔥" }
     ];
 
+    function detectInitialLang() {
+      try {
+        const saved = localStorage.getItem(LANG_KEY);
+        if (saved === "ru" || saved === "it") return saved;
+      } catch {}
+      const nav = (navigator.language || "").toLowerCase();
+      return nav.startsWith("it") ? "it" : "ru";
+    }
+
+    let currentLang = detectInitialLang();
+
     function detectInitialRankLang() {
       try {
         const saved = localStorage.getItem(RANK_LANG_KEY);
         if (saved === "ru" || saved === "it") return saved;
       } catch {}
-      return "it";
+      return currentLang;
     }
     let rankLang = detectInitialRankLang();
 
@@ -1205,16 +1216,6 @@
       } catch {}
     }
 
-    function detectInitialLang() {
-      try {
-        const saved = localStorage.getItem(LANG_KEY);
-        if (saved === "ru" || saved === "it") return saved;
-      } catch {}
-      const nav = (navigator.language || "").toLowerCase();
-      return nav.startsWith("it") ? "it" : "ru";
-    }
-
-    let currentLang = detectInitialLang();
     let mapClickMode = "move";
     let selectedWhisperPeerId = "";
     let draftAvatarDataUrl = "";
@@ -1561,7 +1562,7 @@
           funny: [{ title: "Tostapane ribelli", desc: "Elettrodomestici in rivolta.", cause: "Bug IA.", outside: "Caos.", threat: "Briciole." }],
           mix: [{ title: "Tempesta solare", desc: "Blackout.", cause: "Eruzione.", outside: "Silenzio.", threat: "Batterie." }]
         },
-        bunkers: [{ name: "Бункер «Cedro-7»", summary: "Rifugio profondo.", capacity: "6–8", autonomy: "15 anni", systems: "Geotermia", supplies: "Razioni", flaw: "Perdita", rule: "Voto." }],
+        bunkers: [{ name: "Bunker «Cedro-7»", summary: "Rifugio profondo.", capacity: "6–8", autonomy: "15 anni", systems: "Geotermia", supplies: "Razioni", flaw: "Perdita", rule: "Voto." }],
         facts1: ["Ripara generatori"], facts2: ["Scorta batterie"],
         specialCards: ["Doppio voto"],
         tonePools: {
@@ -1761,9 +1762,8 @@
       const rankInfo = getRankInfo(xp);
       box.innerHTML = RANKS.map((rk, i) => {
         const title = rankLang === "ru" ? rk.ru : rk.it;
-        const sub = rankLang === "ru" ? rk.it : rk.ru;
         const active = i === rankInfo.index ? "active-rank" : "";
-        return `<div class="rank-row ${active}"><div class="player-title"><span class="rank-emoji" aria-hidden="true">${rk.emoji || "⛨"}</span><div><strong style="color:${rk.color};">${title}</strong> <span class="lbl">(${sub})</span></div></div><span class="lbl">${rk.minXp}–${rk.maxXp} XP</span></div>`;
+        return `<div class="rank-row ${active}"><div class="player-title"><span class="rank-emoji" aria-hidden="true">${rk.emoji || "⛨"}</span><div><strong style="color:${rk.color};">${title}</strong></div></div><span class="lbl">${rk.minXp}–${rk.maxXp} XP</span></div>`;
       }).join("");
     }
     function renderProfileUI() {
@@ -1779,7 +1779,7 @@
       document.getElementById("landingProfileName").textContent = profile.name;
       document.getElementById("landingLevelChip").textContent = L.lvlChip(lvl);
       const landRankWrap = document.getElementById("landingRankWrap");
-      if (landRankWrap) landRankWrap.innerHTML = renderRankBadgeHtml(rank, `${rank.title} • ${rank.altTitle}`, "sm");
+      if (landRankWrap) landRankWrap.innerHTML = renderRankBadgeHtml(rank, rank.title, "sm");
       document.getElementById("landingXpBar").style.width = `${rank.pct}%`;
       document.getElementById("landingXpText").textContent = L.xpProgress(profile.xp, rank.current.maxXp, rank.title);
       document.getElementById("landingGamesText").textContent = L.gamesCount(profile.gamesPlayed);
@@ -1794,7 +1794,7 @@
       if (rankLangBtn) rankLangBtn.textContent = L.rankLangBtn(rankLang);
       document.getElementById("profileEditorGames").textContent = L.gamesCount(profile.gamesPlayed);
       document.getElementById("profileEditorXpBar").style.width = `${rank.pct}%`;
-      document.getElementById("profileEditorXpText").textContent = `${profile.xp} / ${rank.current.maxXp} XP • ${rank.altTitle}`;
+      document.getElementById("profileEditorXpText").textContent = `${profile.xp} / ${rank.current.maxXp} XP`;
       document.getElementById("t_ranks_table_lbl").textContent = L.ranksTableLbl;
       renderRanksTable(profile.xp);
     }
@@ -2025,7 +2025,11 @@
 
     function toggleLang() {
       currentLang = currentLang === "ru" ? "it" : "ru";
-      try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
+      rankLang = currentLang;
+      try {
+        localStorage.setItem(LANG_KEY, currentLang);
+        localStorage.setItem(RANK_LANG_KEY, rankLang);
+      } catch {}
       applyTranslations();
     }
 
