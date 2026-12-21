@@ -1340,25 +1340,6 @@
         logEpilogue: (years, score) => `Рассчитан эпилог на ${years} лет (${score}%).`,
         needCodeAlert: "Введи код комнаты, например BNK-1234.",
         roomNotFoundAlert: "Комната не найдена. Проверь код, ключ Supabase и таблицу Rooms.",
-        roundEvents: [
-          { title: "Сбой угольных фильтров", desc: "Давление в контуре падает. Каждый должен открыть ещё один скрытый параметр перед голосованием." },
-          { title: "Проверка багажа у шлюза", desc: "Служба безопасности требует раскрыть «Багаж» у всех оставшихся в живых." },
-          { title: "Тишина в реакторной", desc: "Обсуждение сокращается: спорные аргументы про профессию в этом раунде не засчитываются." },
-          { title: "Ревизия койко-мест", desc: "Если в этом раунде никого не выгонят, на следующем голосовании риск вырастет вдвое." },
-          { title: "Стук в внешний люк", desc: "Снаружи кто-то просит впустить. Все обязаны открыть «Фобию» или «Здоровье»." },
-          { title: "Скачок напряжения", desc: "Особые карты в этом раунде активируются только после короткого обоснования." }
-        ],
-        exitEvents: [
-          "Нашёл заброшенный склад консервов и передал координаты по рации — бункер получил запас еды.",
-          "Перед уходом починил внешний ретранслятор: связь с поверхностью стала чётче.",
-          "Попал в пургу у шлюза и поднял тревогу — в следующем раунде напряжение выше.",
-          "Унёс с собой запас батареек, оставив записку с советом по генератору."
-        ],
-        radioSignals: [
-          "Держите шлюз закрытым, здесь слишком шумно.",
-          "Нашёл чистую воду в старом колодце, но идти сюда нельзя.",
-          "Не верьте тому, кто молчит про свой багаж."
-        ],
         traitLabels: {
           role: "Профессия", health: "Здоровье", age: "Возраст", gender: "Пол", exp: "Стаж работы",
           hobby: "Хобби", phobia: "Фобия", addiction: "Зависимость", bag: "Багаж", backstory: "Предыстория",
@@ -1373,6 +1354,71 @@
           mix: [{ title: "Солнечный шторм", desc: "Электроника сгорела, бункер держит контур.", cause: "Корональный выброс.", outside: "Мёртвые спутники.", threat: "Перегрев батарей." }]
         },
         bunkers: [{ name: "Бункер «Кедр-7»", summary: "Бывший узел связи на глубине 80 метров.", capacity: "6–8 человек", autonomy: "15 лет", systems: "Геотермальная ТЭЦ", supplies: "Сухпайки, гидропоника", flaw: "Подтекает дренаж", rule: "Конфликты решаются голосованием." }],
+        facts1: ["Умеет чинить дизельные генераторы", "Знает азбуку Морзе"],
+        facts2: ["Спрятал запас батареек", "Бывший волонтёр МЧС"],
+        specialCards: ["Двойной голос", "Обмен багажом", "Иммунитет"],
+        tonePools: {
+          serious: {
+            roles: ["Хирург", "Инженер-электрик", "Агроном", "Радист", "Сварщик", "Биолог", "Токсиколог", "Офицер охраны"],
+            health: ["Идеально здоров (100%)", "Контузия, снижен слух (78%)", "Хронический бронхит (72%)", "Травма ребра (80%)"],
+            hobbies: ["Топография и карты", "Ремонт оптики", "Консервация", "Радиосвязь"],
+            phobias: ["Клаустрофобия", "Радиофобия", "Страх темноты", "Боязнь замкнутых люков"],
+            addictions: ["Нет зависимостей", "Тяжёлый никотин", "Алкоголь", "Обезболивающие", "Кофеин (тремор при нехватке)"],
+            bag: ["Аптечка с антибиотиками", "Дозиметр", "Сварочный резак", "Угольный картридж"],
+            roundEvents: [
+              { title: "Сбой угольных фильтров", desc: "Давление в контуре падает. Каждый должен открыть ещё один скрытый параметр перед голосованием." },
+              { title: "Утечка в гермошлюзе", desc: "Датчики фиксируют фон снаружи. Служба безопасности требует раскрыть «Багаж» у живых." },
+              { title: "Дефицит медикаментов", desc: "Склад изолятора пустеет: в этом раунде критичны «Здоровье» и «Зависимость»." },
+              { title: "Моральный трибунал", desc: "Ошибки прошлого не прощаются — аргументы без фактов теряют вес." }
+            ],
+            exitEvents: [
+              "Нашёл заброшенный склад консервов и передал координаты по рации — бункер получил запас еды.",
+              "Перед уходом починил внешний ретранслятор: связь с поверхностью стала чётче.",
+              "Попал в радиоактивную пургу у шлюза и поднял тревогу — в следующем раунде напряжение выше.",
+              "Унёс с собой запас батареек, оставив записку с расчётом генератора."
+            ],
+            radioSignals: [
+              "Держите шлюз закрытым, ветер несёт пепел.",
+              "Нашёл чистую воду в старом колодце, но сюда нельзя — снаружи патруль.",
+              "Не верьте тому, кто молчит про свой багаж."
+            ],
+            backstoryTemplates: [
+              (p) => `До катастрофы ${p.role.toLowerCase()} (${p.exp}, ${p.age.toLowerCase()}) держал смену во время аварий и делился пайком с волонтёрами. Перед закрытием шлюза вывез из зоны эвакуации чужих детей, потеряв связь с семьёй. Пришёл с «${p.bag}», на фоне зависимости (${p.addiction}) сохраняя холодную голову.`,
+              (p) => `Прошлое тяжёлое: ${p.role.toLowerCase()} (${p.exp}) годами закрывал глаза на дефекты ради контрактов. Когда мир рухнул, бывшие союзники бросили его на трассе; к бункеру он вышел с «${p.bag}», скрывая ${p.phobia.toLowerCase()}.`,
+              (p) => `До сирен ${p.role.toLowerCase()} (${p.exp}) работал в красной зоне и увлекался темой «${p.hobby.toLowerCase()}». У люка уступил транспорт раненым и дошёл пешком.`
+            ]
+          },
+          funny: {
+            roles: ["Сомелье доширака", "Инфлюенсер подвала", "Эксперт по мемам", "Укротитель тостеров", "Астролог бункера", "Бариста-экстремал"],
+            health: ["Бодр, но спина хрустит (91%)", "Похмелье века (64%)", "Иммунитет к скуке (100%)", "Колено на дождь (83%)"],
+            hobbies: ["Коллекция крышек", "Споры в чатах", "Жонглирование гайками", "Теории заговора"],
+            phobias: ["Боязнь Wi-Fi", "Страх пустого чайника", "Голуби-шпионы", "Боязнь спойлеров"],
+            addictions: ["Зависимость от лапши БП", "Энергетики 3 литра/день", "Сладкое / сахар", "Цифровой детокс (ломка без экранов)", "Перфекционизм"],
+            bag: ["Коробка лапши и вилка", "RGB-гирлянда", "Утка-антистресс", "Флешка с котами"],
+            roundEvents: [
+              { title: "Кто-то заварил носки вместо чая", desc: "Кухня в шоке. Все обязаны обсудить «Багаж» и «Зависимость»." },
+              { title: "Умный тостер требует выборы", desc: "Автоматика бастует и выдаёт только подгоревшие тосты до конца раунда." },
+              { title: "Инвентаризация котиков и мемов", desc: "Совет решает, кому нужнее место: прагматикам или генераторам настроения." },
+              { title: "Скрип койки на весь отсек", desc: "Спать невозможно — кандидаты должны оправдаться за ночной шум." }
+            ],
+            exitEvents: [
+              "Снаружи договорился с енотами об обмене консервов на блестящие крышки.",
+              "Оставил на люке записку «Вернусь за солью» и ушёл в закат.",
+              "Случайно включил сирену, пытаясь поймать сигнал, но отвлёк мутантов от шлюза.",
+              "Поделился по рации рецептом супа из мха и трёх сухарей."
+            ],
+            radioSignals: [
+              "Тут снаружи тихо... слишком тихо. Наверное, обед.",
+              "Не открывайте люк, курьер перепутал этаж.",
+              "Если кто-то принёс ананас на пиццу — не пускайте."
+            ],
+            backstoryTemplates: [
+              (p) => `До апокалипсиса ${p.role.toLowerCase()} (${p.exp}) строил карьеру на том, что никто не понимал, и уверял всех, что «${p.hobby.toLowerCase()}» спасёт цивилизацию. К бункеру пришёл с «${p.bag}» и привычкой (${p.addiction}).`,
+              (p) => `Спасаясь от сирен, ${p.role.toLowerCase()} (${p.exp}) перепутал выход с кофейней, но всё же добежал до шлюза. Скрывает ${p.phobia.toLowerCase()} и твёрдо верит в свою незаменимость.`,
+              (p) => `Легенда гласит, что ${p.role.toLowerCase()} (${p.exp}) однажды заспорил с автоматом выдачи и выиграл. В рюкзаке — «${p.bag}», в голове — план на пять лет.`
+            ]
+          }
+        },
         roles: ["Хирург", "Инженер-электрик", "Агроном", "Повар", "Радист", "Психолог", "Сварщик", "Биолог"],
         health: ["Идеально здоров (100%)", "Здоров, но низкая выносливость (85%)", "Близорукость −3 (80%)"],
         hobbies: ["Рыбалка и вязка узлов", "Выращивание микрозелени", "Ремонт старой техники"],
@@ -1388,9 +1434,17 @@
           "Цифровой детокс (ломка без экранов)"
         ],
         bag: ["Аптечка с антибиотиками", "Мультитул", "Фильтр для воды"],
-        facts1: ["Умеет чинить дизельные генераторы", "Знает азбуку Морзе"],
-        facts2: ["Спрятал запас батареек", "Бывший волонтёр МЧС"],
-        specialCards: ["Двойной голос", "Обмен багажом", "Иммунитет"],
+        exitEvents: [
+          "Нашёл заброшенный склад консервов и передал координаты по рации — бункер получил запас еды.",
+          "Перед уходом починил внешний ретранслятор: связь с поверхностью стала чётче.",
+          "Попал в пургу у шлюза и поднял тревогу — в следующем раунде напряжение выше.",
+          "Унёс с собой запас батареек, оставив записку с советом по генератору."
+        ],
+        radioSignals: [
+          "Держите шлюз закрытым, здесь слишком шумно.",
+          "Нашёл чистую воду в старом колодце, но идти сюда нельзя.",
+          "Не верьте тому, кто молчит про свой багаж."
+        ],
         backstoryTemplates: [
           (p) => `До катастрофы ${p.role.toLowerCase()} (${p.exp}, ${p.age.toLowerCase()}) имел безупречную репутацию: спасал смены на авариях и делился пайком с волонтёрами. В последние часы перед сиренами вывез из зоны эвакуации чужих детей, но потерял связь с семьёй. К люку бункера пришёл с «${p.bag}», на фоне зависимости (${p.addiction}) держась за остатки самообладания.`,
           (p) => `Прошлое у этого человека тяжёлое: ${p.role.toLowerCase()} (${p.exp}) годами закрывал глаза на подлоги ради высоких контрактов и чужих долгов. Когда мир рухнул, бывшие подельники бросили его на трассе, а сам он ушёл от погони в самый последний момент. У входа в убежище торгуется за место, скрывая ${p.phobia.toLowerCase()} и привычку (${p.addiction}).`,
@@ -1493,8 +1547,6 @@
         logRoomStatus: (roomName, stLabel) => `${roomName}: ${stLabel}.`,
         logEpilogue: (years, score) => `Epilogo calcolato (${years} anni, ${score}%).`,
         needCodeAlert: "Inserisci un codice stanza.", roomNotFoundAlert: "Stanza non trovata.",
-        roundEvents: [{ title: "Guasto filtri", desc: "Scopri un tratto nascosto." }],
-        exitEvents: ["Ha trovato scorte all'esterno."], radioSignals: ["Tenete la chiusa sigillata."],
         traitLabels: {
           role: "Professione", health: "Salute", age: "Età", gender: "Genere", exp: "Esperienza",
           hobby: "Hobby", phobia: "Fobia", addiction: "Dipendenza", bag: "Bagaglio", backstory: "Retroscena",
@@ -1507,11 +1559,63 @@
           mix: [{ title: "Tempesta solare", desc: "Blackout.", cause: "Eruzione.", outside: "Silenzio.", threat: "Batterie." }]
         },
         bunkers: [{ name: "Бункер «Cedro-7»", summary: "Rifugio profondo.", capacity: "6–8", autonomy: "15 anni", systems: "Geotermia", supplies: "Razioni", flaw: "Perdita", rule: "Voto." }],
+        facts1: ["Ripara generatori"], facts2: ["Scorta batterie"],
+        specialCards: ["Doppio voto"],
+        tonePools: {
+          serious: {
+            roles: ["Chirurgo", "Ingegnere", "Radio-operatore", "Biologo"],
+            health: ["Sano (100%)", "Ferita leggera (78%)", "Affaticamento cronico (74%)"],
+            hobbies: ["Cartografia", "Manutenzione ottiche", "Scorte"],
+            phobias: ["Claustrofobia", "Radiofobia", "Buio totale"],
+            addictions: ["Nessuna dipendenza", "Nicotina", "Alcol", "Analgesici"],
+            bag: ["Kit medico", "Dosimetro", "Filtro carbone"],
+            roundEvents: [
+              { title: "Guasto filtri", desc: "Scopri un tratto nascosto prima del voto." },
+              { title: "Fuga alla chiusa", desc: "Tutti devono mostrare il bagaglio." }
+            ],
+            exitEvents: [
+              "Ha trovato scorte all'esterno e trasmesso le coordinate.",
+              "Ha affrontato una tempesta radioattiva presso l'ingresso."
+            ],
+            radioSignals: [
+              "Tenete la chiusa sigillata.",
+              "Acqua contaminata a nord, non avvicinatevi."
+            ],
+            backstoryTemplates: [
+              (p) => `Prima del disastro ${p.role.toLowerCase()} (${p.exp}, ${p.age.toLowerCase()}) ha gestito emergenze e scortato un convoglio verso la chiusa con «${p.bag}».`,
+              (p) => `Passato duro: ${p.role.toLowerCase()} (${p.exp}) ha affrontato il crollo nascondendo ${p.phobia.toLowerCase()} e ${p.addiction.toLowerCase()}.`
+            ]
+          },
+          funny: {
+            roles: ["Sommelier di ramen", "Influencer del seminterrato", "Domatore di tostapane", "Astrologo del bunker"],
+            health: ["In forma, schiena a pezzi (90%)", "Post-sbornia epico (65%)", "Immunità alla noia (100%)"],
+            hobbies: ["Collezione tappi", "Meme notturni", "Teorie assurde"],
+            phobias: ["Wi-Fi assente", "Tazza vuota", "Piccioni spie"],
+            addictions: ["Ramen istantaneo", "Bevande energetiche", "Zuccheri", "Schermi e notifiche"],
+            bag: ["Scatola di ramen", "LED arcobaleno", "Paperella antistress"],
+            roundEvents: [
+              { title: "Qualcuno ha bollito i calzini", desc: "Tutti devono discutere bagaglio e dipendenze." },
+              { title: "Sciopero del tostapane", desc: "Niente pane tostato fino al prossimo turno." }
+            ],
+            exitEvents: [
+              "Ha negoziato razioni con i procioni all'esterno.",
+              "Ha lasciato un biglietto «Torno subito» sulla chiusa."
+            ],
+            radioSignals: [
+              "Fuori è troppo calmo, forse è ora di pranzo.",
+              "Non aprite: il corriere ha sbagliato piano."
+            ],
+            backstoryTemplates: [
+              (p) => `Prima dell'apocalisse ${p.role.toLowerCase()} (${p.exp}) sosteneva che «${p.hobby.toLowerCase()}» avrebbe salvato il mondo. Arriva con «${p.bag}».`,
+              (p) => `Fuggito dalle sirene con «${p.bag}», ${p.role.toLowerCase()} (${p.exp}) cerca ancora il Wi-Fi migliore.`
+            ]
+          }
+        },
         roles: ["Chirurgo", "Ingegnere", "Agronomo", "Cuoco"],
         health: ["Sano (100%)", "Stanco (80%)"], hobbies: ["Pesca", "Orto"], phobias: ["Nessuna", "Buio"],
         addictions: [
           "Nessuna dipendenza",
-          "Caffeina",
+          "Caffeинa",
           "Nicotina",
           "Alcol",
           "Zuccheri",
@@ -1519,8 +1623,9 @@
           "Workaholism",
           "Schermi e notifiche"
         ],
-        bag: ["Kit medico", "Multiutensile"], facts1: ["Ripara generatori"], facts2: ["Scorta batterie"],
-        specialCards: ["Doppio voto"],
+        bag: ["Kit medico", "Multiutensile"],
+        exitEvents: ["Ha trovato scorte all'esterno."],
+        radioSignals: ["Tenete la chiusa sigillata."],
         backstoryTemplates: [
           (p) => `Prima del disastro ${p.role.toLowerCase()} (${p.exp}, ${p.age.toLowerCase()}) aveva una reputazione limpida: ha gestito emergenze e aiutato i quartieri più esposti. Nelle ultime ore ha scortato un convoglio fino al limite della zona rossa, perdendo i contatti con i suoi. Alla chiusa del bunker arriva con «${p.bag}» e il peso di ${p.addiction.toLowerCase()}.`,
           (p) => `Il passato è tutt'altro che pulito: ${p.role.toLowerCase()} (${p.exp}) ha coperto accordi opachi e debiti scomodi finché il sistema non è collassato. Tradito dai soci durante l'esodo, si è infilato nell'ultimo varco utile nascondendo ${p.phobia.toLowerCase()} e una dipendenza (${p.addiction}).`,
@@ -1530,6 +1635,62 @@
     };
 
     function t() { return I18N[currentLang] || I18N.ru; }
+
+    function getTonePool(toneStr, langObj = null) {
+      const L = langObj || t();
+      const key = String(toneStr || "MIX").toLowerCase();
+      const pools = L.tonePools || {};
+      const serious = pools.serious || {};
+      const funny = pools.funny || {};
+
+      if (key === "serious") {
+        return {
+          roles: serious.roles?.length ? serious.roles : L.roles,
+          health: serious.health?.length ? serious.health : L.health,
+          hobbies: serious.hobbies?.length ? serious.hobbies : L.hobbies,
+          phobias: serious.phobias?.length ? serious.phobias : L.phobias,
+          addictions: serious.addictions?.length ? serious.addictions : L.addictions,
+          bag: serious.bag?.length ? serious.bag : L.bag,
+          roundEvents: serious.roundEvents?.length ? serious.roundEvents : [{ title: "Сбой фильтров", desc: "Открой параметр." }],
+          exitEvents: serious.exitEvents?.length ? serious.exitEvents : L.exitEvents,
+          radioSignals: serious.radioSignals?.length ? serious.radioSignals : L.radioSignals,
+          backstoryTemplates: serious.backstoryTemplates?.length ? serious.backstoryTemplates : L.backstoryTemplates
+        };
+      }
+
+      if (key === "funny") {
+        return {
+          roles: funny.roles?.length ? funny.roles : L.roles,
+          health: funny.health?.length ? funny.health : L.health,
+          hobbies: funny.hobbies?.length ? funny.hobbies : L.hobbies,
+          phobias: funny.phobias?.length ? funny.phobias : L.phobias,
+          addictions: funny.addictions?.length ? funny.addictions : L.addictions,
+          bag: funny.bag?.length ? funny.bag : L.bag,
+          roundEvents: funny.roundEvents?.length ? funny.roundEvents : [{ title: "Абсурд в отсеке", desc: "Обсуди багаж." }],
+          exitEvents: funny.exitEvents?.length ? funny.exitEvents : L.exitEvents,
+          radioSignals: funny.radioSignals?.length ? funny.radioSignals : L.radioSignals,
+          backstoryTemplates: funny.backstoryTemplates?.length ? funny.backstoryTemplates : L.backstoryTemplates
+        };
+      }
+
+      const mergeUnique = (a = [], b = [], fallback = []) => {
+        const out = [...a, ...b];
+        return out.length ? out : fallback;
+      };
+
+      return {
+        roles: mergeUnique(serious.roles, funny.roles, L.roles),
+        health: mergeUnique(serious.health, funny.health, L.health),
+        hobbies: mergeUnique(serious.hobbies, funny.hobbies, L.hobbies),
+        phobias: mergeUnique(serious.phobias, funny.phobias, L.phobias),
+        addictions: mergeUnique(serious.addictions, funny.addictions, L.addictions),
+        bag: mergeUnique(serious.bag, funny.bag, L.bag),
+        roundEvents: mergeUnique(serious.roundEvents, funny.roundEvents, [{ title: "Сбой фильтров", desc: "Открой параметр." }]),
+        exitEvents: mergeUnique(serious.exitEvents, funny.exitEvents, L.exitEvents),
+        radioSignals: mergeUnique(serious.radioSignals, funny.radioSignals, L.radioSignals),
+        backstoryTemplates: mergeUnique(serious.backstoryTemplates, funny.backstoryTemplates, L.backstoryTemplates)
+      };
+    }
 
     function getBunkerLobbyMetrics(playersCount, L) {
       const count = Math.max(0, Number(playersCount || 0));
@@ -1891,7 +2052,7 @@
     function leaveToLanding() { cleanupChannels(); clearSession(); syncUrlRoomParam(""); room = null; initTopStatus(); renderProfileUI(); go("landing"); }
     function pickOpt(el, activeClass) { const g = el.dataset.group; document.querySelectorAll(`[data-group="${g}"]`).forEach(x => x.classList.remove("active-green", "active-amber")); el.classList.add(activeClass); cfg[g] = el.dataset.val; }
     function createTimeOpt(el) { pickOpt(el, "active-green"); }
-    const randIdx = len => Math.floor(Math.random() * len);
+    const randIdx = len => Math.floor(Math.random() * Math.max(1, len));
     const rand = a => a[randIdx(a.length)];
     function makeInitialRoomMap(L) { const map = {}; for (const rm of L.bunkerRooms || []) map[rm.id] = rand(ROOM_STATUS_ORDER); map.living = "ok"; map.airlock = "hazard"; return map; }
     function pickStoryIdx(existingPlayers = [], storyCount = 3) {
@@ -1903,46 +2064,48 @@
       }
       return free.length ? rand(free) : randIdx(storyCount);
     }
-    function makePlayer(name, customId = "", defaultRoomId = "living", avatarDataUrl = "", xp = 0, existingPlayers = []) {
+    function makePlayer(name, customId = "", defaultRoomId = "living", avatarDataUrl = "", xp = 0, existingPlayers = [], tone = "MIX") {
       const L = t();
+      const pool = getTonePool(tone, L);
       const keys = {
-        roleIdx: randIdx(L.roles.length),
-        healthIdx: randIdx(L.health.length),
+        roleIdx: randIdx(pool.roles.length),
+        healthIdx: randIdx(pool.health.length),
         ageIdx: randIdx(L.yearsList.length),
         genderIdx: randIdx(L.genders.length),
         expIdx: randIdx(L.expList.length),
-        hobbyIdx: randIdx(L.hobbies.length),
-        phobiaIdx: randIdx(L.phobias.length),
-        addictionIdx: randIdx(L.addictions.length),
-        bagIdx: randIdx(L.bag.length),
+        hobbyIdx: randIdx(pool.hobbies.length),
+        phobiaIdx: randIdx(pool.phobias.length),
+        addictionIdx: randIdx(pool.addictions.length),
+        bagIdx: randIdx(pool.bag.length),
         fact1Idx: randIdx(L.facts1.length),
         fact2Idx: randIdx(L.facts2.length),
         specialIdx: randIdx(L.specialCards.length),
-        storyIdx: pickStoryIdx(existingPlayers, L.backstoryTemplates.length)
+        storyIdx: pickStoryIdx(existingPlayers, pool.backstoryTemplates.length)
       };
-      return { id: customId || Math.random().toString(36).slice(2, 7), name, avatarDataUrl: avatarDataUrl || "", xp: Math.max(0, Number(xp || 0)), out: false, votes: 0, roomId: defaultRoomId, exitEventIdx: null, signalUsed: false, keys, traits: buildLocalizedTraits(keys) };
+      return { id: customId || Math.random().toString(36).slice(2, 7), name, avatarDataUrl: avatarDataUrl || "", xp: Math.max(0, Number(xp || 0)), out: false, votes: 0, roomId: defaultRoomId, exitEventIdx: null, signalUsed: false, keys, traits: buildLocalizedTraits(keys, [], tone) };
     }
-    function buildLocalizedTraits(keys = {}, existingTraits = []) {
+    function buildLocalizedTraits(keys = {}, existingTraits = [], tone = "MIX") {
       const L = t();
+      const pool = getTonePool(tone, L);
       const hiddenByKey = new Map();
       if (Array.isArray(existingTraits)) {
         for (const tr of existingTraits) {
           if (tr?.key) hiddenByKey.set(tr.key, Boolean(tr.hide));
         }
       }
-      const role = L.roles[(keys.roleIdx || 0) % L.roles.length];
-      const health = L.health[(keys.healthIdx || 0) % L.health.length];
+      const role = pool.roles[(keys.roleIdx || 0) % pool.roles.length];
+      const health = pool.health[(keys.healthIdx || 0) % pool.health.length];
       const age = L.yearsList[(keys.ageIdx || 0) % L.yearsList.length];
       const gender = L.genders[(keys.genderIdx || 0) % L.genders.length];
       const exp = L.expList[(keys.expIdx || 0) % L.expList.length];
-      const hobby = L.hobbies[(keys.hobbyIdx || 0) % L.hobbies.length];
-      const phobia = L.phobias[(keys.phobiaIdx || 0) % L.phobias.length];
-      const addiction = L.addictions[(keys.addictionIdx || 0) % L.addictions.length];
-      const bag = L.bag[(keys.bagIdx || 0) % L.bag.length];
+      const hobby = pool.hobbies[(keys.hobbyIdx || 0) % pool.hobbies.length];
+      const phobia = pool.phobias[(keys.phobiaIdx || 0) % pool.phobias.length];
+      const addiction = pool.addictions[(keys.addictionIdx || 0) % pool.addictions.length];
+      const bag = pool.bag[(keys.bagIdx || 0) % pool.bag.length];
       const fact1 = L.facts1[(keys.fact1Idx || 0) % L.facts1.length];
       const fact2 = L.facts2[(keys.fact2Idx || 0) % L.facts2.length];
       const special = L.specialCards[(keys.specialIdx || 0) % L.specialCards.length];
-      const backstory = L.backstoryTemplates[(keys.storyIdx || 0) % L.backstoryTemplates.length]({
+      const backstory = pool.backstoryTemplates[(keys.storyIdx || 0) % pool.backstoryTemplates.length]({
         role, health, age, gender, exp, hobby, phobia, addiction, bag, fact1, fact2
       });
       const base = [
@@ -1971,11 +2134,12 @@
     function formatLogEntry(entry) {
       const L = t();
       if (!entry) return "";
+      const pool = getTonePool(room?.tone || "MIX", L);
       if (entry.type === "created") return L.logRoomCreated(entry.name);
-      if (entry.type === "event") return L.logEventChanged(entry.round, L.roundEvents[entry.idx % L.roundEvents.length].title);
-      if (entry.type === "kicked") return L.logKicked(entry.round, entry.name, L.exitEvents[entry.fateIdx % L.exitEvents.length]);
+      if (entry.type === "event") return L.logEventChanged(entry.round, pool.roundEvents[(entry.idx || 0) % pool.roundEvents.length].title);
+      if (entry.type === "kicked") return L.logKicked(entry.round, entry.name, pool.exitEvents[(entry.fateIdx || 0) % pool.exitEvents.length]);
       if (entry.type === "undo") return L.logUndo(entry.name);
-      if (entry.type === "signal") return L.logSignal(entry.name, L.radioSignals[entry.sigIdx % L.radioSignals.length]);
+      if (entry.type === "signal") return L.logSignal(entry.name, pool.radioSignals[(entry.sigIdx || 0) % pool.radioSignals.length]);
       if (entry.type === "reroll") return L.logReroll(entry.name);
       if (entry.type === "move") { const rm = L.bunkerRooms.find(x => x.id === entry.roomId); return L.logMove(entry.name, rm ? rm.name : entry.roomId); }
       if (entry.type === "roomStatus") { const rm = L.bunkerRooms.find(x => x.id === entry.roomId); return L.logRoomStatus(rm ? rm.name : entry.roomId, L.statusLabel[entry.status] || entry.status); }
@@ -2198,6 +2362,7 @@
       if (!r || typeof r !== "object" || !r.code) return null;
       const L = t(), toneKey = (r.tone || "MIX").toLowerCase(), list = L.scenarios[toneKey] || L.scenarios.mix;
       const scenario = list[(r.scenarioIdx || 0) % list.length], bunker = L.bunkers[(r.bunkerIdx || 0) % L.bunkers.length];
+      r.tone = (r.tone || "MIX").toUpperCase();
       r.round = Number(r.round || 1); r.roundEventIdx = Number(r.roundEventIdx || 0);
       r.minutes = Number(r.minutes || 10);
       r.eventsLog = Array.isArray(r.eventsLog) ? r.eventsLog.slice(-25) : [];
@@ -2218,7 +2383,7 @@
           exitEventIdx: p?.exitEventIdx ?? null,
           signalUsed: Boolean(p?.signalUsed),
           keys,
-          traits: buildLocalizedTraits(keys, p?.traits)
+          traits: buildLocalizedTraits(keys, p?.traits, r.tone)
         };
       }) : [];
       r.title = scenario?.title || r.title || ""; r.desc = scenario?.desc || r.desc || "";
@@ -2347,8 +2512,9 @@
     async function createRoom() {
       const L = t(), profile = loadProfile(), host = (document.getElementById("hostName").value || profile.name || L.defaultHost).trim(), code = "BNK-" + Math.floor(1000 + Math.random() * 9000);
       saveProfile({ ...profile, name: host });
-      const hostPlayer = makePlayer(host, "", "living", profile.avatarDataUrl, profile.xp, []); myPlayerId = hostPlayer.id;
-      room = { code, mode: cfg.mode.toUpperCase(), diff: `${cfg.diff} ${L.years}`, tone: cfg.tone.toUpperCase(), minutes: Number(cfg.time), scenarioIdx: 0, bunkerIdx: 0, round: 1, roundEventIdx: 0, lastKickedId: null, roomMap: makeInitialRoomMap(L), privateChats: {}, whisperCounts: {}, epilogue: null, lastXpResult: null, eventsLog: [{ type: "created", name: host }], players: [hostPlayer] };
+      const toneUpper = String(cfg.tone || "mix").toUpperCase();
+      const hostPlayer = makePlayer(host, "", "living", profile.avatarDataUrl, profile.xp, [], toneUpper); myPlayerId = hostPlayer.id;
+      room = { code, mode: cfg.mode.toUpperCase(), diff: `${cfg.diff} ${L.years}`, tone: toneUpper, minutes: Number(cfg.time), scenarioIdx: 0, bunkerIdx: 0, round: 1, roundEventIdx: 0, lastKickedId: null, roomMap: makeInitialRoomMap(L), privateChats: {}, whisperCounts: {}, epilogue: null, lastXpResult: null, eventsLog: [{ type: "created", name: host }], players: [hostPlayer] };
       saveSession(code, host, true, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, host, true); openRoom(room);
     }
     async function joinRoom() {
@@ -2360,16 +2526,16 @@
       const loaded = await fetchRoomFromDb(code) || normalizeRoom(localSaved);
       if (!loaded) return alert(L.roomNotFoundAlert);
       room = loaded;
-      const newPlayer = makePlayer(name, "", "living", profile.avatarDataUrl, profile.xp, room.players); myPlayerId = newPlayer.id; room.players.push(newPlayer);
+      const newPlayer = makePlayer(name, "", "living", profile.avatarDataUrl, profile.xp, room.players, room.tone); myPlayerId = newPlayer.id; room.players.push(newPlayer);
       saveSession(code, name, false, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, name, false); openRoom(room);
     }
     function renderRoundEvent() {
-      const L = t(), ev = L.roundEvents[(room?.roundEventIdx || 0) % L.roundEvents.length];
+      const L = t(), pool = getTonePool(room?.tone || "MIX", L), ev = pool.roundEvents[(room?.roundEventIdx || 0) % pool.roundEvents.length];
       document.getElementById("roundBadge").textContent = L.roundBadge(room?.round || 1);
       document.getElementById("roundEventTitle").textContent = ev.title; document.getElementById("roundEventDesc").textContent = ev.desc;
       document.getElementById("rerollEventBtn").style.display = room?.mode === "PRO" ? "inline-block" : "none";
     }
-    async function rerollRoundEvent() { const L = t(); room.roundEventIdx = (room.roundEventIdx + 1) % L.roundEvents.length; room.eventsLog.push({ type: "event", round: room.round, idx: room.roundEventIdx }); renderGame(); await saveRoom(room); }
+    async function rerollRoundEvent() { const L = t(), pool = getTonePool(room?.tone || "MIX", L); room.roundEventIdx = (room.roundEventIdx + 1) % pool.roundEvents.length; room.eventsLog.push({ type: "event", round: room.round, idx: room.roundEventIdx }); renderGame(); await saveRoom(room); }
     function renderScenarioAndBunker() {
       const L = t(), norm = normalizeRoom(room);
       if (!norm) return;
@@ -2395,13 +2561,13 @@
       go("game");
     }
     async function copyInviteLink() { const L = t(), url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room.code)}`; try { await navigator.clipboard.writeText(url); document.getElementById("copyInviteBtn").textContent = L.copiedLink; } catch { prompt(L.copyPrompt, url); } setTimeout(() => { document.getElementById("copyInviteBtn").textContent = L.copyLink; }, 2000); }
-    async function addLocalPlayer() { const L = t(); room.players.push(makePlayer(`${L.defaultPlayer} ${room.players.length + 1}`, "", "living", "", 0, room.players)); renderGame(); await saveRoom(room); }
+    async function addLocalPlayer() { const L = t(); room.players.push(makePlayer(`${L.defaultPlayer} ${room.players.length + 1}`, "", "living", "", 0, room.players, room.tone)); renderGame(); await saveRoom(room); }
     async function sendRadioSignal(pid) { const p = room.players.find(x => x.id === pid); if (!p || p.signalUsed) return; p.signalUsed = true; room.eventsLog.push({ type: "signal", name: p.name, sigIdx: 0 }); renderGame(); await saveRoom(room); }
     async function toggleTrait(pid, traitKey) {
       if (!canTogglePlayerTraits(pid)) return;
       const p = room.players.find(x => x.id === pid);
       if (!p) return;
-      p.traits = buildLocalizedTraits(p.keys || {}, p.traits);
+      p.traits = buildLocalizedTraits(p.keys || {}, p.traits, room.tone);
       const tr = p.traits.find(x => x.key === traitKey);
       if (!tr) return;
       tr.hide = !tr.hide;
@@ -2410,11 +2576,11 @@
     }
     async function vote(pid, d) { const p = room.players.find(x => x.id === pid); if (!p || p.out) return; p.votes = Math.max(0, p.votes + d); renderGame(); await saveRoom(room); }
     async function kickLeader() {
-      const L = t(), alive = room.players.filter(p => !p.out), max = Math.max(0, ...alive.map(p => p.votes)), msg = document.getElementById("kickMsg");
+      const L = t(), pool = getTonePool(room.tone || "MIX", L), alive = room.players.filter(p => !p.out), max = Math.max(0, ...alive.map(p => p.votes)), msg = document.getElementById("kickMsg");
       if (!max) return (msg.textContent = L.needVotes);
       const top = alive.filter(p => p.votes === max); if (top.length > 1) return (msg.textContent = L.tieMsg);
-      const kicked = top[0]; kicked.out = true; kicked.exitEventIdx = 0; room.lastKickedId = kicked.id; room.players.forEach(p => p.votes = 0); room.round += 1;
-      room.eventsLog.push({ type: "kicked", round: room.round - 1, name: kicked.name, fateIdx: 0 }); msg.textContent = L.kickedMsg(kicked.name); renderGame(); await saveRoom(room);
+      const kicked = top[0]; kicked.out = true; kicked.exitEventIdx = randIdx(pool.exitEvents.length); room.lastKickedId = kicked.id; room.players.forEach(p => p.votes = 0); room.round += 1;
+      room.eventsLog.push({ type: "kicked", round: room.round - 1, name: kicked.name, fateIdx: kicked.exitEventIdx }); msg.textContent = L.kickedMsg(kicked.name); renderGame(); await saveRoom(room);
     }
     async function undoLastKick() { const p = room.players.find(x => x.id === room.lastKickedId); if (!p) return; p.out = false; room.lastKickedId = null; renderGame(); await saveRoom(room); }
     function renderGame() {
@@ -2422,7 +2588,7 @@
       const L = t(), isPro = room.mode === "PRO";
       renderProfileUI(); renderRoundEvent(); renderWhisperChat(); renderBunkerMap(); renderScenarioAndBunker(); renderLobby();
       document.getElementById("cardsView").innerHTML = room.players.map(p => {
-        const localizedTraits = buildLocalizedTraits(p.keys || {}, p.traits);
+        const localizedTraits = buildLocalizedTraits(p.keys || {}, p.traits, room.tone);
         p.traits = localizedTraits;
         const traits = localizedTraits.filter(tr => isPro || !tr.proOnly);
         const isMine = p.id === myPlayerId;
