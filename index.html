@@ -557,6 +557,13 @@
       align-items: center;
       gap: 6px;
     }
+    .room-code-mini {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
     .room-name { font-size: 13px; font-weight: 700; }
     .st-pill {
       font-family: var(--mono);
@@ -585,6 +592,141 @@
       background: rgba(16, 23, 19, 0.9);
       border: 1px solid var(--border);
       color: var(--text);
+    }
+
+    /* DELUXE квадратный чертёж-карта */
+    .deluxe-blueprint .map-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 440px) {
+      .deluxe-blueprint .map-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .deluxe-blueprint .room-tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      border-style: dashed;
+      padding: 8px;
+      justify-content: space-between;
+      background:
+        linear-gradient(to right, rgba(239, 68, 68, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(239, 68, 68, 0.08) 1px, transparent 1px),
+        var(--panel);
+      background-size: 14px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .deluxe-blueprint .room-tile .room-code-mini {
+      color: #fca5a5;
+    }
+    .deluxe-blueprint .room-tile .room-proto-icon {
+      font-size: 20px;
+      line-height: 1;
+      text-align: center;
+      filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.28));
+    }
+    .deluxe-blueprint .room-tile .room-name {
+      font-size: 11px;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .deluxe-blueprint .room-tile .room-desc {
+      display: none;
+    }
+    .deluxe-blueprint .room-tile .room-occupants {
+      justify-content: center;
+      max-height: 36px;
+      overflow: hidden;
+    }
+    .deluxe-blueprint .room-tile .occ-tag {
+      font-size: 9px;
+      padding: 1px 5px;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .deluxe-flag {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 800;
+      text-align: center;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    /* Моделька симптомов игрока (DELUXE) */
+    .symptom-model-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(239, 68, 68, 0.45);
+      background:
+        linear-gradient(to right, rgba(239, 68, 68, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(239, 68, 68, 0.06) 1px, transparent 1px),
+        var(--panel);
+      background-size: 12px 12px;
+      margin-bottom: 10px;
+    }
+    .body-model {
+      width: 64px;
+      height: 92px;
+      flex-shrink: 0;
+    }
+    .body-model .zone {
+      fill: rgba(124, 148, 133, 0.22);
+      stroke: rgba(124, 148, 133, 0.55);
+      stroke-width: 1.5;
+      transition: fill 0.2s ease, stroke 0.2s ease;
+    }
+    .body-model .zone.active {
+      fill: rgba(239, 68, 68, 0.36);
+      stroke: #ef4444;
+      stroke-width: 2;
+      filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.55));
+    }
+    .symptom-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .symptom-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #fca5a5;
+      margin-bottom: 5px;
+    }
+    .symptom-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+    .symptom-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+    .symptom-tag.ok {
+      border-color: rgba(59, 227, 122, 0.45);
+      background: rgba(59, 227, 122, 0.12);
+      color: var(--green);
+    }
+    .symptom-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+      overflow-wrap: anywhere;
     }
 
     .player-box {
@@ -1141,7 +1283,7 @@
         <p class="lbl" id="whisperStatusMsg" style="margin-top: 8px;"></p>
       </div>
 
-      <div class="card">
+      <div class="card" id="bunkerMapCard">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
           <h3 id="t_map_title">Карта бункера</h3>
           <span class="lbl" id="t_map_hint">Клик по комнате — переезд / статус</span>
@@ -1258,6 +1400,15 @@
     const APP_ICON_FILE = "./1774969715003.png";
     const XP_PER_LEVEL = 250;
 
+    const DELUXE_ROOM_META = {
+      airlock:  { code: "S-01", icon: "🚪" },
+      reactor:  { code: "S-02", icon: "☢️" },
+      hydro:    { code: "S-03", icon: "🌿" },
+      med:      { code: "S-04", icon: "🩺" },
+      living:   { code: "S-05", icon: "🛏️" },
+      workshop: { code: "S-06", icon: "🛠️" }
+    };
+
     const RANKS = [
       { minXp: 0,    maxXp: 2000,  it: "Cavia sacrificabile",       ru: "Расходный подопытный",    color: "#7c9485", emoji: "🧪" },
       { minXp: 2001, maxXp: 4000,  it: "Rifiuto radioattivo",        ru: "Радиоактивный отход",     color: "#3be37a", emoji: "☢️" },
@@ -1348,6 +1499,7 @@
       document.body.classList.toggle("deluxe-mode", isDel);
       document.getElementById("screen-create")?.classList.toggle("deluxe-theme", isDel);
       document.getElementById("screen-lobby")?.classList.toggle("deluxe-theme", isDel);
+      document.getElementById("bunkerMapCard")?.classList.toggle("deluxe-blueprint", isDel);
     }
 
     const I18N = {
@@ -1412,6 +1564,12 @@
         legOk: "● Безопасно", legRepair: "● Нужен ремонт", legHazard: "● Опасно",
         modeMove: "Режим: Переезд", modeStatus: "Режим: Статус",
         statusLabel: { ok: "БЕЗОПАСНО", repair: "РЕМОНТ", hazard: "ОПАСНО" },
+        deluxeFlagHazard: "АВАРИЯ", deluxeFlagRepair: "БЛОК",
+        symptomTitle: "МОДЕЛЬ СИМПТОМОВ (DELUXE)",
+        symptomNormTag: "NORM",
+        symptomNormDesc: "Открытых симптомов и зависимостей нет.",
+        symptomHiddenNote: "Учитываются открытые параметры анкеты (для своей — все).",
+        symptomZoneLabels: { head: "Голова", chest: "Лёгкие", arms: "Руки", legs: "Ноги" },
         bunkerRooms: [
           { id: "airlock", name: "Гермошлюз", desc: "Входной контур и датчики радиации." },
           { id: "reactor", name: "Реакторная", desc: "Энергия и охлаждение отсеков." },
@@ -1593,6 +1751,12 @@
         legOk: "● Sicuro", legRepair: "● Riparazione", legHazard: "● Pericolo",
         modeMove: "Modalità: Sposta", modeStatus: "Modalità: Stato",
         statusLabel: { ok: "SICURO", repair: "RIPARAZIONE", hazard: "PERICOLO" },
+        deluxeFlagHazard: "AVARIA", deluxeFlagRepair: "BLOCCO",
+        symptomTitle: "MODELLO SINTOMI (DELUXE)",
+        symptomNormTag: "NORM",
+        symptomNormDesc: "Nessun sintomo o dipendenza visibile.",
+        symptomHiddenNote: "Basato sui tratti aperti (tutti per la tua scheda).",
+        symptomZoneLabels: { head: "Testa", chest: "Polmoni", arms: "Braccia", legs: "Gambe" },
         bunkerRooms: [
           { id: "airlock", name: "Camera stagna", desc: "Accesso esterno e sensori." },
           { id: "reactor", name: "Reattore", desc: "Energia e raffreddamento." },
@@ -1691,6 +1855,65 @@
         radioSignals: m(s.radioSignals, f.radioSignals, L.radioSignals),
         backstoryTemplates: m(s.backstoryTemplates, f.backstoryTemplates, L.backstoryTemplates)
       };
+    }
+
+    function getPlayerSymptomZones(traits = [], isMine = false) {
+      const L = t();
+      const pick = (key) => {
+        const tr = (traits || []).find(x => x.key === key);
+        if (!tr) return "";
+        if (!isMine && tr.hide) return "";
+        return String(tr.v || "");
+      };
+      const healthVal = pick("health");
+      const addictionVal = pick("addiction");
+      const text = `${healthVal} ${addictionVal}`.toLowerCase();
+      const zones = { head: false, chest: false, arms: false, legs: false, keys: [] };
+
+      if (/контуз|слух|похмел|кофеин|мигр|сон|экран|scherm|caffe|testa|sborn|близорукост/.test(text)) {
+        zones.head = true; zones.keys.push("head");
+      }
+      if (/бронх|ребр|дыхан|никотин|вейп|алко|fumo|polm|respir|nicot|alcol/.test(text)) {
+        zones.chest = true; zones.keys.push("chest");
+      }
+      if (/тремор|рук|свар|травм|мани|trem|mani|ferita/.test(text)) {
+        zones.arms = true; zones.keys.push("arms");
+      }
+      if (/вынослив|колен|спин|ног|gambe|schien|stanc|affatic/.test(text)) {
+        zones.legs = true; zones.keys.push("legs");
+      }
+      const summaryParts = [healthVal, addictionVal].filter(Boolean);
+      return {
+        ...zones,
+        labels: zones.keys.map(k => L.symptomZoneLabels?.[k] || k.toUpperCase()),
+        summary: summaryParts.join(" • ") || L.symptomNormDesc
+      };
+    }
+
+    function renderSymptomModelHtml(traits = [], isMine = false) {
+      const L = t();
+      const z = getPlayerSymptomZones(traits, isMine);
+      const tagsHtml = z.labels.length
+        ? z.labels.map(lbl => `<span class="symptom-tag">${lbl}</span>`).join("")
+        : `<span class="symptom-tag ok">${L.symptomNormTag}</span>`;
+      return `
+        <div class="symptom-model-card">
+          <svg class="body-model" viewBox="0 0 80 120" aria-hidden="true">
+            <circle cx="40" cy="18" r="11" class="zone ${z.head ? "active" : ""}" />
+            <rect x="26" y="32" width="28" height="34" rx="8" class="zone ${z.chest ? "active" : ""}" />
+            <rect x="11" y="34" width="11" height="36" rx="5" class="zone ${z.arms ? "active" : ""}" />
+            <rect x="58" y="34" width="11" height="36" rx="5" class="zone ${z.arms ? "active" : ""}" />
+            <rect x="27" y="70" width="11" height="42" rx="5" class="zone ${z.legs ? "active" : ""}" />
+            <rect x="42" y="70" width="11" height="42" rx="5" class="zone ${z.legs ? "active" : ""}" />
+          </svg>
+          <div class="symptom-info">
+            <div class="symptom-title">${L.symptomTitle}</div>
+            <div class="symptom-tags">${tagsHtml}</div>
+            <div class="symptom-sub">${z.summary}</div>
+            <div class="symptom-sub" style="margin-top:2px; opacity:0.8;">${L.symptomHiddenNote}</div>
+          </div>
+        </div>
+      `;
     }
 
     function getBunkerLobbyMetrics(playersCount, L) {
@@ -2288,11 +2511,30 @@
     }
     function renderBunkerMap() {
       if (!room) return;
-      const L = t(), alive = (room.players || []).filter(p => !p.out), select = document.getElementById("mapPlayerSelect");
+      const L = t(), isDel = isDeluxeMode(room.mode), alive = (room.players || []).filter(p => !p.out), select = document.getElementById("mapPlayerSelect");
+      document.getElementById("bunkerMapCard")?.classList.toggle("deluxe-blueprint", isDel);
       if (select) select.innerHTML = alive.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
       document.getElementById("bunkerMapView").innerHTML = L.bunkerRooms.map(rm => {
         const st = room.roomMap[rm.id] || "ok", occupants = alive.filter(p => p.roomId === rm.id);
-        return `<div class="room-tile st-${st}" onclick="handleRoomTileClick('${rm.id}')"><div class="room-top"><span class="room-name">${rm.name}</span><span class="st-pill">${L.statusLabel[st]}</span></div><div class="room-desc">${rm.desc}</div><div class="room-occupants">${occupants.map(o => `<span class="occ-tag">${o.name}</span>`).join("")}</div></div>`;
+        const meta = DELUXE_ROOM_META[rm.id] || { code: "S-00", icon: "▣" };
+        const flagHtml = isDel && st === "hazard"
+          ? `<div class="deluxe-flag">${L.deluxeFlagHazard}</div>`
+          : isDel && st === "repair"
+            ? `<div class="deluxe-flag">${L.deluxeFlagRepair}</div>`
+            : "";
+        return `
+          <div class="room-tile st-${st}" onclick="handleRoomTileClick('${rm.id}')">
+            <div class="room-top">
+              <span class="room-code-mini">${isDel ? meta.code : ""}</span>
+              <span class="st-pill">${L.statusLabel[st]}</span>
+            </div>
+            ${isDel ? `<div class="room-proto-icon" aria-hidden="true">${meta.icon}</div>` : ""}
+            <div class="room-name">${rm.name}</div>
+            ${flagHtml}
+            <div class="room-desc">${rm.desc}</div>
+            <div class="room-occupants">${occupants.map(o => `<span class="occ-tag">${o.name}</span>`).join("")}</div>
+          </div>
+        `;
       }).join("");
     }
     async function createRoom() {
@@ -2400,7 +2642,8 @@
         const delBadge = isDel ? `<span class="deluxe-tag">DELUXE</span>` : "";
         const avatarHtml = p.avatarDataUrl ? `<img class="mini-avatar" src="${p.avatarDataUrl}" alt="${p.name}" />` : "";
         const rk = getRankInfo(p.xp || 0);
-        return `<div class="player-box ${isMine ? "mine-box" : ""} ${p.out ? "out-box" : ""}"><div class="player-head"><div class="player-title">${avatarHtml}<strong>${p.name} ${p.out ? "✕" : ""}</strong>${renderRankBadgeHtml(rk, rk.title, "sm")}</div><div class="player-head-meta">${delBadge}${badge}<span class="lbl">${traits.length} ${L.paramsCount}</span></div></div>${traits.map((tr) => `<div class="trait-row ${tr.hide ? "hidden" : ""} ${tr.special ? "special" : ""} ${tr.deluxeOnly ? "deluxe-only" : ""} ${tr.story ? "story" : ""} ${canEdit ? "" : "readonly-trait"}" ${canEdit ? `onclick="toggleTrait('${p.id}', '${tr.key}')"` : ""}><span class="lbl">${tr.k}</span><span class="val">${tr.v}</span></div>`).join("")}</div>`;
+        const symptomHtml = isDel ? renderSymptomModelHtml(localizedTraits, isMine || canEdit) : "";
+        return `<div class="player-box ${isMine ? "mine-box" : ""} ${p.out ? "out-box" : ""}"><div class="player-head"><div class="player-title">${avatarHtml}<strong>${p.name} ${p.out ? "✕" : ""}</strong>${renderRankBadgeHtml(rk, rk.title, "sm")}</div><div class="player-head-meta">${delBadge}${badge}<span class="lbl">${traits.length} ${L.paramsCount}</span></div></div>${symptomHtml}${traits.map((tr) => `<div class="trait-row ${tr.hide ? "hidden" : ""} ${tr.special ? "special" : ""} ${tr.deluxeOnly ? "deluxe-only" : ""} ${tr.story ? "story" : ""} ${canEdit ? "" : "readonly-trait"}" ${canEdit ? `onclick="toggleTrait('${p.id}', '${tr.key}')"` : ""}><span class="lbl">${tr.k}</span><span class="val">${tr.v}</span></div>`).join("")}</div>`;
       }).join("");
       document.getElementById("voteView").innerHTML = room.players.map(p => `<div class="vote-line"><span>${p.name}</span><div style="display:flex;gap:6px;align-items:center;"><button class="mini-btn" onclick="vote('${p.id}',-1)">−</button><strong>${p.votes}</strong><button class="mini-btn ok" onclick="vote('${p.id}',1)">+</button></div></div>`).join("");
       document.getElementById("undoKickBtn").style.display = (isPro || isDel) && room.lastKickedId ? "block" : "none";
