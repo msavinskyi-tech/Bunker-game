@@ -821,6 +821,7 @@
     .trait-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 10px;
       padding: 9px 12px;
       border-radius: 10px;
@@ -834,11 +835,51 @@
     .trait-row.readonly-trait {
       cursor: default;
     }
-    .trait-row.story { flex-direction: column; gap: 5px; }
+    .trait-row.story { flex-direction: column; align-items: stretch; gap: 5px; }
     .trait-row.story .val { text-align: left; line-height: 1.45; font-weight: 500; }
     .trait-row.special { border-color: rgba(234, 179, 8, 0.45); background: rgba(234, 179, 8, 0.06); }
     .trait-row.deluxe-only { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.08); }
-    .trait-row.hidden .val { filter: blur(6px); opacity: 0.5; }
+    .trait-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+    }
+    .trait-row.story .trait-main {
+      flex-direction: column;
+      gap: 4px;
+    }
+    .trait-side {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .trait-vis-badge {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .trait-vis-badge.open {
+      color: var(--green);
+      border-color: rgba(59, 227, 122, 0.45);
+      background: rgba(59, 227, 122, 0.1);
+    }
+    .trait-vis-badge.secret {
+      color: var(--amber);
+      border-color: rgba(234, 179, 8, 0.45);
+      background: rgba(234, 179, 8, 0.1);
+    }
+    .trait-row.masked-other .val {
+      font-family: var(--mono);
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
     .lbl { font-family: var(--mono); font-size: 11px; color: var(--muted); flex-shrink: 0; }
     .val { font-weight: 600; text-align: right; }
     .vote-line {
@@ -1595,13 +1636,15 @@
         offlineTag: "ОФЛАЙН", readyTag: "ГОТОВ", onlineTag: "В СЕТИ", waitingPlayers: "Ожидание игроков...",
         timerLbl: "ТАЙМЕР ОБСУЖДЕНИЯ", start: "Старт", pause: "Пауза", reset: "Сброс",
         cardsTitle: "Анкеты игроков", addPlayer: "+ Игрок",
-        cardsHint: "Открывать и скрывать параметры можешь только ты в своей анкете.",
+        cardsHint: "В своей анкете видны все параметры и можно раскрывать/скрывать их по клику. У других скрытое показано как ••••.",
         myCardTag: "ТВОЯ АНКЕТА", readOnlyTag: "ТОЛЬКО ПРОСМОТР", paramsCount: "параметров",
+        traitOpenBadge: "ОТКРЫТО", traitSecretBadge: "СКРЫТО", traitMaskedValue: "••••",
         voteTitle: "Голосование", kickBtn: "Выгнать лидера", undoKick: "Откат",
         needVotes: "Сначала начисли голоса.", tieMsg: "Ничья — нужен переголос.", kickedMsg: (name) => `${name} выбывает.`,
         logRoomCreated: (name) => `Комната создана. Хост: ${name}.`,
         logGameStarted: (name) => `Хост ${name} запустил игру.`,
         logEventChanged: (r, title) => `Раунд ${r}: новое событие «${title}».`,
+        logReveal: (r, name, traitLabel) => `Раунд ${r}: ${name} раскрыл критерий «${traitLabel}».`,
         logKicked: (r, name, fate) => `Раунд ${r}: ${name} выбыл. Судьба: ${fate}`,
         logUndo: (name) => `Возвращён в бункер: ${name}.`,
         logSignal: (name, text) => `Сигнал извне от ${name}: «${text}»`,
@@ -1797,12 +1840,15 @@
         offlineTag: "OFFLINE", readyTag: "PRONTO", onlineTag: "ONLINE", waitingPlayers: "In attesa...",
         timerLbl: "TIMER", start: "Avvia", pause: "Pausa", reset: "Reset",
         cardsTitle: "Schede giocatori", addPlayer: "+ Giocatore",
-        cardsHint: "Solo tu puoi mostrare o nascondere i parametri della tua scheda.",
+        cardsHint: "Nella tua scheda vedi tutto e puoi mostrare/nascondere i tratti. Negli altri il nascosto è ••••.",
         myCardTag: "LA TUA SCHEDA", readOnlyTag: "SOLA LETTURA", paramsCount: "parametri",
+        traitOpenBadge: "APERTO", traitSecretBadge: "NASCOSTO", traitMaskedValue: "••••",
         voteTitle: "Votazione", kickBtn: "Espelli leader", undoKick: "Annulla",
         needVotes: "Assegna prima dei voti.", tieMsg: "Pareggio.", kickedMsg: (name) => `${name} espulso.`,
         logRoomCreated: (name) => `Stanza creata: ${name}.`, logGameStarted: (name) => `L'host ${name} ha avviato la partita.`,
-        logEventChanged: (r, title) => `Turno ${r}: ${title}.`, logKicked: (r, name, fate) => `Turno ${r}: ${name} eliminato. ${fate}`,
+        logEventChanged: (r, title) => `Turno ${r}: ${title}.`,
+        logReveal: (r, name, traitLabel) => `Turno ${r}: ${name} ha rivelato «${traitLabel}».`,
+        logKicked: (r, name, fate) => `Turno ${r}: ${name} eliminato. ${fate}`,
         logUndo: (name) => `Riammesso: ${name}.`, logSignal: (name, text) => `Segnale da ${name}: «${text}»`,
         logReroll: (name) => `Reroll: ${name}.`, logMove: (name, roomName) => `${name} → ${roomName}.`,
         logRoomStatus: (roomName, stLabel) => `${roomName}: ${stLabel}.`, logEpilogue: (years, score) => `Epilogo (${years} anni, ${score}%).`,
@@ -1821,7 +1867,7 @@
           funny: [{ title: "Tostapane ribelli", desc: "Elettrodomestici in rivolta.", cause: "Bug IA.", outside: "Caos.", threat: "Briciole." }],
           mix: [{ title: "Tempesta solare", desc: "Blackout.", cause: "Eruzione.", outside: "Silenzio.", threat: "Batterie." }]
         },
-        bunkers: [{ name: "Bunker «Cedro-7»", summary: "Rifugio profondo.", capacity: "6–8", autonomy: "15 anni", systems: "Geotermia", supplies: "Razioni", flaw: "Perdita", rule: "Voto." }],
+        bunkers: [{ name: "Bункер «Cedro-7»", summary: "Rifugio profondo.", capacity: "6–8", autonomy: "15 anni", systems: "Geotermia", supplies: "Razioni", flaw: "Perdita", rule: "Voto." }],
         deluxeBunker: {
           name: "Capsula-04 (DELUXE)",
           summary: "Modulo d'emergenza minuscolo da 3–4 cuccette, niente sale extra.",
@@ -2292,6 +2338,7 @@
       if (entry.type === "created") return L.logRoomCreated(entry.name);
       if (entry.type === "started") return L.logGameStarted(entry.name);
       if (entry.type === "event") return L.logEventChanged(entry.round, pool.roundEvents[(entry.idx || 0) % pool.roundEvents.length].title);
+      if (entry.type === "reveal") return L.logReveal(entry.round || 1, entry.name, entry.traitLabel || L.traitLabels?.[entry.traitKey] || entry.traitKey || "");
       if (entry.type === "kicked") return L.logKicked(entry.round, entry.name, pool.exitEvents[(entry.fateIdx || 0) % pool.exitEvents.length]);
       if (entry.type === "undo") return L.logUndo(entry.name);
       if (entry.type === "signal") return L.logSignal(entry.name, pool.radioSignals[(entry.sigIdx || 0) % pool.radioSignals.length]);
@@ -2522,7 +2569,7 @@
         const live = byName.get(p.name), avatar = p.avatarDataUrl || live?.avatarDataUrl || "";
         const avatarHtml = avatar ? `<img class="mini-avatar" src="${avatar}" alt="${p.name}" />` : "";
         const rk = getRankInfo(p.xp ?? live?.xp ?? 0);
-        return `<div class="vote-line"><span class="player-title">${avatarHtml}<strong>${p.name}</strong>${p.id === room.hostId ? `<span class="host-tag">${L.hostTag}</span>` : ""}${renderRankBadgeHtml(rk, rk.title, "sm")}</span>${isPlayerReady(p) ? `<span class="badge-ok">${L.readyTag}</span>` : `<span class="badge-wait">${L.waitingPlayers}</span>`}</div>`;
+        return `<div class="vote-line"><span class="player-title">${avatarHtml}<strong>${p.name}</strong>${p.id === room?.hostId ? `<span class="host-tag">${L.hostTag}</span>` : ""}${renderRankBadgeHtml(rk, rk.title, "sm")}</span>${isPlayerReady(p) ? `<span class="badge-ok">${L.readyTag}</span>` : `<span class="badge-wait">${L.waitingPlayers}</span>`}</div>`;
       }).join("") || `<div class="lbl">${L.waitingPlayers}</div>`;
     }
     async function startGameFromLobby() {
@@ -2543,7 +2590,7 @@
         .subscribe(async (s) => { if (s === "SUBSCRIBED") await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: profile.avatarDataUrl, xp: profile.xp }); });
     }
     async function toggleReady() {
-      const L = t(), profile = loadProfile();
+      const L = t();
       myReady = !myReady;
       if (room && myPlayerId) { room.readyById = room.readyById || {}; room.readyById[myPlayerId] = myReady; }
       document.getElementById("readyBtn").textContent = myReady ? L.notReady : L.ready;
@@ -2670,7 +2717,17 @@
       p.traits = buildLocalizedTraits(p.keys || {}, p.traits, room.tone);
       const tr = p.traits.find(x => x.key === traitKey);
       if (!tr) return;
-      tr.hide = !tr.hide;
+      const wasHidden = Boolean(tr.hide);
+      tr.hide = !wasHidden;
+      if (wasHidden) {
+        room.eventsLog.push({
+          type: "reveal",
+          round: room.round || 1,
+          name: p.name,
+          traitKey: tr.key,
+          traitLabel: tr.k || t().traitLabels?.[tr.key] || tr.key
+        });
+      }
       renderGame(); await saveRoom(room);
     }
     async function vote(pid, d) { const p = room.players.find(x => x.id === pid); if (!p || p.out) return; p.votes = Math.max(0, p.votes + d); renderGame(); await saveRoom(room); }
@@ -2703,7 +2760,38 @@
         const avatarHtml = p.avatarDataUrl ? `<img class="mini-avatar" src="${p.avatarDataUrl}" alt="${p.name}" />` : "";
         const rk = getRankInfo(p.xp || 0);
         const symptomHtml = isDel ? renderSymptomModelHtml(localizedTraits, isMine || canEdit) : "";
-        return `<div class="player-box ${isMine ? "mine-box" : ""} ${p.out ? "out-box" : ""}"><div class="player-head"><div class="player-title">${avatarHtml}<strong>${p.name} ${p.out ? "✕" : ""}</strong>${renderRankBadgeHtml(rk, rk.title, "sm")}</div><div class="player-head-meta">${delBadge}${badge}<span class="lbl">${traits.length} ${L.paramsCount}</span></div></div>${symptomHtml}${traits.map((tr) => `<div class="trait-row ${tr.hide ? "hidden" : ""} ${tr.special ? "special" : ""} ${tr.deluxeOnly ? "deluxe-only" : ""} ${tr.story ? "story" : ""} ${canEdit ? "" : "readonly-trait"}" ${canEdit ? `onclick="toggleTrait('${p.id}', '${tr.key}')"` : ""}><span class="lbl">${tr.k}</span><span class="val">${tr.v}</span></div>`).join("")}</div>`;
+        return `
+          <div class="player-box ${isMine ? "mine-box" : ""} ${p.out ? "out-box" : ""}">
+            <div class="player-head">
+              <div class="player-title">${avatarHtml}<strong>${p.name} ${p.out ? "✕" : ""}</strong>${renderRankBadgeHtml(rk, rk.title, "sm")}</div>
+              <div class="player-head-meta">${delBadge}${badge}<span class="lbl">${traits.length} ${L.paramsCount}</span></div>
+            </div>
+            ${symptomHtml}
+            ${traits.map((tr) => {
+              const isHidden = Boolean(tr.hide);
+              const showValue = canEdit || !isHidden;
+              const valText = showValue ? tr.v : L.traitMaskedValue;
+              const visBadge = `<span class="trait-vis-badge ${isHidden ? "secret" : "open"}">${isHidden ? L.traitSecretBadge : L.traitOpenBadge}</span>`;
+              const rowClasses = [
+                "trait-row",
+                tr.special ? "special" : "",
+                tr.deluxeOnly ? "deluxe-only" : "",
+                tr.story ? "story" : "",
+                canEdit ? "" : "readonly-trait",
+                (!canEdit && isHidden) ? "masked-other" : ""
+              ].filter(Boolean).join(" ");
+              return `
+                <div class="${rowClasses}" ${canEdit ? `onclick="toggleTrait('${p.id}', '${tr.key}')"` : ""}>
+                  <div class="trait-main">
+                    <span class="lbl">${tr.k}</span>
+                    <div class="trait-side">${visBadge}</div>
+                  </div>
+                  <span class="val">${valText}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
       }).join("");
       document.getElementById("voteView").innerHTML = room.players.map(p => `<div class="vote-line"><span>${p.name}</span><div style="display:flex;gap:6px;align-items:center;"><button class="mini-btn" onclick="vote('${p.id}',-1)">−</button><strong>${p.votes}</strong><button class="mini-btn ok" onclick="vote('${p.id}',1)">+</button></div></div>`).join("");
       document.getElementById("undoKickBtn").style.display = (isPro || isDel) && room.lastKickedId ? "block" : "none";
