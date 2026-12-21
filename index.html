@@ -1,2661 +1,1025 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>BUNKER — Система выживания</title>
-  <meta name="theme-color" content="#050706" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="BUNKER" />
-  <link id="faviconLink" rel="icon" type="image/png" href="./1774969715003.png" />
-  <link id="appleIconLink" rel="apple-touch-icon" href="./1774969715003.png" />
-  <style>
-    :root {
-      --bg: #050706;
-      --panel: #0c110e;
-      --card: #101713;
-      --border: #1d2e24;
-      --text: #e8f5ec;
-      --muted: #7c9485;
-      --green: #3be37a;
-      --green-dark: #072614;
-      --amber: #eab308;
-      --danger: #ef4444;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background:
-        radial-gradient(circle at 50% 8%, rgba(59, 227, 122, 0.14), transparent 48%),
-        var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-      min-height: 100vh;
-      padding: 16px;
-      padding-bottom: 56px;
-    }
-    .wrap { max-width: 560px; margin: 0 auto; }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      gap: 8px;
-    }
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .brand-mini {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 0.12em;
-      overflow-wrap: anywhere;
-    }
-    .xp-pill {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 7px 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(234, 179, 8, 0.45);
-      background: rgba(234, 179, 8, 0.08);
-      color: var(--amber);
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .pill-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .pill-btn.lang-btn {
-      font-family: var(--mono);
-      font-weight: 700;
-      border-color: rgba(59, 227, 122, 0.45);
-      color: var(--green);
-    }
-    .pill-btn.amber-btn {
-      border-color: rgba(234, 179, 8, 0.55);
-      color: var(--amber);
-    }
-    .screen { display: none; }
-    .screen.active { display: block; }
-    #screen-game.active { overscroll-behavior-y: contain; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BUNKER // Апгрейд-пакет</title>
+<style>
+  :root {
+    --bg: #070a09;
+    --panel: #0e1412;
+    --panel-2: #141d19;
+    --line: #23332c;
+    --text: #dce8e2;
+    --muted: #7f968b;
+    --accent: #38d989;
+    --accent-dim: rgba(56, 217, 137, 0.14);
+    --warn: #f5b942;
+    --danger: #ef4444;
+    --radius: 14px;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
 
-    /* Hero */
-    .hero { text-align: center; padding: 20px 8px 24px; }
-    .brand-logo-wrap {
-      position: relative;
-      width: 120px;
-      height: 120px;
-      margin: 0 auto 14px;
-      border-radius: 26px;
-      overflow: hidden;
-      border: 1px solid rgba(234, 179, 8, 0.65);
-      box-shadow:
-        0 0 28px rgba(234, 179, 8, 0.18),
-        0 0 38px rgba(59, 227, 122, 0.16);
-      background: radial-gradient(circle at 50% 35%, #18201b, var(--panel));
-      display: grid;
-      place-items: center;
-    }
-    .brand-logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      position: relative;
-      z-index: 2;
-      filter: contrast(1.05) saturate(1.06);
-    }
-    .brand-logo-fallback {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      font-size: 40px;
-      color: var(--amber);
-      z-index: 1;
-    }
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(16, 23, 19, 0.9);
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      color: var(--muted);
-      margin-bottom: 18px;
-    }
-    .dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--green); box-shadow: 0 0 10px var(--green);
-    }
-    .hero h1 {
-      font-size: 52px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      color: var(--green);
-      text-shadow: 0 0 28px rgba(59, 227, 122, 0.35);
-      margin-bottom: 14px;
-    }
-    .hero p {
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 14px;
-      max-width: 360px;
-      margin: 0 auto 28px;
-    }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at 50% 0%, #111d18 0%, var(--bg) 65%);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .card.event-card {
-      border-color: rgba(234, 179, 8, 0.45);
-      background: linear-gradient(180deg, rgba(234, 179, 8, 0.07), var(--card) 55%);
-    }
-    .card.epilogue-card {
-      border-color: rgba(59, 227, 122, 0.45);
-      background: linear-gradient(180deg, rgba(59, 227, 122, 0.08), var(--card) 55%);
-    }
-    .card.profile-card {
-      border-color: rgba(234, 179, 8, 0.45);
-      background: linear-gradient(180deg, rgba(234, 179, 8, 0.06), var(--card) 60%);
-    }
-    .profile-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .avatar-box {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      border: 1px solid rgba(234, 179, 8, 0.55);
-      background: var(--panel);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      flex-shrink: 0;
-      font-family: var(--mono);
-      font-weight: 800;
-      font-size: 20px;
-      color: var(--amber);
-    }
-    .avatar-box.lg {
-      width: 96px;
-      height: 96px;
-      border-radius: 24px;
-      font-size: 30px;
-    }
-    .avatar-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .profile-info { flex: 1; min-width: 0; }
-    .profile-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
-    }
-    .profile-name {
-      font-size: 17px;
-      font-weight: 800;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .lvl-chip {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(59, 227, 122, 0.45);
-      color: var(--green);
-      background: rgba(59, 227, 122, 0.08);
-      white-space: nowrap;
-    }
-    .rank-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      max-width: 100%;
-    }
-    .rank-chip {
-      font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(234, 179, 8, 0.45);
-      color: var(--amber);
-      background: rgba(234, 179, 8, 0.08);
-      white-space: nowrap;
-    }
-    .rank-emoji {
-      font-size: 20px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-    .xp-bar {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      overflow: hidden;
-      margin: 6px 0;
-    }
-    .xp-bar > i {
-      display: block;
-      height: 100%;
-      background: linear-gradient(90deg, var(--green), var(--amber));
-      transition: width 0.25s ease;
-    }
-    .profile-sub {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--muted);
-      flex-wrap: wrap;
-    }
-    .profile-editor-head {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 14px;
-    }
-    .file-hidden { display: none; }
+  /* Фоновый canvas с пылью/спорами */
+  #dustCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
 
-    .dossier-grid {
-      display: grid;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .dossier-box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      overflow-wrap: anywhere;
-    }
-    .dossier-box .lbl {
-      display: block;
-      margin-bottom: 4px;
-    }
-    .dossier-box p {
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--text);
-    }
-    .bunker-meta {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .feature { display: flex; gap: 14px; align-items: flex-start; }
-    .icon-box {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: rgba(59, 227, 122, 0.1);
-      border: 1px solid rgba(59, 227, 122, 0.25);
-      display: grid; place-items: center;
-      color: var(--green); font-size: 18px; flex-shrink: 0;
-    }
-    .feature h3 { font-size: 16px; margin-bottom: 4px; }
-    .feature p { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.5; }
+  /* Гермошлюз */
+  .airlock {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  .airlock.open { opacity: 0; }
+  .airlock-door {
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 18px),
+      linear-gradient(180deg, #16201c 0%, #0b100e 100%);
+    border: 1px solid #2b3f36;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: inset 0 0 80px rgba(0,0,0,0.85);
+  }
+  .airlock-door.left { border-right: 3px solid var(--accent); }
+  .airlock-door.right { border-left: 3px solid var(--accent); }
+  .airlock.open .airlock-door.left { transform: translateX(-100%); }
+  .airlock.open .airlock-door.right { transform: translateX(100%); }
+  .airlock-badge {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.24em;
+    color: var(--accent);
+    padding: 10px 18px;
+    border: 1px solid rgba(56, 217, 137, 0.4);
+    border-radius: 999px;
+    background: rgba(7, 10, 9, 0.85);
+  }
 
-    .mono-tag {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      color: var(--green);
-      text-align: center;
-      margin-bottom: 8px;
-    }
-    .section-title {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      color: var(--muted);
-      text-transform: uppercase;
-      margin: 18px 0 8px;
-    }
-    input, select {
-      width: 100%;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 14px;
-      outline: none;
-    }
-    input:focus, select:focus { border-color: var(--green); }
-    .code-input {
-      text-align: center;
-      font-family: var(--mono);
-      font-size: 18px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-    }
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 18px 64px;
+  }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(14, 20, 18, 0.92);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 18px;
+  }
 
-    .choice {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 8px;
-      text-align: center;
-      cursor: pointer;
-      color: var(--text);
-      overflow-wrap: anywhere;
-    }
-    .choice.active-green {
-      border-color: var(--green);
-      background: rgba(59, 227, 122, 0.1);
-      box-shadow: 0 0 0 1px rgba(59, 227, 122, 0.25);
-    }
-    .choice.active-amber {
-      border-color: var(--amber);
-      background: rgba(234, 179, 8, 0.1);
-    }
-    .choice strong { display: block; font-size: 14px; }
-    .choice span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .choice.left { text-align: left; padding: 14px; }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
 
-    .btn {
-      width: 100%;
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 1px solid transparent;
-      font-weight: 800;
-      font-size: 14px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-    .btn-primary { background: var(--green); color: var(--green-dark); }
-    .btn-outline {
-      background: rgba(16, 23, 19, 0.85);
-      color: var(--green);
-      border-color: rgba(59, 227, 122, 0.55);
-    }
-    .btn-ghost {
-      background: var(--card);
-      color: var(--muted);
-      border-color: var(--border);
-    }
-    .stack { display: grid; gap: 10px; margin-top: 14px; }
+  /* Дышащий ореол вокруг эмблемы/щита */
+  .shield-glow {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    isolation: isolate;
+    flex-shrink: 0;
+  }
+  .shield-glow::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 217, 137, 0.42) 0%, rgba(56, 217, 137, 0.12) 48%, transparent 74%);
+    filter: blur(9px);
+    z-index: -1;
+    pointer-events: none;
+    animation: bunkerBreathe 5.5s ease-in-out infinite, bunkerFlicker 11s linear infinite;
+  }
 
-    .room-code {
-      font-family: var(--mono);
-      font-size: 22px;
-      color: var(--green);
-      letter-spacing: 0.16em;
-      text-align: center;
-      padding: 10px;
-      background: var(--panel);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      margin-bottom: 10px;
-    }
-    .timer {
-      font-family: var(--mono);
-      font-size: 34px;
-      font-weight: 800;
-      text-align: center;
-      color: var(--green);
-      margin: 8px 0 12px;
-    }
+  @keyframes bunkerBreathe {
+    0%, 100% { transform: scale(0.92); opacity: 0.65; }
+    50%      { transform: scale(1.12); opacity: 1; }
+  }
 
-    /* Карта бункера */
-    .map-toolbar {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .map-legend {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-      font-family: var(--mono);
-      font-size: 10px;
-    }
-    .legend-chip {
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-    }
-    .map-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .room-tile {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      cursor: pointer;
-      overflow-wrap: anywhere;
-    }
-    .room-tile.st-ok { border-color: rgba(59, 227, 122, 0.45); background: rgba(59, 227, 122, 0.06); }
-    .room-tile.st-repair { border-color: rgba(234, 179, 8, 0.55); background: rgba(234, 179, 8, 0.08); }
-    .room-tile.st-hazard { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.09); }
-    .room-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-    .room-name { font-size: 13px; font-weight: 700; }
-    .st-pill {
-      font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      white-space: nowrap;
-    }
-    .st-ok .st-pill { color: var(--green); border-color: rgba(59, 227, 122, 0.4); }
-    .st-repair .st-pill { color: var(--amber); border-color: rgba(234, 179, 8, 0.45); }
-    .st-hazard .st-pill { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
-    .room-desc { font-size: 11px; color: var(--muted); line-height: 1.35; }
-    .room-occupants {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-top: 2px;
-    }
-    .occ-tag {
-      font-family: var(--mono);
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(16, 23, 19, 0.9);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
+  @keyframes bunkerFlicker {
+    0%, 88%, 92%, 100% { opacity: 1; }
+    89% { opacity: 0.68; }
+    90.5% { opacity: 0.92; }
+  }
 
-    .player-box {
-      border: 1px solid var(--border);
-      background: rgba(12, 17, 14, 0.65);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .player-box.mine-box {
-      border-color: rgba(59, 227, 122, 0.5);
-      background: rgba(59, 227, 122, 0.04);
-    }
-    .player-box.out-box {
-      border-color: rgba(239, 68, 68, 0.35);
-      background: rgba(239, 68, 68, 0.04);
-    }
-    .player-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .player-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .mini-avatar {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      object-fit: cover;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-    .player-head-meta {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .mine-tag {
-      font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      color: var(--green);
-      border: 1px solid rgba(59, 227, 122, 0.45);
-      background: rgba(59, 227, 122, 0.1);
-    }
-    .readonly-tag {
-      font-family: var(--mono);
-      font-size: 10px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      background: var(--panel);
-    }
-    .exit-note {
-      margin-top: 8px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      background: rgba(239, 68, 68, 0.09);
-      font-size: 12px;
-      line-height: 1.45;
-      overflow-wrap: anywhere;
-    }
-    .exit-note strong {
-      display: block;
-      color: #fca5a5;
-      font-family: var(--mono);
-      font-size: 11px;
-      margin-bottom: 3px;
-    }
-    .trait-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      margin-bottom: 6px;
-      cursor: pointer;
-      font-size: 13px;
-      overflow-wrap: anywhere;
-    }
-    .trait-row.readonly-trait {
-      cursor: default;
-    }
-    .trait-row.story { flex-direction: column; gap: 5px; }
-    .trait-row.story .val { text-align: left; line-height: 1.45; font-weight: 500; }
-    .trait-row.special { border-color: rgba(234, 179, 8, 0.45); background: rgba(234, 179, 8, 0.06); }
-    .trait-row.hidden .val { filter: blur(6px); opacity: 0.5; }
-    .lbl { font-family: var(--mono); font-size: 11px; color: var(--muted); flex-shrink: 0; }
-    .val { font-weight: 600; text-align: right; }
-    .vote-line {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .log-item {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      margin-bottom: 7px;
-      font-size: 12px;
-      line-height: 1.45;
-      overflow-wrap: anywhere;
-    }
-    .badge-ok { color: var(--green); font-family: var(--mono); font-size: 11px; font-weight: 700; }
-    .badge-wait { color: var(--amber); font-family: var(--mono); font-size: 11px; }
-    .badge-out { color: #fca5a5; font-family: var(--mono); font-size: 11px; font-weight: 700; }
-    .mini-btn {
-      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-weight: 700; cursor: pointer;
-    }
-    .mini-btn.ok { background: var(--green); color: var(--green-dark); border-color: var(--green); }
-    .mini-btn.signal {
-      padding: 5px 9px;
-      font-size: 11px;
-      border-color: rgba(234, 179, 8, 0.55);
-      color: var(--amber);
-    }
+  .brand-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid rgba(56,217,137,0.45);
+    background: var(--panel-2);
+    display: block;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 0.14em;
+    font-family: var(--mono);
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
 
-    /* Скрытый чат */
-    .whisper-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-    .whisper-quota {
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 4px 9px;
-      border-radius: 999px;
-      border: 1px solid rgba(59, 227, 122, 0.4);
-      color: var(--green);
-      background: rgba(59, 227, 122, 0.08);
-    }
-    .whisper-quota.empty {
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.09);
-    }
-    .whisper-thread {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      max-height: 210px;
-      overflow-y: auto;
-      display: grid;
-      gap: 7px;
-      margin-bottom: 10px;
-    }
-    .whisper-msg {
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      font-size: 12px;
-      line-height: 1.4;
-      overflow-wrap: anywhere;
-    }
-    .whisper-msg.mine {
-      border-color: rgba(59, 227, 122, 0.4);
-      background: rgba(59, 227, 122, 0.07);
-    }
-    .whisper-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 10px;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-    .whisper-form {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-    }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
 
-    /* Эпилог */
-    .epilogue-score {
-      font-family: var(--mono);
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(59, 227, 122, 0.45);
-      color: var(--green);
-      background: rgba(59, 227, 122, 0.08);
-    }
-    .epilogue-score.doom {
-      border-color: rgba(239, 68, 68, 0.5);
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.1);
-    }
-    .epilogue-xp {
-      margin-top: 8px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(234, 179, 8, 0.4);
-      background: rgba(234, 179, 8, 0.08);
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--amber);
-    }
-    .epilogue-xp.loss {
-      border-color: rgba(239, 68, 68, 0.45);
-      background: rgba(239, 68, 68, 0.09);
-      color: #fca5a5;
-    }
-    .epilogue-chapters {
-      display: grid;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .epilogue-ch {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-      line-height: 1.45;
-      overflow-wrap: anywhere;
-    }
-    .epilogue-ch strong {
-      display: block;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--amber);
-      margin-bottom: 3px;
-    }
-    .ranks-table {
-      display: grid;
-      gap: 6px;
-      margin-top: 12px;
-    }
-    .rank-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      flex-wrap: wrap;
-    }
-    .rank-row.active-rank {
-      border-color: rgba(234, 179, 8, 0.65);
-      background: rgba(234, 179, 8, 0.08);
-    }
-  </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  button, select, textarea, input {
+    font-family: inherit;
+    color: var(--text);
+    min-width: 0;
+  }
+
+  button {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 13px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.08s;
+  }
+  button:hover { border-color: var(--accent); background: #192520; }
+  button:active { transform: scale(0.98); }
+  button.primary {
+    background: var(--accent);
+    color: #05110b;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  button.danger { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+  button.muted-on { border-color: var(--warn); color: var(--warn); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: rgba(14, 20, 18, 0.92);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    min-width: 0;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+
+  .profile-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .avatar {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(56,217,137,0.45);
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+  }
+  .xp-bar {
+    height: 8px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 6px;
+    border: 1px solid var(--line);
+  }
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1ea966, var(--accent));
+    width: 0%;
+    transition: width 0.35s ease;
+  }
+
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .field input, .field textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+  .field textarea {
+    min-height: 92px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    resize: vertical;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .status-line {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+    min-height: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  .deck-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .deck-tabs button.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .game-card {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    position: relative;
+  }
+  .game-card .tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .game-card .title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+  .game-card .desc {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .timer-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .timer-readout {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .timer-readout.urgent { color: var(--danger); }
+
+  .log {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    max-height: 180px;
+    overflow-y: auto;
+    color: var(--muted);
+  }
+  .log div { padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,0.05); }
+  .log div:last-child { border-bottom: none; }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="topbar">
-      <span class="brand-mini" id="topStatus">BUNKER // ОФЛАЙН</span>
-      <div class="topbar-actions">
-        <button class="xp-pill" id="xpBadge" onclick="openProfileScreen()">УР. 1 • 0 XP</button>
-        <button class="pill-btn lang-btn" id="langBtn" onclick="toggleLang()">IT</button>
-        <button class="pill-btn" id="menuBtn" onclick="leaveToLanding()">→ Меню</button>
+
+<canvas id="dustCanvas"></canvas>
+
+<div class="airlock" id="airlock">
+  <div class="airlock-door left"><div class="airlock-badge" id="airlockLeftBadge">AIRLOCK // SEALED</div></div>
+  <div class="airlock-door right"><div class="airlock-badge" id="airlockRightBadge">BUNKER // READY</div></div>
+</div>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="shield-glow">
+        <img class="brand-icon" src="1774969715003.png" alt="BUNKER" onerror="this.style.display='none'">
+      </div>
+      <div>
+        <h1>BUNKER</h1>
+        <p id="subtitle"></p>
       </div>
     </div>
+    <div class="controls">
+      <button id="langBtn" type="button"></button>
+      <button id="soundBtn" type="button"></button>
+      <button id="airlockBtn" type="button"></button>
+      <button id="epilogueBtn" class="primary" type="button"></button>
+    </div>
+  </header>
 
-    <!-- 1. ЛЕНДИНГ -->
-    <section id="screen-landing" class="screen active">
-      <div class="hero">
-        <div class="brand-logo-wrap" id="brandLogoWrap">
-          <span class="brand-logo-fallback" aria-hidden="true">⛨</span>
-          <img
-            src="./1774969715003.png"
-            alt="BUNKER logo"
-            onerror="this.style.display='none'"
-          />
-        </div>
-        <div class="status-pill"><span class="dot"></span> <span id="t_hero_pill">СИСТЕМА ВЫЖИВАНИЯ АКТИВНА</span></div>
-        <h1>BUNKER</h1>
-        <p id="t_hero_sub">Апокалипсис начался. В убежище войдут только немногие.</p>
-        <button class="btn btn-primary" id="t_play_btn" onclick="openAccessScreen()">⚡ ИГРАТЬ СЕЙЧАС</button>
-      </div>
-
-      <div class="card profile-card" id="landingProfileCard">
-        <div class="profile-row">
-          <div class="avatar-box" id="landingAvatarBox">Б</div>
-          <div class="profile-info">
-            <div class="profile-top">
-              <strong class="profile-name" id="landingProfileName">Игрок 1</strong>
-              <span class="lvl-chip" id="landingLevelChip">УР. 1</span>
-            </div>
-            <div style="margin-bottom: 6px;" id="landingRankWrap">
-              <span class="rank-chip" id="landingRankChip">🧪 Cavia sacrificabile</span>
-            </div>
-            <div class="xp-bar"><i id="landingXpBar" style="width:0%"></i></div>
-            <div class="profile-sub">
-              <span id="landingXpText">0 / 2000 XP</span>
-              <span id="landingGamesText">Партий: 0</span>
-            </div>
-          </div>
-        </div>
-        <div style="margin-top: 12px;">
-          <button class="btn btn-outline" id="t_edit_profile_btn" onclick="openProfileScreen()">👤 ПРОФИЛЬ И АВАТАР</button>
+  <div class="grid">
+    <aside class="card">
+      <h2 id="profileTitle"></h2>
+      <div class="profile-row">
+        <div class="avatar" id="avatarEmoji">🛡️</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;overflow-wrap:anywhere" id="rankName"></div>
+          <div style="font-size:12px;color:var(--muted)" id="xpText"></div>
+          <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
         </div>
       </div>
 
-      <div class="card feature">
-        <div class="icon-box">🧠</div>
+      <div class="field">
+        <label for="callsignInput" id="callsignLabel"></label>
+        <input id="callsignInput" type="text" value="STALKER-01">
+      </div>
+      <div class="field">
+        <label for="avatarInput" id="avatarLabel"></label>
+        <input id="avatarInput" type="text" maxlength="4" value="🛡️">
+      </div>
+
+      <div class="btn-row">
+        <button id="xpBtn" class="primary" type="button"></button>
+        <button id="exportFileBtn" type="button"></button>
+        <button id="copyCodeBtn" type="button"></button>
+      </div>
+
+      <div class="field" style="margin-top:12px">
+        <label for="dossierBox" id="dossierLabel"></label>
+        <textarea id="dossierBox"></textarea>
+      </div>
+      <div class="btn-row">
+        <button id="importCodeBtn" type="button"></button>
+        <button id="resetProfileBtn" class="danger" type="button"></button>
+      </div>
+      <div class="status-line" id="profileStatus"></div>
+    </aside>
+
+    <main class="card">
+      <h2 id="deckHeading"></h2>
+      <div class="deck-tabs" id="deckTabs"></div>
+      <div class="cards-grid" id="cardsGrid"></div>
+
+      <div class="timer-box">
         <div>
-          <h3 id="t_f1_title">Генератор сценариев</h3>
-          <p id="t_f1_desc">Каждая партия собирает уникальный мир, катастрофу, характеристики игроков и исходы.</p>
+          <div style="font-size:12px;color:var(--muted)" id="timerLabel"></div>
+          <div class="timer-readout" id="timerReadout">01:00</div>
         </div>
-      </div>
-      <div class="card feature">
-        <div class="icon-box">👥</div>
-        <div>
-          <h3 id="t_f2_title">Party Game</h3>
-          <p id="t_f2_desc">От 4 до 12 игроков. Подходит для вечера с друзьями, встреч или локальных сессий.</p>
-        </div>
-      </div>
-      <div class="card feature">
-        <div class="icon-box">⚔️</div>
-        <div>
-          <h3 id="t_f3_title">3 тона игры</h3>
-          <p id="t_f3_desc">Серьёзный, весёлый или микс — от кинематографичного напряжения до абсурда.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 1B. ЛИЧНЫЙ ПРОФИЛЬ -->
-    <section id="screen-profile" class="screen">
-      <div class="hero" style="padding-bottom: 12px;">
-        <div class="mono-tag" id="t_profile_tag">// ЛИЧНОЕ ДОСЬЕ</div>
-        <h2 style="font-size: 30px; margin-bottom: 8px;" id="t_profile_title">Профиль игрока</h2>
-        <p style="margin-bottom: 12px;" id="t_profile_sub">Имя, фото на аватар и прогресс сохраняются на устройстве.</p>
-      </div>
-
-      <div class="card profile-card">
-        <div class="profile-editor-head">
-          <div class="avatar-box lg" id="profileEditorAvatar">Б</div>
-          <div class="profile-info">
-            <div class="profile-top">
-              <span class="lvl-chip" id="profileEditorLevel">УР. 1</span>
-              <span class="lbl" id="profileEditorGames">Партий: 0</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-              <span id="profileEditorRankWrap"><span class="rank-chip" id="profileEditorRank">🧪 Cavia sacrificabile</span></span>
-              <button class="pill-btn lang-btn" id="rankLangBtn" onclick="toggleRankLang()">Ранг: RU/IT</button>
-            </div>
-            <div class="xp-bar"><i id="profileEditorXpBar" style="width:0%"></i></div>
-            <div class="lbl" id="profileEditorXpText">0 / 2000 XP до следующего ранга</div>
-          </div>
-        </div>
-
-        <input id="avatarFileInput" class="file-hidden" type="file" accept="image/*" onchange="handleAvatarFile(event)" />
-        <div class="grid-2">
-          <button class="btn btn-outline" id="t_upload_avatar_btn" onclick="document.getElementById('avatarFileInput').click()">📷 Загрузить фото</button>
-          <button class="btn btn-ghost" id="t_reset_avatar_btn" onclick="resetAvatar()">Сбросить фото</button>
-        </div>
-
-        <div class="section-title" id="t_profile_name_lbl">Имя игрока</div>
-        <input id="profileNameInput" type="text" maxlength="32" placeholder="Введите имя..." />
-        <p class="lbl" id="profileStatusMsg" style="margin-top: 10px;"></p>
-
-        <div class="section-title" id="t_ranks_table_lbl">Ранги бункера (0–10000 XP)</div>
-        <div class="ranks-table" id="ranksTableView"></div>
-      </div>
-
-      <div class="grid-2">
-        <button class="btn btn-ghost" id="t_back_profile" onclick="go('landing')">Назад</button>
-        <button class="btn btn-primary" id="t_save_profile_btn" onclick="saveProfileFromForm()">СОХРАНИТЬ</button>
-      </div>
-    </section>
-
-    <!-- 2. ДОСТУП -->
-    <section id="screen-access" class="screen">
-      <div class="hero" style="padding-bottom: 12px;">
-        <div class="mono-tag" id="t_access_tag">// ДОСТУП В БУНКЕР</div>
-        <h2 style="font-size: 30px; margin-bottom: 8px;" id="t_access_title">Готов войти?</h2>
-        <p style="margin-bottom: 12px;" id="t_access_sub">Переживи апокалипсис. Если докажешь, что достоин.</p>
-      </div>
-      <div class="stack">
-        <button class="btn btn-primary" id="t_create_room_btn" onclick="go('create')">⚡ СОЗДАТЬ КОМНАТУ</button>
-        <button class="btn btn-outline" id="t_join_room_btn" onclick="go('join')">👥 ПРИСОЕДИНИТЬСЯ</button>
-      </div>
-    </section>
-
-    <!-- 3. СОЗДАНИЕ КОМНАТЫ -->
-    <section id="screen-create" class="screen">
-      <div class="section-title" id="t_your_name_create">Твоё имя</div>
-      <input id="hostName" type="text" placeholder="Введите имя..." value="Игрок 1" />
-
-      <div class="section-title" id="t_mode_lbl">Режим игры</div>
-      <div class="grid-2">
-        <div class="choice left active-green" data-group="mode" data-val="normal" onclick="pickOpt(this, 'active-green')">
-          <strong id="t_mode_normal">⚡ НОРМАЛЬНЫЙ</strong>
-          <span id="t_mode_normal_desc">Анкета, история и карта.</span>
-        </div>
-        <div class="choice left" data-group="mode" data-val="pro" onclick="pickOpt(this, 'active-green')">
-          <strong id="t_mode_pro">👑 PRO</strong>
-          <span id="t_mode_pro_desc">Факты, события раундов и судьба выбывших.</span>
+        <div class="btn-row" style="margin:0">
+          <button id="startTimerBtn" class="primary" type="button"></button>
+          <button id="pauseTimerBtn" type="button"></button>
+          <button id="expelBtn" class="danger" type="button"></button>
         </div>
       </div>
 
-      <div class="section-title" id="t_diff_lbl">Сложность</div>
-      <div class="grid-2">
-        <div class="choice" data-group="diff" data-val="5" onclick="pickOpt(this, 'active-amber')"><strong id="t_diff_5">Лёгкий</strong><span id="t_years_5">5 лет</span></div>
-        <div class="choice active-amber" data-group="diff" data-val="15" onclick="pickOpt(this, 'active-amber')"><strong id="t_diff_15">Средний</strong><span id="t_years_15">15 лет</span></div>
-        <div class="choice" data-group="diff" data-val="30" onclick="pickOpt(this, 'active-amber')"><strong id="t_diff_30">Сложный</strong><span id="t_years_30">30 лет</span></div>
-        <div class="choice" data-group="diff" data-val="50" onclick="pickOpt(this, 'active-amber')"><strong id="t_diff_50">Невозможный</strong><span id="t_years_50">50 лет</span></div>
-      </div>
-
-      <div class="section-title" id="t_tone_lbl">Тон</div>
-      <div class="grid-3">
-        <div class="choice" data-group="tone" data-val="serious" onclick="pickOpt(this, 'active-green')"><strong id="t_tone_serious">💀 Серьёзный</strong><span id="t_tone_serious_desc">Напряжение и драма</span></div>
-        <div class="choice" data-group="tone" data-val="funny" onclick="pickOpt(this, 'active-green')"><strong id="t_tone_funny">😄 Весёлый</strong><span id="t_tone_funny_desc">Абсурд и ирония</span></div>
-        <div class="choice active-green" data-group="tone" data-val="mix" onclick="pickOpt(this, 'active-green')"><strong id="t_tone_mix">✨ Микс</strong><span id="t_tone_mix_desc">База + юмор</span></div>
-      </div>
-
-      <div class="section-title" id="t_time_lbl">Время обсуждения</div>
-      <div class="grid-5">
-        <div class="choice" data-group="time" data-val="5" onclick="pickOpt(this, 'active-green')"><strong>5</strong><span class="t_min">мин</span></div>
-        <div class="choice" data-group="time" data-val="7" onclick="pickOpt(this, 'active-green')"><strong>7</strong><span class="t_min">мин</span></div>
-        <div class="choice active-green" data-group="time" data-val="10" onclick="pickOpt(this, 'active-green')"><strong>10</strong><span class="t_min">мин</span></div>
-        <div class="choice" data-group="time" data-val="15" onclick="pickOpt(this, 'active-green')"><strong>15</strong><span class="t_min">мин</span></div>
-        <div class="choice" data-group="time" data-val="20" onclick="createTimeOpt(this)"><strong>20</strong><span class="t_min">мин</span></div>
-      </div>
-
-      <div class="grid-2" style="margin-top: 18px;">
-        <button class="btn btn-ghost" id="t_back_create" onclick="go('access')">Назад</button>
-        <button class="btn btn-primary" id="t_create_submit" onclick="createRoom()">СОЗДАТЬ</button>
-      </div>
-    </section>
-
-    <!-- 4. ВХОД ПО КОДУ -->
-    <section id="screen-join" class="screen">
-      <div class="hero" style="padding-bottom: 12px;">
-        <div class="mono-tag" id="t_join_tag">// ДОСТУП В БУНКЕР</div>
-        <h2 style="font-size: 30px; margin-bottom: 8px;" id="t_join_title">Готов войти?</h2>
-        <p style="margin-bottom: 12px;" id="t_join_sub">Переживи апокалипсис. Если докажешь, что достоин.</p>
-      </div>
-      <div class="card">
-        <div class="section-title" style="margin-top: 0;" id="t_your_name_join">Твоё имя</div>
-        <input id="joinName" type="text" placeholder="Введите имя..." style="margin-bottom: 14px;" />
-        <div class="section-title" style="margin-top: 0;" id="t_code_lbl">Код комнаты</div>
-        <input id="joinCode" class="code-input" type="text" placeholder="BNK-XXXX" maxlength="8" />
-      </div>
-      <div class="grid-2">
-        <button class="btn btn-ghost" id="t_back_join" onclick="go('access')">Назад</button>
-        <button class="btn btn-primary" id="t_join_submit" onclick="joinRoom()">ВОЙТИ</button>
-      </div>
-    </section>
-
-    <!-- 5. ИГРОВАЯ КОМНАТА -->
-    <section id="screen-game" class="screen">
-      <div class="room-code" id="roomCodeView">BNK-0000</div>
-      <div style="display:flex; gap:8px; justify-content:center; margin-bottom:14px; flex-wrap:wrap;">
-        <button class="pill-btn" onclick="copyInviteLink()" id="copyInviteBtn">Скопировать ссылку</button>
-        <button class="pill-btn amber-btn" onclick="finishAndComputeEpilogue()" id="finishGameBtn">Завершить и расчёт</button>
-      </div>
-
-      <div class="card event-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <span class="lbl" id="roundBadge">РАУНД 1 • СОБЫТИЕ</span>
-          <button class="pill-btn amber-btn" id="rerollEventBtn" onclick="rerollRoundEvent()" style="display:none;">Новое событие</button>
-        </div>
-        <h3 id="roundEventTitle" style="margin: 6px 0 4px;">Событие раунда</h3>
-        <p id="roundEventDesc" style="font-size: 13px; color: var(--muted); line-height: 1.45;"></p>
-      </div>
-
-      <div class="card">
-        <div class="whisper-head">
-          <h3 id="t_whisper_title">Скрытый чат</h3>
-          <span class="whisper-quota" id="whisperQuotaBadge">2 / 2</span>
-        </div>
-        <div style="margin-bottom: 10px;">
-          <select id="whisperPeerSelect" aria-label="Whisper recipient" onchange="onWhisperPeerChange()"></select>
-        </div>
-        <div class="whisper-thread" id="whisperThreadView"></div>
-        <div class="whisper-form">
-          <input id="whisperInput" type="text" maxlength="240" placeholder="Шёпот игроку..." onkeydown="if(event.key==='Enter')sendWhisper()" />
-          <button class="mini-btn ok" id="whisperSendBtn" onclick="sendWhisper()">Отправить</button>
-        </div>
-        <p class="lbl" id="whisperStatusMsg" style="margin-top: 8px;"></p>
-      </div>
-
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-          <h3 id="t_map_title">Карта бункера</h3>
-          <span class="lbl" id="t_map_hint">Клик по комнате — переезд / статус</span>
-        </div>
-        <div class="map-legend">
-          <span class="legend-chip" style="color:var(--green);" id="t_leg_ok">● Безопасно</span>
-          <span class="legend-chip" style="color:var(--amber);" id="t_leg_repair">● Нужен ремонт</span>
-          <span class="legend-chip" style="color:#fca5a5;" id="t_leg_hazard">● Опасно</span>
-        </div>
-        <div class="map-toolbar">
-          <select id="mapPlayerSelect" aria-label="Player"></select>
-          <button class="pill-btn" id="cycleStatusModeBtn" onclick="toggleMapClickMode()">Режим: Переезд</button>
-        </div>
-        <div class="map-grid" id="bunkerMapView"></div>
-      </div>
-
-      <div class="card">
-        <div class="lbl" id="metaView">РЕЖИМ • СЛОЖНОСТЬ • ТОН</div>
-        <h3 id="catTitle" style="margin: 6px 0 4px;">Катастрофа</h3>
-        <p id="catDesc" style="font-size: 13px; color: var(--muted);"></p>
-        <div class="dossier-grid" id="apocalypseDetailsView"></div>
-      </div>
-
-      <div class="card">
-        <div class="lbl" id="t_bunker_dossier">ДОСЬЕ УБЕЖИЩА</div>
-        <h3 id="bunkerTitle" style="margin: 6px 0 4px;">Бункер</h3>
-        <p id="bunkerSummary" style="font-size: 13px; color: var(--muted);"></p>
-        <div class="bunker-meta" id="bunkerMetaView"></div>
-        <div class="dossier-grid" id="bunkerDetailsView"></div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 id="t_lobby_title">Лобби игроков</h3>
-          <button class="pill-btn" id="readyBtn" onclick="toggleReady()">Готов</button>
-        </div>
-        <div id="lobbyView"></div>
-      </div>
-
-      <div class="card">
-        <div class="lbl" id="t_timer_lbl">ТАЙМЕР ОБСУЖДЕНИЯ</div>
-        <div class="timer" id="timerView">10:00</div>
-        <div class="grid-2">
-          <button class="btn btn-outline" onclick="toggleTimer()" id="timerToggleBtn">Старт</button>
-          <button class="btn btn-ghost" onclick="resetRoomTimer()" id="timerResetBtn">Сброс</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 id="t_cards_title">Анкеты игроков</h3>
-          <button class="pill-btn" id="addPlayerBtn" onclick="addLocalPlayer()">+ Игрок</button>
-        </div>
-        <div class="lbl" style="margin-bottom:10px;" id="t_cards_hint">Открывать и скрывать параметры можешь только ты в своей анкете.</div>
-        <div id="cardsView"></div>
-      </div>
-
-      <div class="card" id="exiledCard">
-        <h3 style="margin-bottom: 10px;" id="t_exiled_title">Хроника выбывших</h3>
-        <div id="exiledView"></div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-bottom: 10px;" id="t_vote_title">Голосование</h3>
-        <div id="voteView"></div>
-        <div class="grid-2" id="voteActionsGrid" style="margin-top: 8px;">
-          <button class="btn btn-primary" id="kickBtn" onclick="kickLeader()">Выгнать лидера</button>
-          <button class="btn btn-ghost" id="undoKickBtn" onclick="undoLastKick()" style="display:none;">Откат</button>
-        </div>
-        <p id="kickMsg" class="brand-mini" style="text-align:center; margin-top:10px;"></p>
-      </div>
-
-      <div class="card epilogue-card" id="epilogueCard" style="display:none;">
-        <div class="whisper-head">
-          <h3 id="t_epilogue_title">Эпилог бункера</h3>
-          <span class="epilogue-score" id="epilogueScoreBadge">0%</span>
-        </div>
-        <div class="lbl" id="epilogueMeta"></div>
-        <div class="epilogue-xp" id="epilogueXpBox" style="display:none;"></div>
-        <h4 id="epilogueVerdictTitle" style="margin: 6px 0 6px; font-size: 16px;"></h4>
-        <p id="epilogueSummary" style="font-size: 13px; color: var(--muted); line-height: 1.45;"></p>
-        <div class="epilogue-chapters" id="epilogueChaptersView"></div>
-        <div class="grid-2" style="margin-top: 12px;">
-          <button class="pill-btn amber-btn" id="rerollEpilogueBtn" onclick="finishAndComputeEpilogue(true)" style="display:none;">Новый эпилог</button>
-          <button class="pill-btn" id="clearEpilogueBtn" onclick="clearEpilogue()">Скрыть финал</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-bottom: 10px;" id="t_log_title">Журнал событий</h3>
-        <div id="logView"></div>
-      </div>
-    </section>
+      <h2 id="logHeading"></h2>
+      <div class="log" id="logBox"></div>
+    </main>
   </div>
+</div>
 
-  <script>
-    const SUPABASE_URL = "https://xawrmxnvaqxnfxkegrwg.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_4g-V99gFcuuzYaNBXs3BSA_wspVI9fo";
-    const TABLE_NAME = "Rooms";
-    const SESSION_KEY = "bunkerSession_v1";
-    const PROFILE_KEY = "bunkerProfile_v1";
-    const LANG_KEY = "bunkerLang_v1";
-    const RANK_LANG_KEY = "bunkerRankLang_v1";
-    const APP_ICON_FILE = "./1774969715003.png";
-    const WHISPER_LIMIT_PER_ROUND = 2;
-    const XP_PER_LEVEL = 250;
+<script>
+(() => {
+  // Частицы пыли/спор на canvas
+  const canvas = document.getElementById("dustCanvas");
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    const PARTICLE_COUNT = 22;
+    let w = 0, h = 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let particles = [];
 
-    const RANKS = [
-      { minXp: 0,    maxXp: 2000,  it: "Cavia sacrificabile",       ru: "Расходный подопытный",    color: "#7c9485", emoji: "🧪" },
-      { minXp: 2001, maxXp: 4000,  it: "Rifiuto radioattivo",        ru: "Радиоактивный отход",     color: "#3be37a", emoji: "☢️" },
-      { minXp: 4001, maxXp: 6000,  it: "Veterano del bunker",        ru: "Ветеран бункера",         color: "#38bdf8", emoji: "🎖️" },
-      { minXp: 6001, maxXp: 8000,  it: "Spettro delle dune",         ru: "Призрак дюн",             color: "#eab308", emoji: "👻" },
-      { minXp: 8001, maxXp: 10000, it: "Architetto dell'apocalisse", ru: "Архитектор апокалипсиса", color: "#f43f5e", emoji: "🔥" }
-    ];
-
-    function detectInitialRankLang() {
-      try {
-        const saved = localStorage.getItem(RANK_LANG_KEY);
-        if (saved === "ru" || saved === "it") return saved;
-      } catch {}
-      return "it";
-    }
-    let rankLang = detectInitialRankLang();
-
-    function getRankInfo(xp, langOverride = null) {
-      const cleanXp = Math.max(0, Number(xp || 0));
-      let idx = 0;
-      for (let i = 0; i < RANKS.length; i++) {
-        if (cleanXp >= RANKS[i].minXp) idx = i;
-      }
-      const current = RANKS[idx];
-      const next = RANKS[idx + 1] || null;
-      const lang = langOverride || rankLang || currentLang;
-      const title = lang === "ru" ? current.ru : current.it;
-      const altTitle = lang === "ru" ? current.it : current.ru;
-      const span = Math.max(1, current.maxXp - current.minXp);
-      const pct = Math.max(0, Math.min(100, Math.round(((cleanXp - current.minXp) / span) * 100)));
-      return { index: idx, current, next, title, altTitle, pct, color: current.color, emoji: current.emoji };
+    function resize() {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function renderRankBadgeHtml(rankInfo, labelText = null, size = "sm") {
-      const text = labelText ?? rankInfo.title;
-      const emoji = rankInfo.emoji || "⛨";
-      const fontSize = size === "lg" ? "13px" : "10px";
-      return `<span class="rank-badge"><span class="rank-chip" style="border-color:${rankInfo.color};color:${rankInfo.color};font-size:${fontSize};">${emoji} ${text}</span></span>`;
-    }
-
-    function toggleRankLang() {
-      rankLang = rankLang === "it" ? "ru" : "it";
-      try { localStorage.setItem(RANK_LANG_KEY, rankLang); } catch {}
-      renderProfileUI();
-      if (room) renderGame();
-    }
-
-    let manifestObjectUrl = null;
-    function setupInlineManifest() {
-      try {
-        const iconUrl = new URL(APP_ICON_FILE, window.location.href).href;
-        const startUrl = new URL("./", window.location.href).href;
-        const manifest = {
-          name: "BUNKER — Система выживания",
-          short_name: "BUNKER",
-          start_url: startUrl,
-          display: "standalone",
-          background_color: "#050706",
-          theme_color: "#050706",
-          orientation: "portrait",
-          icons: [
-            { src: iconUrl, sizes: "192x192", type: "image/png" },
-            { src: iconUrl, sizes: "512x512", type: "image/png" }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-        if (manifestObjectUrl) URL.revokeObjectURL(manifestObjectUrl);
-        manifestObjectUrl = URL.createObjectURL(blob);
-        let link = document.querySelector('link[rel="manifest"]');
-        if (!link) {
-          link = document.createElement("link");
-          link.rel = "manifest";
-          document.head.appendChild(link);
-        }
-        link.href = manifestObjectUrl;
-      } catch {}
-    }
-
-    function detectInitialLang() {
-      try {
-        const saved = localStorage.getItem(LANG_KEY);
-        if (saved === "ru" || saved === "it") return saved;
-      } catch {}
-      const nav = (navigator.language || "").toLowerCase();
-      return nav.startsWith("it") ? "it" : "ru";
-    }
-
-    let currentLang = detectInitialLang();
-    let mapClickMode = "move";
-    let selectedWhisperPeerId = "";
-    let draftAvatarDataUrl = "";
-
-    function createSupabaseClient() {
-      const cleanKey = (SUPABASE_ANON_KEY || "").trim();
-      if (!window.supabase || !cleanKey || cleanKey.includes("СЮДА_ВСТАВЬ")) return null;
-      try {
-        return window.supabase.createClient(SUPABASE_URL, cleanKey);
-      } catch (err) {
-        console.error("Supabase init error:", err);
-        return null;
-      }
-    }
-
-    const sb = createSupabaseClient();
-    let roomChannel = null;
-    let lobbyChannel = null;
-    let pollTimer = null;
-
-    let myName = "Игрок";
-    let myPlayerId = "";
-    let myIsHost = false;
-    let myReady = false;
-    let lobbyMembers = [];
-
-    const cfg = { mode: "normal", diff: "15", tone: "mix", time: "10" };
-    const ROOM_STATUS_ORDER = ["ok", "repair", "hazard"];
-
-    const I18N = {
-      ru: {
-        docTitle: "BUNKER — Система выживания",
-        offline: "BUNKER // ОФЛАЙН", noKey: "BUNKER // НЕТ КЛЮЧА", online: "BUNKER // ОНЛАЙН",
-        dbError: "ОШИБКА БД", local: "ЛОКАЛЬНО", menu: "→ Меню",
-        xpBadge: (lvl, xp) => `УР. ${lvl} • ${xp} XP`,
-        lvlChip: (lvl) => `УР. ${lvl}`,
-        gamesCount: (n) => `Партий: ${n}`,
-        xpProgress: (cur, max, rankName) => `${cur} / ${max} XP • ${rankName}`,
-        ranksTableLbl: "Ранги бункера (0–10000 XP)",
-        rankLangBtn: (rl) => rl === "it" ? "Ранг: IT → RU" : "Ранг: RU → IT",
-        profileBtn: "👤 ПРОФИЛЬ И АВАТАР",
-        profileTag: "// ЛИЧНОЕ ДОСЬЕ", profileTitle: "Профиль игрока",
-        profileSub: "Имя, фото на аватар и прогресс сохраняются на устройстве.",
-        profileNameLbl: "Имя игрока", uploadAvatar: "📷 Загрузить фото", resetAvatar: "Сбросить фото",
-        saveProfile: "СОХРАНИТЬ", profileSaved: "Профиль сохранён.", profileStorageErr: "Не удалось сохранить фото (лимит памяти).",
-        profileFileErr: "Выберите изображение (JPG, PNG, WebP).",
-        xpSurvived: (delta, lvl, xp, saved) => `+${delta} XP за выживание в бункере • Ур. ${lvl} (${xp} XP)${saved ? " • уже учтено" : ""}`,
-        xpDoom: (delta, lvl, xp, saved) => `+${delta} XP за вход (крах контура) • Ур. ${lvl} (${xp} XP)${saved ? " • уже учтено" : ""}`,
-        xpExiled: (delta, lvl, xp, saved) => `${delta} XP за изгнание • Ур. ${lvl} (${xp} XP)${saved ? " • уже учтено" : ""}`,
-        heroPill: "СИСТЕМА ВЫЖИВАНИЯ АКТИВНА", heroSub: "Апокалипсис начался. В убежище войдут только немногие.",
-        playBtn: "⚡ ИГРАТЬ СЕЙЧАС",
-        f1Title: "Генератор сценариев", f1Desc: "Каждая партия собирает уникальный мир, катастрофу, характеристики игроков и исходы.",
-        f2Title: "Party Game", f2Desc: "От 4 до 12 игроков. Подходит для вечера с друзьями, встреч или локальных сессий.",
-        f3Title: "3 тона игры", f3Desc: "Серьёзный, весёлый или микс — от кинематографичного напряжения до абсурда.",
-        accessTag: "// ДОСТУП В БУНКЕР", accessTitle: "Готов войти?", accessSub: "Переживи апокалипсис. Если докажешь, что достоин.",
-        createRoomBtn: "⚡ СОЗДАТЬ КОМНАТУ", joinRoomBtn: "👥 ПРИСОЕДИНИТЬСЯ",
-        yourName: "Твоё имя", namePlaceholder: "Введите имя...", defaultHost: "Игрок 1", defaultGuest: "Гость", defaultPlayer: "Игрок",
-        modeLbl: "Режим игры", modeNormal: "⚡ НОРМАЛЬНЫЙ", modeNormalDesc: "Анкета, история и карта.",
-        modePro: "👑 PRO", modeProDesc: "Факты, события раундов и судьба выбывших.",
-        diffLbl: "Сложность", diff5: "Лёгкий", diff15: "Средний", diff30: "Сложный", diff50: "Невозможный", years: "лет",
-        toneLbl: "Тон", toneSerious: "💀 Серьёзный", toneSeriousDesc: "Напряжение и драма",
-        toneFunny: "😄 Весёлый", toneFunnyDesc: "Абсурд и ирония", toneMix: "✨ Микс", toneMixDesc: "База + юмор",
-        timeLbl: "Время обсуждения", min: "мин", back: "Назад", createSubmit: "СОЗДАТЬ",
-        codeLbl: "Код комнаты", joinSubmit: "ВОЙТИ", copyLink: "Скопировать ссылку", copiedLink: "Ссылка скопирована", copyPrompt: "Скопируй ссылку для друга:",
-        finishGameBtn: "Завершить и расчёт", epilogueTitle: "Эпилог бункера", rerollEpilogue: "Новый эпилог", clearEpilogue: "Скрыть финал",
-        epilogueMeta: (alive, total, years) => `Вошло: ${alive} из ${total} • Срок: ${years} лет`,
-        epilogueVerdicts: {
-          doom: { title: "Крах в бункере", summary: "Срок в {years} лет оказался непосильным: контур не выдержал, и команда погибла до выхода наверх." },
-          fragile: { title: "Хрупкое выживание", summary: "Бункер пережил {years} лет, но поверхность всё ещё враждебна — люди остались ждать следующего окна." },
-          return: { title: "Возвращение на Землю", summary: "Спустя {years} лет выжившие открыли шлюз и заложили первое поселение, заплатив высокую цену." },
-          era: { title: "Новая эра", summary: "За {years} лет команда сохранила бункер, восстановила жизнь на поверхности и дала Земле второй шанс." }
-        },
-        epilogueChapters: (years, names, exiledNames, verdictKey) => [
-          { head: `Годы 1–${Math.max(1, Math.round(years * 0.25))}`, text: names.length ? `Внутри закрепились: ${names.join(", ")}. Снаружи остались ${exiledNames.length ? exiledNames.join(", ") : "никто"}.` : "В бункере не осталось ни одного выжившего." },
-          { head: `Годы ${Math.max(1, Math.round(years * 0.25) + 1)}–${Math.max(2, Math.round(years * 0.75))}`, text: years >= 30 ? "Сменилось поколение: фильтры, генератор и запасы проверяли каждый союз на прочность." : "Основные системы изнашивались планово; споры из-за отсеков решались по очереди." },
-          { head: `Год ${years} • Итог`, text: verdictKey === "doom" ? "Сигнал оборвался до истечения срока." : verdictKey === "fragile" ? "Люки приоткрыли, но разведка велела дождаться ещё одного цикла." : "Первые ростки и маяк на поверхности подтвердили: жизнь продолжается." }
-        ],
-        whisperTitle: "Скрытый чат", whisperPlaceholder: "Шёпот игроку...", whisperSend: "Отправить",
-        whisperQuota: (left, max, round) => `Раунд ${round}: осталось ${left}/${max}`,
-        whisperEmpty: "Сообщений пока нет.", whisperNoPeer: "Нужен ещё один игрок в комнате.",
-        whisperLimitReached: "Лимит 2 сообщения за раунд исчерпан.",
-        whisperExiledReadOnly: "Выбывшие могут только читать свои старые сообщения.",
-        whisperYou: "Вы", whisperRoundTag: (r) => `Р${r}`,
-        mapTitle: "Карта бункера", mapHint: "Клик по комнате — переезд / статус",
-        legOk: "● Безопасно", legRepair: "● Нужен ремонт", legHazard: "● Опасно",
-        modeMove: "Режим: Переезд", modeStatus: "Режим: Статус",
-        statusLabel: { ok: "БЕЗОПАСНО", repair: "РЕМОНТ", hazard: "ОПАСНО" },
-        bunkerRooms: [
-          { id: "airlock", name: "Гермошлюз", desc: "Входной контур и датчики радиации." },
-          { id: "reactor", name: "Реакторная", desc: "Энергия и охлаждение отсеков." },
-          { id: "hydro", name: "Гидропоника", desc: "Теплица, свет и запас воды." },
-          { id: "med", name: "Медблок", desc: "Изолятор, аптечка и фильтры." },
-          { id: "living", name: "Жилой отсек", desc: "Койки, тишина и личные вещи." },
-          { id: "workshop", name: "Мастерская", desc: "Инструменты, сварка и запчасти." }
-        ],
-        roundBadge: (r) => `РАУНД ${r} • СОБЫТИЕ`, rerollEvent: "Новое событие", rerollCard: "Реролл",
-        signalBtn: "Радиосигнал", signalSent: "Сигнал отправлен", exitFateLbl: "СУДЬБА СНАРУЖИ",
-        exiledTitle: "Хроника выбывших", noExiled: "Пока никто не выбыл.", logTitle: "Журнал событий", emptyLog: "Записей пока нет.",
-        apocCause: "ПРИЧИНА КАТАСТРОФЫ", apocOutside: "СНАРУЖИ", apocThreat: "ГЛАВНАЯ УГРОЗА",
-        bunkerDossier: "ДОСЬЕ УБЕЖИЩА", bunkerCap: "ВМЕСТИМОСТЬ", bunkerScale: "МАСШТАБ", bunkerSize: "РАЗМЕР",
-        bunkerCapacityUnit: "мест",
-        bunkerScaleTiers: [
-          { min: 0, max: 3, seats: 4, label: "Компактный", size: "1 500 м² • 2 уровня" },
-          { min: 4, max: 6, seats: 8, label: "Средний", size: "4 500 м² • 4 уровня" },
-          { min: 7, max: 9, seats: 12, label: "Большой", size: "12 000 м² • 7 уровней" },
-          { min: 10, max: 999, seats: 20, label: "Огромный", size: "25 000+ м² • 12 уровней" }
-        ],
-        bunkerAuto: "АВТОНОМНОСТЬ",
-        bunkerSys: "СИСТЕМЫ", bunkerSup: "ЗАПАСЫ", bunkerFlaw: "СЛАБОЕ МЕСТО", bunkerRule: "ПРАВИЛО УБЕЖИЩА",
-        lobbyTitle: "Лобби игроков", ready: "Готов", notReady: "Не готов", hostTag: "Хост", outTag: "ВЫБЫЛ",
-        offlineTag: "ОФЛАЙН", readyTag: "ГОТОВ", onlineTag: "В СЕТИ", waitingPlayers: "Ожидание игроков...",
-        timerLbl: "ТАЙМЕР ОБСУЖДЕНИЯ", start: "Старт", pause: "Пауза", reset: "Сброс",
-        cardsTitle: "Анкеты игроков", addPlayer: "+ Игрок",
-        cardsHint: "Открывать и скрывать параметры можешь только ты в своей анкете.",
-        myCardTag: "ТВОЯ АНКЕТА", readOnlyTag: "ТОЛЬКО ПРОСМОТР",
-        paramsCount: "параметров", voteTitle: "Голосование", kickBtn: "Выгнать лидера", undoKick: "Откат",
-        needVotes: "Сначала начисли голоса.", tieMsg: "Ничья — нужен переголос.", kickedMsg: (name) => `${name} выбывает.`,
-        logRoomCreated: (name) => `Комната создана. Хост: ${name}.`,
-        logEventChanged: (r, title) => `Раунд ${r}: новое событие «${title}».`,
-        logKicked: (r, name, fate) => `Раунд ${r}: ${name} выбыл. Судьба: ${fate}`,
-        logUndo: (name) => `Возвращён в бункер: ${name}.`,
-        logSignal: (name, text) => `Сигнал извне от ${name}: «${text}»`,
-        logReroll: (name) => `PRO-реролл анкеты: ${name}.`,
-        logMove: (name, roomName) => `${name} перешёл в отсек «${roomName}».`,
-        logRoomStatus: (roomName, stLabel) => `Статус отсека «${roomName}»: ${stLabel}.`,
-        logEpilogue: (years, score) => `Рассчитан эпилог на ${years} лет (${score}%).`,
-        needCodeAlert: "Введи код комнаты, например BNK-1234.",
-        roomNotFoundAlert: "Комната не найдена. Проверь код, ключ Supabase и таблицу Rooms.",
-        traitLabels: {
-          role: "Профессия", health: "Здоровье", age: "Возраст", gender: "Пол", exp: "Стаж работы",
-          hobby: "Хобби", phobia: "Фобия", addiction: "Зависимость", bag: "Багаж", backstory: "Предыстория",
-          fact1: "Факт 1", fact2: "Факт 2", special: "Особая карта"
-        },
-        genders: ["Мужчина", "Женщина"],
-        yearsList: ["19 лет", "23 года", "27 лет", "31 год", "35 лет", "42 года", "49 лет", "56 лет"],
-        expList: ["Нет опыта", "1 год", "3 года", "5 лет", "8 лет", "12 лет", "17 лет"],
-        scenarios: {
-          serious: [{ title: "Ядерная зима", desc: "Температура упала до −40°C, радиация в атмосфере.", cause: "Глобальный обмен ударами.", outside: "Свинцовые облака и мороз.", threat: "Радиация и дефицит фильтров." }],
-          funny: [{ title: "Нашествие умных тостеров", desc: "Бытовая техника блокирует выходы.", cause: "Сбой прошивки ИИ.", outside: "Хор микроволновок.", threat: "Отмена завтраков." }],
-          mix: [{ title: "Солнечный шторм", desc: "Электроника сгорела, бункер держит контур.", cause: "Корональный выброс.", outside: "Мёртвые спутники.", threat: "Перегрев батарей." }]
-        },
-        bunkers: [{ name: "Бункер «Кедр-7»", summary: "Бывший узел связи на глубине 80 метров.", capacity: "6–8 человек", autonomy: "15 лет", systems: "Геотермальная ТЭЦ", supplies: "Сухпайки, гидропоника", flaw: "Подтекает дренаж", rule: "Конфликты решаются голосованием." }],
-        facts1: ["Умеет чинить дизельные генераторы", "Знает азбуку Морзе"],
-        facts2: ["Спрятал запас батареек", "Бывший волонтёр МЧС"],
-        specialCards: ["Двойной голос", "Обмен багажом", "Иммунитет"],
-        tonePools: {
-          serious: {
-            roles: ["Хирург", "Инженер-электрик", "Агроном", "Радист", "Сварщик", "Биолог", "Токсиколог", "Офицер охраны"],
-            health: ["Идеально здоров (100%)", "Контузия, снижен слух (78%)", "Хронический бронхит (72%)", "Травма ребра (80%)"],
-            hobbies: ["Топография и карты", "Ремонт оптики", "Консервация", "Радиосвязь"],
-            phobias: ["Клаустрофобия", "Радиофобия", "Страх темноты", "Боязнь замкнутых люков"],
-            addictions: ["Нет зависимостей", "Тяжёлый никотин", "Алкоголь", "Обезболивающие", "Кофеин (тремор при нехватке)"],
-            bag: ["Аптечка с антибиотиками", "Дозиметр", "Сварочный резак", "Угольный картридж"],
-            roundEvents: [
-              { title: "Сбой угольных фильтров", desc: "Давление в контуре падает. Каждый должен открыть ещё один скрытый параметр перед голосованием." },
-              { title: "Утечка в гермошлюзе", desc: "Датчики фиксируют фон снаружи. Служба безопасности требует раскрыть «Багаж» у живых." },
-              { title: "Дефицит медикаментов", desc: "Склад изолятора пустеет: в этом раунде критичны «Здоровье» и «Зависимость»." },
-              { title: "Моральный трибунал", desc: "Ошибки прошлого не прощаются — аргументы без фактов теряют вес." }
-            ],
-            exitEvents: [
-              "Нашёл заброшенный склад консервов и передал координаты по рации — бункер получил запас еды.",
-              "Перед уходом починил внешний ретранслятор: связь с поверхностью стала чётче.",
-              "Попал в радиоактивную пургу у шлюза и поднял тревогу — в следующем раунде напряжение выше.",
-              "Унёс с собой запас батареек, оставив записку с расчётом генератора."
-            ],
-            radioSignals: [
-              "Держите шлюз закрытым, ветер несёт пепел.",
-              "Нашёл чистую воду в старом колодце, но сюда нельзя — снаружи патруль.",
-              "Не верьте тому, кто молчит про свой багаж."
-            ],
-            backstoryTemplates: [
-              (p) => `До катастрофы ${p.role.toLowerCase()} (${p.exp}, ${p.age.toLowerCase()}) держал смену во время аварий и делился пайком с волонтёрами. Перед закрытием шлюза вывез из зоны эвакуации чужих детей, потеряв связь с семьёй. Пришёл с «${p.bag}», на фоне зависимости (${p.addiction}) сохраняя холодную голову.`,
-              (p) => `Прошлое тяжёлое: ${p.role.toLowerCase()} (${p.exp}) годами закрывал глаза на дефекты ради контрактов. Когда мир рухнул, бывшие союзники бросили его на трассе; к бункеру он вышел с «${p.bag}», скрывая ${p.phobia.toLowerCase()}.`,
-              (p) => `До сирен ${p.role.toLowerCase()} (${p.exp}) работал в красной зоне и увлекался темой «${p.hobby.toLowerCase()}». У люка уступил транспорт раненым и дошёл пешком.`
-            ]
-          },
-          funny: {
-            roles: ["Сомелье доширака", "Инфлюенсер подвала", "Эксперт по мемам", "Укротитель тостеров", "Астролог бункера", "Бариста-экстремал"],
-            health: ["Бодр, но спина хрустит (91%)", "Похмелье века (64%)", "Иммунитет к скуке (100%)", "Колено на дождь (83%)"],
-            hobbies: ["Коллекция крышек", "Споры в чатах", "Жонглирование гайками", "Теории заговора"],
-            phobias: ["Боязнь Wi-Fi", "Страх пустого чайника", "Голуби-шпионы", "Боязнь спойлеров"],
-            addictions: ["Зависимость от лапши БП", "Энергетики 3 литра/день", "Сладкое / сахар", "Цифровой детокс (ломка без экранов)", "Перфекционизм"],
-            bag: ["Коробка лапши и вилка", "RGB-гирлянда", "Утка-антистресс", "Флешка с котами"],
-            roundEvents: [
-              { title: "Кто-то заварил носки вместо чая", desc: "Кухня в шоке. Все обязаны обсудить «Багаж» и «Зависимость»." },
-              { title: "Умный тостер требует выборы", desc: "Автоматика бастует и выдаёт только подгоревшие тосты до конца раунда." },
-              { title: "Инвентаризация котиков и мемов", desc: "Совет решает, кому нужнее место: прагматикам или генераторам настроения." },
-              { title: "Скрип койки на весь отсек", desc: "Спать невозможно — кандидаты должны оправдаться за ночной шум." }
-            ],
-            exitEvents: [
-              "Снаружи договорился с енотами об обмене консервов на блестящие крышки.",
-              "Оставил на люке записку «Вернусь за солью» и ушёл в закат.",
-              "Случайно включил сирену, пытаясь поймать сигнал, но отвлёк мутантов от шлюза.",
-              "Поделился по рации рецептом супа из мха и трёх сухарей."
-            ],
-            radioSignals: [
-              "Тут снаружи тихо... слишком тихо. Наверное, обед.",
-              "Не открывайте люк, курьер перепутал этаж.",
-              "Если кто-то принёс ананас на пиццу — не пускайте."
-            ],
-            backstoryTemplates: [
-              (p) => `До апокалипсиса ${p.role.toLowerCase()} (${p.exp}) строил карьеру на том, что никто не понимал, и уверял всех, что «${p.hobby.toLowerCase()}» спасёт цивилизацию. К бункеру пришёл с «${p.bag}» и привычкой (${p.addiction}).`,
-              (p) => `Спасаясь от сирен, ${p.role.toLowerCase()} (${p.exp}) перепутал выход с кофейней, но всё же добежал до шлюза. Скрывает ${p.phobia.toLowerCase()} и твёрдо верит в свою незаменимость.`,
-              (p) => `Легенда гласит, что ${p.role.toLowerCase()} (${p.exp}) однажды заспорил с автоматом выдачи и выиграл. В рюкзаке — «${p.bag}», в голове — план на пять лет.`
-            ]
-          }
-        },
-        roles: ["Хирург", "Инженер-электрик", "Агроном", "Повар", "Радист", "Психолог", "Сварщик", "Биолог"],
-        health: ["Идеально здоров (100%)", "Здоров, но низкая выносливость (85%)", "Близорукость −3 (80%)"],
-        hobbies: ["Рыбалка и вязка узлов", "Выращивание микрозелени", "Ремонт старой техники"],
-        phobias: ["Клаустрофобия", "Арахнофобия", "Нет фобий"],
-        addictions: [
-          "Нет зависимостей",
-          "Кофеин (резко падает концентрация)",
-          "Никотин / вейп",
-          "Алкоголь",
-          "Сладкое / сахар",
-          "Игромания / азарт",
-          "Трудоголизм",
-          "Цифровой детокс (ломка без экранов)"
-        ],
-        bag: ["Аптечка с антибиотиками", "Мультитул", "Фильтр для воды"],
-        exitEvents: [
-          "Нашёл заброшенный склад консервов и передал координаты по рации — бункер получил запас еды.",
-          "Перед уходом починил внешний ретранслятор: связь с поверхностью стала чётче.",
-          "Попал в пургу у шлюза и поднял тревогу — в следующем раунде напряжение выше.",
-          "Унёс с собой запас батареек, оставив записку с советом по генератору."
-        ],
-        radioSignals: [
-          "Держите шлюз закрытым, здесь слишком шумно.",
-          "Нашёл чистую воду в старом колодце, но идти сюда нельзя.",
-          "Не верьте тому, кто молчит про свой багаж."
-        ],
-        backstoryTemplates: [
-          (p) => `До катастрофы ${p.role.toLowerCase()} (${p.exp}, ${p.age.toLowerCase()}) имел безупречную репутацию: спасал смены на авариях и делился пайком с волонтёрами. В последние часы перед сиренами вывез из зоны эвакуации чужих детей, но потерял связь с семьёй. К люку бункера пришёл с «${p.bag}», на фоне зависимости (${p.addiction}) держась за остатки самообладания.`,
-          (p) => `Прошлое у этого человека тяжёлое: ${p.role.toLowerCase()} (${p.exp}) годами закрывал глаза на подлоги ради высоких контрактов и чужих долгов. Когда мир рухнул, бывшие подельники бросили его на трассе, а сам он ушёл от погони в самый последний момент. У входа в убежище торгуется за место, скрывая ${p.phobia.toLowerCase()} и привычку (${p.addiction}).`,
-          (p) => `Жизнь до конца света была контрастной: днём ${p.role.toLowerCase()} (${p.exp}) помогал людям и увлекался темой «${p.hobby.toLowerCase()}», а по ночам решал чужие проблемы в серой зоне. Перед закрытием шлюза отдал свой транспорт раненым и добежал до бункера пешком, сжимая «${p.bag}».`
-        ]
-      },
-      it: {
-        docTitle: "BUNKER — Sistema di sopravvivenza",
-        offline: "BUNKER // OFFLINE", noKey: "BUNKER // CHIAVE MANCANTE", online: "BUNKER // ONLINE",
-        dbError: "ERRORE DB", local: "LOCALE", menu: "→ Menu",
-        xpBadge: (lvl, xp) => `LIV. ${lvl} • ${xp} XP`,
-        lvlChip: (lvl) => `LIV. ${lvl}`,
-        gamesCount: (n) => `Partite: ${n}`,
-        xpProgress: (cur, max, rankName) => `${cur} / ${max} XP • ${rankName}`,
-        ranksTableLbl: "Gradi del bunker (0–10000 XP)",
-        rankLangBtn: (rl) => rl === "it" ? "Grado: IT → RU" : "Grado: RU → IT",
-        profileBtn: "👤 PROFILO E AVATAR",
-        profileTag: "// DOSSIER PERSONALE", profileTitle: "Profilo giocatore",
-        profileSub: "Nome, foto avatar e progressi restano sul dispositivo.",
-        profileNameLbl: "Nome giocatore", uploadAvatar: "📷 Carica foto", resetAvatar: "Rimuovi foto",
-        saveProfile: "SALVA", profileSaved: "Profilo salvato.", profileStorageErr: "Impossibile salvare la foto (spazio esaurito).",
-        profileFileErr: "Seleziona un'immagine (JPG, PNG, WebP).",
-        xpSurvived: (delta, lvl, xp, saved) => `+${delta} XP sopravvivenza nel bunker • Liv. ${lvl} (${xp} XP)${saved ? " • già assegnati" : ""}`,
-        xpDoom: (delta, lvl, xp, saved) => `+${delta} XP ingresso (crollo) • Liv. ${lvl} (${xp} XP)${saved ? " • già assegnati" : ""}`,
-        xpExiled: (delta, lvl, xp, saved) => `${delta} XP espulsione • Liv. ${lvl} (${xp} XP)${saved ? " • già assegnati" : ""}`,
-        heroPill: "SISTEMA DI SOPRAVVIVENZA ATTIVO", heroSub: "L'apocalisse è iniziata. Solo pochi entreranno nel rifugio.",
-        playBtn: "⚡ GIOCA ORA",
-        f1Title: "Generatore di scenari", f1Desc: "Ogni partita crea un mondo unico e finali.",
-        f2Title: "Party Game", f2Desc: "Da 4 a 12 giocatori per serate con amici.",
-        f3Title: "3 toni di gioco", f3Desc: "Serio, ironico o mix.",
-        accessTag: "// ACCESSO AL BUNKER", accessTitle: "Pronto a entrare?", accessSub: "Sopravvivi all'apocalisse.",
-        createRoomBtn: "⚡ CREA STANZA", joinRoomBtn: "👥 UNISCITI",
-        yourName: "Il tuo nome", namePlaceholder: "Inserisci il nome...", defaultHost: "Giocatore 1", defaultGuest: "Ospite", defaultPlayer: "Giocatore",
-        modeLbl: "Modalità di gioco", modeNormal: "⚡ NORMALE", modeNormalDesc: "Scheda, storia e carta.",
-        modePro: "👑 PRO", modeProDesc: "Fatti, eventi e destino eliminati.",
-        diffLbl: "Difficoltà", diff5: "Facile", diff15: "Media", diff30: "Difficile", diff50: "Impossibile", years: "anni",
-        toneLbl: "Tono", toneSerious: "💀 Serio", toneSeriousDesc: "Tensione", toneFunny: "😄 Ironico", toneFunnyDesc: "Assurdo", toneMix: "✨ Mix", toneMixDesc: "Base + umorismo",
-        timeLbl: "Tempo di discussione", min: "min", back: "Indietro", createSubmit: "CREA",
-        codeLbl: "Codice stanza", joinSubmit: "ENTRA", copyLink: "Copia link", copiedLink: "Link copiato", copyPrompt: "Copia il link:",
-        finishGameBtn: "Termina e calcola", epilogueTitle: "Epilogo del bunker", rerollEpilogue: "Nuovo epilogo", clearEpilogue: "Nascondi finale",
-        epilogueMeta: (alive, total, years) => `Entrati: ${alive} su ${total} • Durata: ${years} anni`,
-        epilogueVerdicts: {
-          doom: { title: "Crollo nel bunker", summary: "I {years} anni sono stati troppi: il sistema ha ceduto prima dell'uscita." },
-          fragile: { title: "Sopravvivenza fragile", summary: "Il bunker ha retto {years} anni, ma la superficie resta ostile." },
-          return: { title: "Ritorno sulla Terra", summary: "Dopo {years} anni i superstiti hanno aperto la chiusa e fondato un avamposto." },
-          era: { title: "Nuova era", summary: "In {years} anni la squadra ha salvato il bunker e riavviato la vita all'aperto." }
-        },
-        epilogueChapters: (years, names, exiledNames, verdictKey) => [
-          { head: `Anni 1–${Math.max(1, Math.round(years * 0.25))}`, text: names.length ? `All'interno: ${names.join(", ")}. Fuori: ${exiledNames.length ? exiledNames.join(", ") : "nessuno"}.` : "Nessun superstite." },
-          { head: `Anni ${Math.max(1, Math.round(years * 0.25) + 1)}–${Math.max(2, Math.round(years * 0.75))}`, text: years >= 30 ? "Cambio generazionale: filtri e generatori sotto pressione." : "Manutenzione continua e voti tesi tra i comparti." },
-          { head: `Anno ${years} • Esito`, text: verdictKey === "doom" ? "Segnale perso prima della fine." : verdictKey === "fragile" ? "Uscita rinviata a un nuovo ciclo." : "Primi segnali di vita stabile in superficie." }
-        ],
-        whisperTitle: "Chat segreta", whisperPlaceholder: "Sussurra a un giocatore...", whisperSend: "Invia",
-        whisperQuota: (left, max, round) => `Turno ${round}: rimasti ${left}/${max}`,
-        whisperEmpty: "Nessun messaggio.", whisperNoPeer: "Serve un altro giocatore.",
-        whisperLimitReached: "Limite di 2 messaggi per turno raggiunto.",
-        whisperExiledReadOnly: "Gli eliminati possono solo leggere i vecchi messaggi.",
-        whisperYou: "Tu", whisperRoundTag: (r) => `T${r}`,
-        mapTitle: "Mappa del bunker", mapHint: "Tocca una stanza — spostamento / stato",
-        legOk: "● Sicuro", legRepair: "● Riparazione", legHazard: "● Pericolo",
-        modeMove: "Modalità: Sposta", modeStatus: "Modalità: Stato",
-        statusLabel: { ok: "SICURO", repair: "RIPARAZIONE", hazard: "PERICOLO" },
-        bunkerRooms: [
-          { id: "airlock", name: "Camera stagna", desc: "Accesso esterno e sensori." },
-          { id: "reactor", name: "Reattore", desc: "Energia e raffreddamento." },
-          { id: "hydro", name: "Idroponica", desc: "Serra e acqua." },
-          { id: "med", name: "Infermeria", desc: "Isolamento e filtri." },
-          { id: "living", name: "Alloggi", desc: "Cuccette e quiete." },
-          { id: "workshop", name: "Officina", desc: "Attrezzi e ricambi." }
-        ],
-        roundBadge: (r) => `TURNO ${r} • EVENTO`, rerollEvent: "Nuovo evento", rerollCard: "Reroll",
-        signalBtn: "Segnale radio", signalSent: "Inviato", exitFateLbl: "DESTINO ALL'ESTERNO",
-        exiledTitle: "Cronaca eliminati", noExiled: "Nessuno eliminato.", logTitle: "Registro eventi", emptyLog: "Nessuna voce.",
-        apocCause: "CAUSA", apocOutside: "ALL'ESTERNO", apocThreat: "MINACCIA",
-        bunkerDossier: "DOSSIER", bunkerCap: "CAPIENZA", bunkerScale: "SCALA", bunkerSize: "DIMENSIONE",
-        bunkerCapacityUnit: "posti",
-        bunkerScaleTiers: [
-          { min: 0, max: 3, seats: 4, label: "Compatto", size: "1.500 m² • 2 livelli" },
-          { min: 4, max: 6, seats: 8, label: "Medio", size: "4.500 m² • 4 livelli" },
-          { min: 7, max: 9, seats: 12, label: "Grande", size: "12.000 m² • 7 livelli" },
-          { min: 10, max: 999, seats: 20, label: "Enorme", size: "25.000+ m² • 12 livelli" }
-        ],
-        bunkerAuto: "AUTONOMIA",
-        bunkerSys: "SISTEMI", bunkerSup: "SCORTE", bunkerFlaw: "PUNTO DEBOLE", bunkerRule: "REGOLA",
-        lobbyTitle: "Lobby", ready: "Pronto", notReady: "Non pronto", hostTag: "Host", outTag: "ELIMINATO",
-        offlineTag: "OFFLINE", readyTag: "PRONTO", onlineTag: "ONLINE", waitingPlayers: "In attesa...",
-        timerLbl: "TIMER", start: "Avvia", pause: "Pausa", reset: "Reset",
-        cardsTitle: "Schede giocatori", addPlayer: "+ Giocatore",
-        cardsHint: "Solo tu puoi mostrare o nascondere i parametri della tua scheda.",
-        myCardTag: "LA TUA SCHEDA", readOnlyTag: "SOLA LETTURA",
-        paramsCount: "parametri", voteTitle: "Votazione", kickBtn: "Espelli leader", undoKick: "Annulla",
-        needVotes: "Assegna prima dei voti.", tieMsg: "Pareggio.", kickedMsg: (name) => `${name} espulso.`,
-        logRoomCreated: (name) => `Stanza creata: ${name}.`,
-        logEventChanged: (r, title) => `Turno ${r}: ${title}.`,
-        logKicked: (r, name, fate) => `Turno ${r}: ${name} eliminato. ${fate}`,
-        logUndo: (name) => `Riammesso: ${name}.`,
-        logSignal: (name, text) => `Segnale da ${name}: «${text}»`,
-        logReroll: (name) => `Reroll: ${name}.`,
-        logMove: (name, roomName) => `${name} → ${roomName}.`,
-        logRoomStatus: (roomName, stLabel) => `${roomName}: ${stLabel}.`,
-        logEpilogue: (years, score) => `Epilogo calcolato (${years} anni, ${score}%).`,
-        needCodeAlert: "Inserisci un codice stanza.", roomNotFoundAlert: "Stanza non trovata.",
-        traitLabels: {
-          role: "Professione", health: "Salute", age: "Età", gender: "Genere", exp: "Esperienza",
-          hobby: "Hobby", phobia: "Fobia", addiction: "Dipendenza", bag: "Bagaglio", backstory: "Retroscena",
-          fact1: "Fatto 1", fact2: "Fatto 2", special: "Carta speciale"
-        },
-        genders: ["Uomo", "Donna"], yearsList: ["25 anni", "35 anni", "45 anni"], expList: ["3 anni", "8 anni"],
-        scenarios: {
-          serious: [{ title: "Inverno nucleare", desc: "−40°C.", cause: "Conflitto globale.", outside: "Gelo.", threat: "Radiazioni." }],
-          funny: [{ title: "Tostapane ribelli", desc: "Elettrodomestici in rivolta.", cause: "Bug IA.", outside: "Caos.", threat: "Briciole." }],
-          mix: [{ title: "Tempesta solare", desc: "Blackout.", cause: "Eruzione.", outside: "Silenzio.", threat: "Batterie." }]
-        },
-        bunkers: [{ name: "Бункер «Cedro-7»", summary: "Rifugio profondo.", capacity: "6–8", autonomy: "15 anni", systems: "Geotermia", supplies: "Razioni", flaw: "Perdita", rule: "Voto." }],
-        facts1: ["Ripara generatori"], facts2: ["Scorta batterie"],
-        specialCards: ["Doppio voto"],
-        tonePools: {
-          serious: {
-            roles: ["Chirurgo", "Ingegnere", "Radio-operatore", "Biologo"],
-            health: ["Sano (100%)", "Ferita leggera (78%)", "Affaticamento cronico (74%)"],
-            hobbies: ["Cartografia", "Manutenzione ottiche", "Scorte"],
-            phobias: ["Claustrofobia", "Radiofobia", "Buio totale"],
-            addictions: ["Nessuna dipendenza", "Nicotina", "Alcol", "Analgesici"],
-            bag: ["Kit medico", "Dosimetro", "Filtro carbone"],
-            roundEvents: [
-              { title: "Guasto filtri", desc: "Scopri un tratto nascosto prima del voto." },
-              { title: "Fuga alla chiusa", desc: "Tutti devono mostrare il bagaglio." }
-            ],
-            exitEvents: [
-              "Ha trovato scorte all'esterno e trasmesso le coordinate.",
-              "Ha affrontato una tempesta radioattiva presso l'ingresso."
-            ],
-            radioSignals: [
-              "Tenete la chiusa sigillata.",
-              "Acqua contaminata a nord, non avvicinatevi."
-            ],
-            backstoryTemplates: [
-              (p) => `Prima del disastro ${p.role.toLowerCase()} (${p.exp}, ${p.age.toLowerCase()}) ha gestito emergenze e scortato un convoglio verso la chiusa con «${p.bag}».`,
-              (p) => `Passato duro: ${p.role.toLowerCase()} (${p.exp}) ha affrontato il crollo nascondendo ${p.phobia.toLowerCase()} e ${p.addiction.toLowerCase()}.`
-            ]
-          },
-          funny: {
-            roles: ["Sommelier di ramen", "Influencer del seminterrato", "Domatore di tostapane", "Astrologo del bunker"],
-            health: ["In forma, schiena a pezzi (90%)", "Post-sbornia epico (65%)", "Immunità alla noia (100%)"],
-            hobbies: ["Collezione tappi", "Meme notturni", "Teorie assurde"],
-            phobias: ["Wi-Fi assente", "Tazza vuota", "Piccioni spie"],
-            addictions: ["Ramen istantaneo", "Bevande energetiche", "Zuccheri", "Schermi e notifiche"],
-            bag: ["Scatola di ramen", "LED arcobaleno", "Paperella antistress"],
-            roundEvents: [
-              { title: "Qualcuno ha bollito i calzini", desc: "Tutti devono discutere bagaglio e dipendenze." },
-              { title: "Sciopero del tostapane", desc: "Niente pane tostato fino al prossimo turno." }
-            ],
-            exitEvents: [
-              "Ha negoziato razioni con i procioni all'esterno.",
-              "Ha lasciato un biglietto «Torno subito» sulla chiusa."
-            ],
-            radioSignals: [
-              "Fuori è troppo calmo, forse è ora di pranzo.",
-              "Non aprite: il corriere ha sbagliato piano."
-            ],
-            backstoryTemplates: [
-              (p) => `Prima dell'apocalisse ${p.role.toLowerCase()} (${p.exp}) sosteneva che «${p.hobby.toLowerCase()}» avrebbe salvato il mondo. Arriva con «${p.bag}».`,
-              (p) => `Fuggito dalle sirene con «${p.bag}», ${p.role.toLowerCase()} (${p.exp}) cerca ancora il Wi-Fi migliore.`
-            ]
-          }
-        },
-        roles: ["Chirurgo", "Ingegnere", "Agronomo", "Cuoco"],
-        health: ["Sano (100%)", "Stanco (80%)"], hobbies: ["Pesca", "Orto"], phobias: ["Nessuna", "Buio"],
-        addictions: [
-          "Nessuna dipendenza",
-          "Caffeina",
-          "Nicotina",
-          "Alcol",
-          "Zuccheri",
-          "Gioco d'azzardo",
-          "Workaholism",
-          "Schermi e notifiche"
-        ],
-        bag: ["Kit medico", "Multiutensile"],
-        exitEvents: ["Ha trovato scorte all'esterno."],
-        radioSignals: ["Tenete la chiusa sigillata."],
-        backstoryTemplates: [
-          (p) => `Prima del disastro ${p.role.toLowerCase()} (${p.exp}, ${p.age.toLowerCase()}) aveva una reputazione limpida: ha gestito emergenze e aiutato i quartieri più esposti. Nelle ultime ore ha scortato un convoglio fino al limite della zona rossa, perdendo i contatti con i suoi. Alla chiusa del bunker arriva con «${p.bag}» e il peso di ${p.addiction.toLowerCase()}.`,
-          (p) => `Il passato è tutt'altro che pulito: ${p.role.toLowerCase()} (${p.exp}) ha coperto accordi opachi e debiti scomodi finché il sistema non è collassato. Tradito dai soci durante l'esodo, si è infilato nell'ultimo varco utile nascondendo ${p.phobia.toLowerCase()} e una dipendenza (${p.addiction}).`,
-          (p) => `Una storia a doppio fondo: tra lavoro come ${p.role.toLowerCase()} (${p.exp}) e passione per «${p.hobby.toLowerCase()}» c'erano favori mai messi a verbale. Prima di arrivare al portone ha ceduto l'auto ai feriti, presentandosi all'ingresso con «${p.bag}».`
-        ]
-      }
-    };
-
-    function t() { return I18N[currentLang] || I18N.ru; }
-
-    function getTonePool(toneStr, langObj = null) {
-      const L = langObj || t();
-      const key = String(toneStr || "MIX").toLowerCase();
-      const pools = L.tonePools || {};
-      const serious = pools.serious || {};
-      const funny = pools.funny || {};
-
-      if (key === "serious") {
-        return {
-          roles: serious.roles?.length ? serious.roles : L.roles,
-          health: serious.health?.length ? serious.health : L.health,
-          hobbies: serious.hobbies?.length ? serious.hobbies : L.hobbies,
-          phobias: serious.phobias?.length ? serious.phobias : L.phobias,
-          addictions: serious.addictions?.length ? serious.addictions : L.addictions,
-          bag: serious.bag?.length ? serious.bag : L.bag,
-          roundEvents: serious.roundEvents?.length ? serious.roundEvents : [{ title: "Сбой фильтров", desc: "Открой параметр." }],
-          exitEvents: serious.exitEvents?.length ? serious.exitEvents : L.exitEvents,
-          radioSignals: serious.radioSignals?.length ? serious.radioSignals : L.radioSignals,
-          backstoryTemplates: serious.backstoryTemplates?.length ? serious.backstoryTemplates : L.backstoryTemplates
-        };
-      }
-
-      if (key === "funny") {
-        return {
-          roles: funny.roles?.length ? funny.roles : L.roles,
-          health: funny.health?.length ? funny.health : L.health,
-          hobbies: funny.hobbies?.length ? funny.hobbies : L.hobbies,
-          phobias: funny.phobias?.length ? funny.phobias : L.phobias,
-          addictions: funny.addictions?.length ? funny.addictions : L.addictions,
-          bag: funny.bag?.length ? funny.bag : L.bag,
-          roundEvents: funny.roundEvents?.length ? funny.roundEvents : [{ title: "Абсурд в отсеке", desc: "Обсуди багаж." }],
-          exitEvents: funny.exitEvents?.length ? funny.exitEvents : L.exitEvents,
-          radioSignals: funny.radioSignals?.length ? funny.radioSignals : L.radioSignals,
-          backstoryTemplates: funny.backstoryTemplates?.length ? funny.backstoryTemplates : L.backstoryTemplates
-        };
-      }
-
-      const mergeUnique = (a = [], b = [], fallback = []) => {
-        const out = [...a, ...b];
-        return out.length ? out : fallback;
-      };
-
+    function makeParticle(randomY = false) {
       return {
-        roles: mergeUnique(serious.roles, funny.roles, L.roles),
-        health: mergeUnique(serious.health, funny.health, L.health),
-        hobbies: mergeUnique(serious.hobbies, funny.hobbies, L.hobbies),
-        phobias: mergeUnique(serious.phobias, funny.phobias, L.phobias),
-        addictions: mergeUnique(serious.addictions, funny.addictions, L.addictions),
-        bag: mergeUnique(serious.bag, funny.bag, L.bag),
-        roundEvents: mergeUnique(serious.roundEvents, funny.roundEvents, [{ title: "Сбой фильтров", desc: "Открой параметр." }]),
-        exitEvents: mergeUnique(serious.exitEvents, funny.exitEvents, L.exitEvents),
-        radioSignals: mergeUnique(serious.radioSignals, funny.radioSignals, L.radioSignals),
-        backstoryTemplates: mergeUnique(serious.backstoryTemplates, funny.backstoryTemplates, L.backstoryTemplates)
+        x: Math.random() * w,
+        y: randomY ? Math.random() * h : h + 10,
+        r: 0.9 + Math.random() * 2.1,
+        speedY: 0.14 + Math.random() * 0.28,
+        driftX: (Math.random() - 0.5) * 0.18,
+        alpha: 0.12 + Math.random() * 0.28,
+        phase: Math.random() * Math.PI * 2
       };
     }
 
-    function getBunkerLobbyMetrics(playersCount, L) {
-      const count = Math.max(0, Number(playersCount || 0));
-      const tiers = L.bunkerScaleTiers || [];
-      const tier = tiers.find(item => count >= item.min && count <= item.max) || tiers[tiers.length - 1];
-      const seats = Math.max(count, tier ? tier.seats : count);
-      const unit = L.bunkerCapacityUnit || (currentLang === "it" ? "posti" : "мест");
-      return {
-        count,
-        seats,
-        scaleLabel: tier ? tier.label : "—",
-        sizeLabel: tier ? tier.size : "—",
-        capacityText: `${count} / ${seats} ${unit}`
-      };
+    resize();
+    particles = Array.from({ length: PARTICLE_COUNT }, () => makeParticle(true));
+    window.addEventListener("resize", resize, { passive: true });
+
+    let running = true;
+    document.addEventListener("visibilitychange", () => {
+      running = !document.hidden;
+      if (running) requestAnimationFrame(tick);
+    });
+
+    function tick(t) {
+      if (!running) return;
+      ctx.clearRect(0, 0, w, h);
+
+      for (const p of particles) {
+        p.y -= p.speedY;
+        p.x += p.driftX + Math.sin(t * 0.0005 + p.phase) * 0.08;
+
+        if (p.y < -12) Object.assign(p, makeParticle(false));
+        if (p.x < -10) p.x = w + 10;
+        if (p.x > w + 10) p.x = -10;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(148, 242, 194, ${p.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(tick);
     }
 
-    function loadProfile() {
-      const L = t();
-      try {
-        const raw = localStorage.getItem(PROFILE_KEY);
-        const parsed = raw ? JSON.parse(raw) : null;
+    requestAnimationFrame(tick);
+  }
+})();
+
+(() => {
+  const STORAGE_KEY = "bunker_profile_v2";
+  const LANG_KEY = "bunker_lang_v1";
+
+  const I18N = {
+    ru: {
+      docTitle: "BUNKER // Апгрейд-пакет",
+      subtitle: "Апгрейд-пакет: WebAudio · Гермошлюз · Профиль JSON · Колоды RU/IT",
+      langBtn: "Язык: RU → IT",
+      soundOn: "🔊 Звук: ВКЛ",
+      soundOff: "🔇 Звук: ВЫКЛ",
+      airlockBtn: "🚪 Шлюз",
+      epilogueBtn: "📡 Эпилог",
+      airlockSealed: "AIRLOCK // SEALED",
+      airlockReady: "BUNKER // READY",
+      airlockManual: "AIRLOCK // MANUAL",
+      airlockEpilogue: "EPILOGUE // CALC",
+      airlockSync: "BUNKER // SYNC",
+      profileTitle: "Досье выжившего",
+      xpLabel: (xp, cycle) => `${xp} XP (${cycle}/100)`,
+      callsignLabel: "Позывной",
+      avatarLabel: "Аватар (эмодзи)",
+      xpBtn: "+25 XP",
+      exportFileBtn: "⬇ Экспорт JSON",
+      copyCodeBtn: "📋 Код досье",
+      dossierLabel: "Импорт / экспорт кода досье",
+      dossierPlaceholder: "Вставьте JSON-код профиля и нажмите «Импорт»...",
+      importCodeBtn: "⬆ Импорт",
+      resetProfileBtn: "Сброс",
+      deckHeading: "Колоды и события",
+      timerLabel: "Таймер обсуждения",
+      startTimerBtn: "▶ Старт",
+      pauseTimerBtn: "⏸ Пауза",
+      expelBtn: "🚨 Изгнание",
+      logHeading: "Журнал бункера",
+      systemReady: "Система BUNKER v2 готова.",
+      timerStarted: "Таймер запущен.",
+      timerExpired: "Время раунда вышло!",
+      timerPaused: "Таймер на паузе.",
+      expelAlarm: "ТРЕВОГА: запущена процедура изгнания.",
+      xpAdded: (cs) => `+25 XP (${cs})`,
+      exported: "JSON-файл экспортирован.",
+      copied: "Код досье скопирован.",
+      copyFallback: "Код готов в поле ниже.",
+      importedStatus: "Досье успешно импортировано.",
+      importedLog: (cs, xp) => `Импортирован профиль: ${cs} (${xp} XP)`,
+      importError: "Ошибка: некорректный JSON досье.",
+      resetStatus: "Профиль сброшен.",
+      langSwitched: (code) => `Язык переключён: ${code}`,
+      epilogueDone: "Расчёт эпилога завершён."
+    },
+    it: {
+      docTitle: "BUNKER // Pacchetto aggiornamento",
+      subtitle: "Aggiornamento: WebAudio · Camera stagna · Profilo JSON · Mazzi RU/IT",
+      langBtn: "Lingua: IT → RU",
+      soundOn: "🔊 Audio: ON",
+      soundOff: "🔇 Audio: OFF",
+      airlockBtn: "🚪 Camera",
+      epilogueBtn: "📡 Epilogo",
+      airlockSealed: "AIRLOCK // SIGILLATO",
+      airlockReady: "BUNKER // PRONTO",
+      airlockManual: "AIRLOCK // MANUALE",
+      airlockEpilogue: "EPILOGO // CALCOLO",
+      airlockSync: "BUNKER // SYNC",
+      profileTitle: "Dossier sopravvissuto",
+      xpLabel: (xp, cycle) => `${xp} XP (${cycle}/100)`,
+      callsignLabel: "Nominativo",
+      avatarLabel: "Avatar (emoji)",
+      xpBtn: "+25 XP",
+      exportFileBtn: "⬇ Esporta JSON",
+      copyCodeBtn: "📋 Codice dossier",
+      dossierLabel: "Importa / esporta codice dossier",
+      dossierPlaceholder: "Incolla il JSON del profilo e premi «Importa»...",
+      importCodeBtn: "⬆ Importa",
+      resetProfileBtn: "Reset",
+      deckHeading: "Mazzi ed eventi",
+      timerLabel: "Timer discussione",
+      startTimerBtn: "▶ Avvia",
+      pauseTimerBtn: "⏸ Pausa",
+      expelBtn: "🚨 Espulsione",
+      logHeading: "Registro del bunker",
+      systemReady: "Sistema BUNKER v2 pronto.",
+      timerStarted: "Timer avviato.",
+      timerExpired: "Tempo del round scaduto!",
+      timerPaused: "Timer in pausa.",
+      expelAlarm: "ALLARME: procedura di espulsione avviata.",
+      xpAdded: (cs) => `+25 XP (${cs})`,
+      exported: "File JSON esportato.",
+      copied: "Codice dossier copiato.",
+      copyFallback: "Codice pronto nel campo qui sotto.",
+      importedStatus: "Dossier importato con successo.",
+      importedLog: (cs, xp) => `Profilo importato: ${cs} (${xp} XP)`,
+      importError: "Errore: JSON del dossier non valido.",
+      resetStatus: "Profilo azzerato.",
+      langSwitched: (code) => `Lingua cambiata: ${code}`,
+      epilogueDone: "Calcolo dell'epilogo completato."
+    }
+  };
+
+  const RANKS = [
+    { min: 0, ru: "Ранг I · Новобранец", it: "Grado I · Recluta" },
+    { min: 100, ru: "Ранг II · Инженер", it: "Grado II · Ingegnere" },
+    { min: 250, ru: "Ранг III · Комендант", it: "Grado III · Comandante" },
+    { min: 500, ru: "Ранг IV · Архитектор", it: "Grado IV · Architetto" }
+  ];
+
+  const DECKS = {
+    professions: {
+      ru: "Профессии", it: "Professioni",
+      items: [
+        { title: { ru: "Полевой хирург", it: "Chirurgo da campo" }, desc: { ru: "Спасает от эпидемий и травм в отсеке.", it: "Salva da epidemie e ferite nel settore." } },
+        { title: { ru: "Гидропоник", it: "Idroponico" }, desc: { ru: "Выращивает зелень и белок без солнца.", it: "Coltiva verdure e proteine senza sole." } },
+        { title: { ru: "Криптограф", it: "Crittografo" }, desc: { ru: "Расшифровывает частоты и коды доступа.", it: "Decifra frequenze e codici d'accesso." } },
+        { title: { ru: "Сварщик-ремонтник", it: "Saldatore" }, desc: { ru: "Латает гермодвери и контур охлаждения.", it: "Ripara portelli stagni e raffreddamento." } }
+      ]
+    },
+    luggage: {
+      ru: "Багаж", it: "Bagaglio",
+      items: [
+        { title: { ru: "Фильтр воды MK-IV", it: "Filtro acqua MK-IV" }, desc: { ru: "Очищает 500 л технической жидкости.", it: "Purifica 500 L di acqua tecnica." } },
+        { title: { ru: "Семенной банк", it: "Banca dei semi" }, desc: { ru: "30 устойчивых культур для поверхности.", it: "30 colture resistenti per la superficie." } },
+        { title: { ru: "Набор счётчиков Гейгера", it: "Set contatori Geiger" }, desc: { ru: "Контроль фона на вылазках.", it: "Controllo radiazioni nelle uscite." } },
+        { title: { ru: "Акустический маяк", it: "Beacon acustico" }, desc: { ru: "Помогает найти пропавший отряд.", it: "Aiuta a ritrovare una squadra dispersa." } }
+      ]
+    },
+    phobias: {
+      ru: "Фобии", it: "Fobie",
+      items: [
+        { title: { ru: "Клаустрофобия", it: "Claustrofobia" }, desc: { ru: "Паника при длительном закрытии шлюза.", it: "Panico con portelli chiusi a lungo." } },
+        { title: { ru: "Никтофобия", it: "Nictofobia" }, desc: { ru: "Срывы при аварийном отключении света.", it: "Crisi durante i blackout d'emergenza." } },
+        { title: { ru: "Мизофобия", it: "Misofobia" }, desc: { ru: "Отказ работать в грязном техблоке.", it: "Rifiuto di lavorare nel blocco sporco." } },
+        { title: { ru: "Акустическая паранойя", it: "Paranoia acustica" }, desc: { ru: "Слышит шаги в вентиляции.", it: "Sente passi nei condotti d'areazione." } }
+      ]
+    },
+    special: {
+      ru: "Особые карты", it: "Carte speciali",
+      items: [
+        { title: { ru: "Вето коменданта", it: "Veto del comandante" }, desc: { ru: "Отменяет одно голосование за раунд.", it: "Annulla una votazione per round." } },
+        { title: { ru: "Обмен багажом", it: "Scambio bagagli" }, desc: { ru: "Поменяйтесь предметом с любым игроком.", it: "Scambia un oggetto con un giocatore." } },
+        { title: { ru: "Проверка досье", it: "Ispezione dossier" }, desc: { ru: "Открывает скрытую карту соседа.", it: "Rivela una carta nascosta del vicino." } },
+        { title: { ru: "Амнистия", it: "Amnistia" }, desc: { ru: "Возвращает изгнанного на один ход.", it: "Riammette un espulso per un turno." } }
+      ]
+    },
+    events: {
+      ru: "События раунда", it: "Eventi del round",
+      items: [
+        { title: { ru: "Скачок радиации", it: "Picco di radiazioni" }, desc: { ru: "Нужен специалист по защите или фильтр.", it: "Serve uno specialista di protezione o un filtro." } },
+        { title: { ru: "Утечка в оранжерее", it: "Perdita nella serra" }, desc: { ru: "Потеря 15% запасов без агронома.", it: "Perdita del 15% delle scorte senza agronomo." } },
+        { title: { ru: "Сигнал с орбиты", it: "Segnale dall'orbita" }, desc: { ru: "Короткое окно связи на 30 секунд.", it: "Breve finestra radio di 30 secondi." } },
+        { title: { ru: "Сбой шлюзового замка", it: "Guasto al blocco" }, desc: { ru: "Следующее изгнание стоит +1 голос.", it: "La prossima espulsione costa +1 voto." } }
+      ]
+    }
+  };
+
+  let state = {
+    lang: "ru",
+    sound: true,
+    activeDeck: "professions",
+    profile: { callsign: "STALKER-01", avatar: "🛡️", xp: 0 }
+  };
+
+  function t() {
+    return I18N[state.lang] || I18N.ru;
+  }
+
+  // WebAudio синтезатор
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!state.sound) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, type = "sine", gainVal = 0.08, delay = 0) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(gainVal, t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.02);
+  }
+
+  const SFX = {
+    airlock() {
+      playTone(110, 0.28, "sawtooth", 0.07, 0);
+      playTone(75, 0.36, "triangle", 0.09, 0.14);
+    },
+    alarm() {
+      playTone(680, 0.16, "square", 0.06, 0);
+      playTone(510, 0.16, "square", 0.06, 0.18);
+      playTone(680, 0.22, "square", 0.06, 0.36);
+    },
+    tick(urgent = false) {
+      playTone(urgent ? 1040 : 780, 0.045, "sine", urgent ? 0.07 : 0.035, 0);
+    },
+    radio() {
+      playTone(1320, 0.06, "sine", 0.04, 0);
+      playTone(1760, 0.09, "triangle", 0.04, 0.07);
+    }
+  };
+
+  function log(msg) {
+    const box = document.getElementById("logBox");
+    const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const row = document.createElement("div");
+    row.textContent = `[${time}] ${msg}`;
+    box.prepend(row);
+  }
+
+  function loadState() {
+    try {
+      const savedLang = localStorage.getItem(LANG_KEY);
+      if (savedLang === "ru" || savedLang === "it") state.lang = savedLang;
+    } catch (_) {}
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
-          return {
-            name: String(parsed.name || L.defaultHost).trim().slice(0, 32) || L.defaultHost,
-            avatarDataUrl: typeof parsed.avatarDataUrl === "string" ? parsed.avatarDataUrl : "",
-            xp: Math.max(0, Number(parsed.xp || 0)),
-            gamesPlayed: Math.max(0, Number(parsed.gamesPlayed || 0)),
-            claimedRuns: parsed.claimedRuns && typeof parsed.claimedRuns === "object" ? parsed.claimedRuns : {}
+          state.profile = {
+            callsign: String(parsed.callsign || "STALKER-01").slice(0, 32),
+            avatar: String(parsed.avatar || "🛡️").slice(0, 4),
+            xp: Math.max(0, Number(parsed.xp) || 0)
           };
         }
-      } catch {}
-      return { name: L.defaultHost, avatarDataUrl: "", xp: 0, gamesPlayed: 0, claimedRuns: {} };
-    }
-    function saveProfile(profile) {
-      try {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-        return true;
-      } catch {
-        return false;
       }
-    }
-    function xpToLevel(xp) {
-      return Math.max(1, Math.floor(Math.max(0, Number(xp || 0)) / XP_PER_LEVEL) + 1);
-    }
-    function getInitials(name) {
-      const clean = String(name || "?").trim();
-      if (!clean) return "?";
-      const parts = clean.split(/\s+/);
-      return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || clean[0].toUpperCase();
-    }
-    function setAvatarBox(el, avatarDataUrl, name) {
-      if (!el) return;
-      if (avatarDataUrl) {
-        const img = document.createElement("img");
-        img.src = avatarDataUrl;
-        img.alt = name || "Avatar";
-        el.replaceChildren(img);
+    } catch (_) {}
+  }
+
+  function saveProfile() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.profile));
+  }
+
+  function saveLang() {
+    try { localStorage.setItem(LANG_KEY, state.lang); } catch (_) {}
+  }
+
+  function getRank(xp) {
+    let current = RANKS[0];
+    for (const r of RANKS) if (xp >= r.min) current = r;
+    return current[state.lang];
+  }
+
+  function applyTexts() {
+    const tr = t();
+    document.documentElement.lang = state.lang;
+    document.title = tr.docTitle;
+    document.getElementById("subtitle").textContent = tr.subtitle;
+    document.getElementById("langBtn").textContent = tr.langBtn;
+    const soundBtn = document.getElementById("soundBtn");
+    soundBtn.textContent = state.sound ? tr.soundOn : tr.soundOff;
+    soundBtn.classList.toggle("muted-on", !state.sound);
+    document.getElementById("airlockBtn").textContent = tr.airlockBtn;
+    document.getElementById("epilogueBtn").textContent = tr.epilogueBtn;
+    document.getElementById("airlockLeftBadge").textContent = tr.airlockSealed;
+    document.getElementById("airlockRightBadge").textContent = tr.airlockReady;
+
+    document.getElementById("profileTitle").textContent = tr.profileTitle;
+    document.getElementById("callsignLabel").textContent = tr.callsignLabel;
+    document.getElementById("avatarLabel").textContent = tr.avatarLabel;
+    document.getElementById("xpBtn").textContent = tr.xpBtn;
+    document.getElementById("exportFileBtn").textContent = tr.exportFileBtn;
+    document.getElementById("copyCodeBtn").textContent = tr.copyCodeBtn;
+    document.getElementById("dossierLabel").textContent = tr.dossierLabel;
+    document.getElementById("dossierBox").placeholder = tr.dossierPlaceholder;
+    document.getElementById("importCodeBtn").textContent = tr.importCodeBtn;
+    document.getElementById("resetProfileBtn").textContent = tr.resetProfileBtn;
+
+    document.getElementById("deckHeading").textContent = tr.deckHeading;
+    document.getElementById("timerLabel").textContent = tr.timerLabel;
+    document.getElementById("startTimerBtn").textContent = tr.startTimerBtn;
+    document.getElementById("pauseTimerBtn").textContent = tr.pauseTimerBtn;
+    document.getElementById("expelBtn").textContent = tr.expelBtn;
+    document.getElementById("logHeading").textContent = tr.logHeading;
+  }
+
+  function renderProfile() {
+    const tr = t();
+    const p = state.profile;
+    document.getElementById("callsignInput").value = p.callsign;
+    document.getElementById("avatarInput").value = p.avatar;
+    document.getElementById("avatarEmoji").textContent = p.avatar || "🛡️";
+    document.getElementById("rankName").textContent = `${getRank(p.xp)} · ${p.callsign}`;
+    const cycleXp = p.xp % 100;
+    document.getElementById("xpText").textContent = tr.xpLabel(p.xp, cycleXp);
+    document.getElementById("xpFill").style.width = `${cycleXp}%`;
+  }
+
+  function renderDecks() {
+    const tabs = document.getElementById("deckTabs");
+    tabs.innerHTML = "";
+    Object.entries(DECKS).forEach(([key, deck]) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = deck[state.lang];
+      if (key === state.activeDeck) btn.classList.add("active");
+      btn.onclick = () => {
+        state.activeDeck = key;
+        SFX.radio();
+        renderDecks();
+        renderCards();
+      };
+      tabs.appendChild(btn);
+    });
+  }
+
+  function renderCards() {
+    const grid = document.getElementById("cardsGrid");
+    grid.innerHTML = "";
+    const deck = DECKS[state.activeDeck];
+    deck.items.forEach((item) => {
+      const el = document.createElement("div");
+      el.className = "game-card";
+      el.innerHTML = `
+        <div class="tag">${deck[state.lang]}</div>
+        <div class="title">${item.title[state.lang]}</div>
+        <div class="desc">${item.desc[state.lang]}</div>
+      `;
+      grid.appendChild(el);
+    });
+  }
+
+  function triggerAirlock(leftLabel, rightLabel) {
+    const tr = t();
+    const airlock = document.getElementById("airlock");
+    document.getElementById("airlockLeftBadge").textContent = leftLabel || tr.airlockManual;
+    document.getElementById("airlockRightBadge").textContent = rightLabel || tr.airlockSync;
+    airlock.classList.remove("open");
+    SFX.airlock();
+    setTimeout(() => airlock.classList.add("open"), 650);
+  }
+
+  // Таймер
+  let secondsLeft = 60;
+  let timerId = null;
+  function renderTimer() {
+    const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+    const s = String(secondsLeft % 60).padStart(2, "0");
+    const el = document.getElementById("timerReadout");
+    el.textContent = `${m}:${s}`;
+    el.classList.toggle("urgent", secondsLeft <= 10 && secondsLeft > 0);
+  }
+
+  document.getElementById("startTimerBtn").onclick = () => {
+    if (timerId) return;
+    SFX.radio();
+    log(t().timerStarted);
+    timerId = setInterval(() => {
+      if (secondsLeft > 0) {
+        secondsLeft -= 1;
+        renderTimer();
+        if (secondsLeft <= 10) SFX.tick(secondsLeft <= 5);
       } else {
-        el.textContent = getInitials(name);
+        clearInterval(timerId);
+        timerId = null;
+        SFX.alarm();
+        log(t().timerExpired);
       }
-    }
-    function renderRanksTable(xp) {
-      const box = document.getElementById("ranksTableView");
-      if (!box) return;
-      const rankInfo = getRankInfo(xp);
-      box.innerHTML = RANKS.map((rk, i) => {
-        const title = rankLang === "ru" ? rk.ru : rk.it;
-        const sub = rankLang === "ru" ? rk.it : rk.ru;
-        const active = i === rankInfo.index ? "active-rank" : "";
-        return `<div class="rank-row ${active}"><div class="player-title"><span class="rank-emoji" aria-hidden="true">${rk.emoji || "⛨"}</span><div><strong style="color:${rk.color};">${title}</strong> <span class="lbl">(${sub})</span></div></div><span class="lbl">${rk.minXp}–${rk.maxXp} XP</span></div>`;
-      }).join("");
-    }
-    function renderProfileUI() {
-      const L = t();
-      const profile = loadProfile();
-      const lvl = xpToLevel(profile.xp);
-      const rank = getRankInfo(profile.xp);
+    }, 1000);
+  };
 
-      const badge = document.getElementById("xpBadge");
-      if (badge) badge.textContent = `${L.lvlChip(lvl)} • ${rank.emoji} ${rank.title}`;
+  document.getElementById("pauseTimerBtn").onclick = () => {
+    clearInterval(timerId);
+    timerId = null;
+    log(t().timerPaused);
+  };
 
-      setAvatarBox(document.getElementById("landingAvatarBox"), profile.avatarDataUrl, profile.name);
-      document.getElementById("landingProfileName").textContent = profile.name;
-      document.getElementById("landingLevelChip").textContent = L.lvlChip(lvl);
-      const landRankWrap = document.getElementById("landingRankWrap");
-      if (landRankWrap) landRankWrap.innerHTML = renderRankBadgeHtml(rank, `${rank.title} • ${rank.altTitle}`, "sm");
-      document.getElementById("landingXpBar").style.width = `${rank.pct}%`;
-      document.getElementById("landingXpText").textContent = L.xpProgress(profile.xp, rank.current.maxXp, rank.title);
-      document.getElementById("landingGamesText").textContent = L.gamesCount(profile.gamesPlayed);
+  document.getElementById("expelBtn").onclick = () => {
+    SFX.alarm();
+    log(t().expelAlarm);
+  };
 
-      const activeAvatar = draftAvatarDataUrl || profile.avatarDataUrl;
-      const activeName = document.getElementById("profileNameInput")?.value || profile.name;
-      setAvatarBox(document.getElementById("profileEditorAvatar"), activeAvatar, activeName);
-      document.getElementById("profileEditorLevel").textContent = L.lvlChip(lvl);
-      const edRankWrap = document.getElementById("profileEditorRankWrap");
-      if (edRankWrap) edRankWrap.innerHTML = renderRankBadgeHtml(rank, rank.title, "lg");
-      const rankLangBtn = document.getElementById("rankLangBtn");
-      if (rankLangBtn) rankLangBtn.textContent = L.rankLangBtn(rankLang);
-      document.getElementById("profileEditorGames").textContent = L.gamesCount(profile.gamesPlayed);
-      document.getElementById("profileEditorXpBar").style.width = `${rank.pct}%`;
-      document.getElementById("profileEditorXpText").textContent = `${profile.xp} / ${rank.current.maxXp} XP • ${rank.altTitle}`;
-      document.getElementById("t_ranks_table_lbl").textContent = L.ranksTableLbl;
-      renderRanksTable(profile.xp);
+  document.getElementById("xpBtn").onclick = () => {
+    state.profile.xp += 25;
+    saveProfile();
+    renderProfile();
+    SFX.radio();
+    log(t().xpAdded(state.profile.callsign));
+  };
+
+  document.getElementById("callsignInput").oninput = (e) => {
+    state.profile.callsign = e.target.value.slice(0, 32) || "STALKER-01";
+    saveProfile();
+    renderProfile();
+  };
+  document.getElementById("avatarInput").oninput = (e) => {
+    state.profile.avatar = e.target.value.slice(0, 4) || "🛡️";
+    saveProfile();
+    renderProfile();
+  };
+
+  document.getElementById("exportFileBtn").onclick = () => {
+    const tr = t();
+    const payload = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), profile: state.profile }, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `bunker-profile-${state.profile.callsign.toLowerCase().replace(/[^a-z0-9_-]+/g, "_") || "survivor"}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    document.getElementById("dossierBox").value = payload;
+    document.getElementById("profileStatus").textContent = tr.exported;
+    SFX.radio();
+  };
+
+  document.getElementById("copyCodeBtn").onclick = async () => {
+    const tr = t();
+    const payload = JSON.stringify({ version: 2, profile: state.profile });
+    document.getElementById("dossierBox").value = payload;
+    try {
+      await navigator.clipboard.writeText(payload);
+      document.getElementById("profileStatus").textContent = tr.copied;
+    } catch (_) {
+      document.getElementById("profileStatus").textContent = tr.copyFallback;
     }
-    function openProfileScreen() {
-      const profile = loadProfile();
-      draftAvatarDataUrl = profile.avatarDataUrl || "";
-      document.getElementById("profileNameInput").value = profile.name;
-      document.getElementById("profileStatusMsg").textContent = "";
-      renderProfileUI();
-      go("profile");
-    }
-    function openAccessScreen() {
-      const profile = loadProfile();
-      const hostInput = document.getElementById("hostName");
-      const joinInput = document.getElementById("joinName");
-      if (hostInput && (!hostInput.value || hostInput.value === "Игрок 1" || hostInput.value === "Giocatore 1")) {
-        hostInput.value = profile.name;
-      }
-      if (joinInput && !joinInput.value) {
-        joinInput.value = profile.name;
-      }
-      go("access");
-    }
-    function handleAvatarFile(event) {
-      const L = t();
-      const file = event?.target?.files?.[0];
-      if (!file) return;
-      if (!file.type.startsWith("image/")) {
-        document.getElementById("profileStatusMsg").textContent = L.profileFileErr;
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const size = 256;
-          const canvas = document.createElement("canvas");
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext("2d");
-          const scale = Math.max(size / img.width, size / img.height);
-          const w = img.width * scale;
-          const h = img.height * scale;
-          const dx = (size - w) / 2;
-          const dy = (size - h) / 2;
-          ctx.drawImage(img, dx, dy, w, h);
-          draftAvatarDataUrl = canvas.toDataURL("image/jpeg", 0.82);
-          document.getElementById("profileStatusMsg").textContent = "";
-          renderProfileUI();
-        };
-        img.src = String(reader.result || "");
+    SFX.radio();
+  };
+
+  document.getElementById("importCodeBtn").onclick = () => {
+    const tr = t();
+    const raw = document.getElementById("dossierBox").value.trim();
+    try {
+      const parsed = JSON.parse(raw);
+      const p = parsed.profile || parsed;
+      if (!p || typeof p !== "object") throw new Error("invalid");
+      state.profile = {
+        callsign: String(p.callsign || "STALKER-01").slice(0, 32),
+        avatar: String(p.avatar || "🛡️").slice(0, 4),
+        xp: Math.max(0, Number(p.xp) || 0)
       };
-      reader.readAsDataURL(file);
+      saveProfile();
+      renderProfile();
+      SFX.airlock();
+      document.getElementById("profileStatus").textContent = tr.importedStatus;
+      log(tr.importedLog(state.profile.callsign, state.profile.xp));
+    } catch (_) {
+      SFX.alarm();
+      document.getElementById("profileStatus").textContent = tr.importError;
     }
-    function resetAvatar() {
-      draftAvatarDataUrl = "";
-      const fileInput = document.getElementById("avatarFileInput");
-      if (fileInput) fileInput.value = "";
-      document.getElementById("profileStatusMsg").textContent = "";
-      renderProfileUI();
-    }
-    async function saveProfileFromForm() {
-      const L = t();
-      const profile = loadProfile();
-      const nextName = (document.getElementById("profileNameInput").value || L.defaultHost).trim().slice(0, 32) || L.defaultHost;
-      const nextProfile = { ...profile, name: nextName, avatarDataUrl: draftAvatarDataUrl || "" };
-      const ok = saveProfile(nextProfile);
-      const statusEl = document.getElementById("profileStatusMsg");
-      if (!ok) {
-        statusEl.textContent = L.profileStorageErr;
-        return;
-      }
-      myName = nextName;
-      document.getElementById("hostName").value = nextName;
-      document.getElementById("joinName").value = nextName;
-      statusEl.textContent = L.profileSaved;
-      renderProfileUI();
+  };
 
-      if (room && myPlayerId) {
-        const me = room.players.find(p => p.id === myPlayerId);
-        if (me) {
-          me.name = nextName;
-          me.avatarDataUrl = nextProfile.avatarDataUrl;
-          me.xp = nextProfile.xp;
-          renderGame();
-          await saveRoom(room);
-        }
-        if (lobbyChannel) {
-          try { await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: nextProfile.avatarDataUrl, xp: nextProfile.xp }); } catch {}
-        }
-      }
-    }
+  document.getElementById("resetProfileBtn").onclick = () => {
+    state.profile = { callsign: "STALKER-01", avatar: "🛡️", xp: 0 };
+    saveProfile();
+    renderProfile();
+    document.getElementById("profileStatus").textContent = t().resetStatus;
+  };
 
-    function calcRunXpDelta(player, epilogue) {
-      if (!player) return 0;
-      if (player.out) return -20;
-      if (epilogue?.verdictKey === "doom") return 50;
-      return 100;
-    }
-    function applyEpilogueXp(roomObj, epilogue) {
-      if (!roomObj || !epilogue || !myPlayerId) return null;
-      const me = (roomObj.players || []).find(p => p.id === myPlayerId);
-      if (!me) return null;
+  document.getElementById("soundBtn").onclick = () => {
+    state.sound = !state.sound;
+    applyTexts();
+    if (state.sound) SFX.radio();
+  };
 
-      const runKey = `${roomObj.code}__r${roomObj.round}__${epilogue.years}`;
-      const profile = loadProfile();
-      const alreadyClaimed = Object.prototype.hasOwnProperty.call(profile.claimedRuns, runKey);
-      let delta = alreadyClaimed ? Number(profile.claimedRuns[runKey] || 0) : calcRunXpDelta(me, epilogue);
+  document.getElementById("langBtn").onclick = () => {
+    state.lang = state.lang === "ru" ? "it" : "ru";
+    saveLang();
+    applyTexts();
+    renderDecks();
+    renderCards();
+    renderProfile();
+    SFX.radio();
+    log(t().langSwitched(state.lang.toUpperCase()));
+  };
 
-      if (!alreadyClaimed) {
-        profile.xp = Math.max(0, profile.xp + delta);
-        profile.gamesPlayed += 1;
-        profile.claimedRuns[runKey] = delta;
-        saveProfile(profile);
-      }
+  document.getElementById("airlockBtn").onclick = () => triggerAirlock(t().airlockManual, t().airlockSync);
+  document.getElementById("epilogueBtn").onclick = () => {
+    triggerAirlock(t().airlockEpilogue, t().airlockSync);
+    log(t().epilogueDone);
+  };
 
-      me.xp = profile.xp;
-      renderProfileUI();
-      return {
-        delta,
-        xp: profile.xp,
-        level: xpToLevel(profile.xp),
-        verdictKey: epilogue.verdictKey,
-        out: Boolean(me.out),
-        alreadyClaimed
-      };
-    }
-
-    function applyTranslations() {
-      const L = t();
-      document.documentElement.lang = currentLang;
-      document.title = L.docTitle;
-      const langBtn = document.getElementById("langBtn");
-      if (langBtn) langBtn.textContent = currentLang === "ru" ? "IT" : "RU";
-      document.getElementById("menuBtn").textContent = L.menu;
-      document.getElementById("t_hero_pill").textContent = L.heroPill;
-      document.getElementById("t_hero_sub").textContent = L.heroSub;
-      document.getElementById("t_play_btn").textContent = L.playBtn;
-      document.getElementById("t_edit_profile_btn").textContent = L.profileBtn;
-      document.getElementById("t_profile_tag").textContent = L.profileTag;
-      document.getElementById("t_profile_title").textContent = L.profileTitle;
-      document.getElementById("t_profile_sub").textContent = L.profileSub;
-      document.getElementById("t_profile_name_lbl").textContent = L.profileNameLbl;
-      document.getElementById("profileNameInput").placeholder = L.namePlaceholder;
-      document.getElementById("t_upload_avatar_btn").textContent = L.uploadAvatar;
-      document.getElementById("t_reset_avatar_btn").textContent = L.resetAvatar;
-      document.getElementById("t_back_profile").textContent = L.back;
-      document.getElementById("t_save_profile_btn").textContent = L.saveProfile;
-      document.getElementById("t_f1_title").textContent = L.f1Title;
-      document.getElementById("t_f1_desc").textContent = L.f1Desc;
-      document.getElementById("t_f2_title").textContent = L.f2Title;
-      document.getElementById("t_f2_desc").textContent = L.f2Desc;
-      document.getElementById("t_f3_title").textContent = L.f3Title;
-      document.getElementById("t_f3_desc").textContent = L.f3Desc;
-      document.getElementById("t_access_tag").textContent = L.accessTag;
-      document.getElementById("t_access_title").textContent = L.accessTitle;
-      document.getElementById("t_access_sub").textContent = L.accessSub;
-      document.getElementById("t_create_room_btn").textContent = L.createRoomBtn;
-      document.getElementById("t_join_room_btn").textContent = L.joinRoomBtn;
-      document.getElementById("t_your_name_create").textContent = L.yourName;
-      document.getElementById("hostName").placeholder = L.namePlaceholder;
-      document.getElementById("t_mode_lbl").textContent = L.modeLbl;
-      document.getElementById("t_mode_normal").textContent = L.modeNormal;
-      document.getElementById("t_mode_normal_desc").textContent = L.modeNormalDesc;
-      document.getElementById("t_mode_pro").textContent = L.modePro;
-      document.getElementById("t_mode_pro_desc").textContent = L.modeProDesc;
-      document.getElementById("t_diff_lbl").textContent = L.diffLbl;
-      document.getElementById("t_diff_5").textContent = L.diff5;
-      document.getElementById("t_diff_15").textContent = L.diff15;
-      document.getElementById("t_diff_30").textContent = L.diff30;
-      document.getElementById("t_diff_50").textContent = L.diff50;
-      document.getElementById("t_years_5").textContent = `5 ${L.years}`;
-      document.getElementById("t_years_15").textContent = `15 ${L.years}`;
-      document.getElementById("t_years_30").textContent = `30 ${L.years}`;
-      document.getElementById("t_years_50").textContent = `50 ${L.years}`;
-      document.getElementById("t_tone_lbl").textContent = L.toneLbl;
-      document.getElementById("t_tone_serious").textContent = L.toneSerious;
-      document.getElementById("t_tone_serious_desc").textContent = L.toneSeriousDesc;
-      document.getElementById("t_tone_funny").textContent = L.toneFunny;
-      document.getElementById("t_tone_funny_desc").textContent = L.toneFunnyDesc;
-      document.getElementById("t_tone_mix").textContent = L.toneMix;
-      document.getElementById("t_tone_mix_desc").textContent = L.toneMixDesc;
-      document.getElementById("t_time_lbl").textContent = L.timeLbl;
-      document.querySelectorAll(".t_min").forEach(el => { el.textContent = L.min; });
-      document.getElementById("t_back_create").textContent = L.back;
-      document.getElementById("t_create_submit").textContent = L.createSubmit;
-      document.getElementById("t_join_tag").textContent = L.accessTag;
-      document.getElementById("t_join_title").textContent = L.accessTitle;
-      document.getElementById("t_join_sub").textContent = L.accessSub;
-      document.getElementById("t_your_name_join").textContent = L.yourName;
-      document.getElementById("joinName").placeholder = L.namePlaceholder;
-      document.getElementById("t_code_lbl").textContent = L.codeLbl;
-      document.getElementById("t_back_join").textContent = L.back;
-      document.getElementById("t_join_submit").textContent = L.joinSubmit;
-      document.getElementById("copyInviteBtn").textContent = L.copyLink;
-      document.getElementById("finishGameBtn").textContent = L.finishGameBtn;
-      document.getElementById("rerollEventBtn").textContent = L.rerollEvent;
-      document.getElementById("t_whisper_title").textContent = L.whisperTitle;
-      document.getElementById("whisperInput").placeholder = L.whisperPlaceholder;
-      document.getElementById("whisperSendBtn").textContent = L.whisperSend;
-      document.getElementById("t_map_title").textContent = L.mapTitle;
-      document.getElementById("t_map_hint").textContent = L.mapHint;
-      document.getElementById("t_leg_ok").textContent = L.legOk;
-      document.getElementById("t_leg_repair").textContent = L.legRepair;
-      document.getElementById("t_leg_hazard").textContent = L.legHazard;
-      document.getElementById("cycleStatusModeBtn").textContent = mapClickMode === "move" ? L.modeMove : L.modeStatus;
-      document.getElementById("t_bunker_dossier").textContent = L.bunkerDossier;
-      document.getElementById("t_lobby_title").textContent = L.lobbyTitle;
-      document.getElementById("readyBtn").textContent = myReady ? L.notReady : L.ready;
-      document.getElementById("t_timer_lbl").textContent = L.timerLbl;
-      document.getElementById("timerToggleBtn").textContent = iv ? L.pause : L.start;
-      document.getElementById("timerResetBtn").textContent = L.reset;
-      document.getElementById("t_cards_title").textContent = L.cardsTitle;
-      document.getElementById("addPlayerBtn").textContent = L.addPlayer;
-      document.getElementById("t_cards_hint").textContent = L.cardsHint;
-      document.getElementById("t_exiled_title").textContent = L.exiledTitle;
-      document.getElementById("t_vote_title").textContent = L.voteTitle;
-      document.getElementById("kickBtn").textContent = L.kickBtn;
-      document.getElementById("undoKickBtn").textContent = L.undoKick;
-      document.getElementById("t_epilogue_title").textContent = L.epilogueTitle;
-      document.getElementById("rerollEpilogueBtn").textContent = L.rerollEpilogue;
-      document.getElementById("clearEpilogueBtn").textContent = L.clearEpilogue;
-      document.getElementById("t_log_title").textContent = L.logTitle;
-      renderProfileUI();
-      initTopStatus();
-      if (room) renderGame();
-    }
-
-    function toggleLang() {
-      currentLang = currentLang === "ru" ? "it" : "ru";
-      try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
-      applyTranslations();
-    }
-
-    let room = null, secLeft = 600, iv = null;
-    function saveSession(code, name, isHost, playerId) { try { localStorage.setItem(SESSION_KEY, JSON.stringify({ code, name, isHost: Boolean(isHost), playerId: playerId || "" })); } catch {} }
-    function loadSession() { try { const raw = localStorage.getItem(SESSION_KEY); return raw ? JSON.parse(raw) : null; } catch { return null; } }
-    function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch {} }
-    function syncUrlRoomParam(code) {
-      if (!window.history?.replaceState) return;
-      const url = new URL(window.location.href);
-      if (code) url.searchParams.set("room", code); else url.searchParams.delete("room");
-      window.history.replaceState({}, "", url.pathname + url.search);
-    }
-    function setStatus(text) { document.getElementById("topStatus").textContent = text; }
-    function initTopStatus() {
-      const L = t();
-      if (room?.code) return setStatus(sb ? `${L.onlineTag} • ${room.code}` : `${room.code} • ${L.local}`);
-      setStatus(!sb ? L.noKey : L.online);
-    }
-    function go(id) { document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); document.getElementById("screen-" + id).classList.add("active"); }
-    function cleanupChannels() {
-      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-      if (sb && roomChannel) { sb.removeChannel(roomChannel); roomChannel = null; }
-      if (sb && lobbyChannel) { sb.removeChannel(lobbyChannel); lobbyChannel = null; }
-      lobbyMembers = [];
-    }
-    function leaveToLanding() { cleanupChannels(); clearSession(); syncUrlRoomParam(""); room = null; initTopStatus(); renderProfileUI(); go("landing"); }
-    function pickOpt(el, activeClass) { const g = el.dataset.group; document.querySelectorAll(`[data-group="${g}"]`).forEach(x => x.classList.remove("active-green", "active-amber")); el.classList.add(activeClass); cfg[g] = el.dataset.val; }
-    function createTimeOpt(el) { pickOpt(el, "active-green"); }
-    const randIdx = len => Math.floor(Math.random() * Math.max(1, len));
-    const rand = a => a[randIdx(a.length)];
-    function makeInitialRoomMap(L) { const map = {}; for (const rm of L.bunkerRooms || []) map[rm.id] = rand(ROOM_STATUS_ORDER); map.living = "ok"; map.airlock = "hazard"; return map; }
-    function pickStoryIdx(existingPlayers = [], storyCount = 3) {
-      if (storyCount <= 1) return 0;
-      const used = new Set((existingPlayers || []).map(p => Number(p?.keys?.storyIdx)).filter(n => !Number.isNaN(n)));
-      const free = [];
-      for (let i = 0; i < storyCount; i++) {
-        if (!used.has(i)) free.push(i);
-      }
-      return free.length ? rand(free) : randIdx(storyCount);
-    }
-    function makePlayer(name, customId = "", defaultRoomId = "living", avatarDataUrl = "", xp = 0, existingPlayers = [], tone = "MIX") {
-      const L = t();
-      const pool = getTonePool(tone, L);
-      const keys = {
-        roleIdx: randIdx(pool.roles.length),
-        healthIdx: randIdx(pool.health.length),
-        ageIdx: randIdx(L.yearsList.length),
-        genderIdx: randIdx(L.genders.length),
-        expIdx: randIdx(L.expList.length),
-        hobbyIdx: randIdx(pool.hobbies.length),
-        phobiaIdx: randIdx(pool.phobias.length),
-        addictionIdx: randIdx(pool.addictions.length),
-        bagIdx: randIdx(pool.bag.length),
-        fact1Idx: randIdx(L.facts1.length),
-        fact2Idx: randIdx(L.facts2.length),
-        specialIdx: randIdx(L.specialCards.length),
-        storyIdx: pickStoryIdx(existingPlayers, pool.backstoryTemplates.length)
-      };
-      return { id: customId || Math.random().toString(36).slice(2, 7), name, avatarDataUrl: avatarDataUrl || "", xp: Math.max(0, Number(xp || 0)), out: false, votes: 0, roomId: defaultRoomId, exitEventIdx: null, signalUsed: false, keys, traits: buildLocalizedTraits(keys, [], tone) };
-    }
-    function buildLocalizedTraits(keys = {}, existingTraits = [], tone = "MIX") {
-      const L = t();
-      const pool = getTonePool(tone, L);
-      const hiddenByKey = new Map();
-      if (Array.isArray(existingTraits)) {
-        for (const tr of existingTraits) {
-          if (tr?.key) hiddenByKey.set(tr.key, Boolean(tr.hide));
-        }
-      }
-      const role = pool.roles[(keys.roleIdx || 0) % pool.roles.length];
-      const health = pool.health[(keys.healthIdx || 0) % pool.health.length];
-      const age = L.yearsList[(keys.ageIdx || 0) % L.yearsList.length];
-      const gender = L.genders[(keys.genderIdx || 0) % L.genders.length];
-      const exp = L.expList[(keys.expIdx || 0) % L.expList.length];
-      const hobby = pool.hobbies[(keys.hobbyIdx || 0) % pool.hobbies.length];
-      const phobia = pool.phobias[(keys.phobiaIdx || 0) % pool.phobias.length];
-      const addiction = pool.addictions[(keys.addictionIdx || 0) % pool.addictions.length];
-      const bag = pool.bag[(keys.bagIdx || 0) % pool.bag.length];
-      const fact1 = L.facts1[(keys.fact1Idx || 0) % L.facts1.length];
-      const fact2 = L.facts2[(keys.fact2Idx || 0) % L.facts2.length];
-      const special = L.specialCards[(keys.specialIdx || 0) % L.specialCards.length];
-      const backstory = pool.backstoryTemplates[(keys.storyIdx || 0) % pool.backstoryTemplates.length]({
-        role, health, age, gender, exp, hobby, phobia, addiction, bag, fact1, fact2
-      });
-      const base = [
-        { key: "role", k: L.traitLabels.role, v: role, hide: false, proOnly: false },
-        { key: "health", k: L.traitLabels.health, v: health, hide: true, proOnly: false },
-        { key: "age", k: L.traitLabels.age, v: age, hide: true, proOnly: false },
-        { key: "gender", k: L.traitLabels.gender, v: gender, hide: false, proOnly: false },
-        { key: "exp", k: L.traitLabels.exp, v: exp, hide: true, proOnly: false },
-        { key: "hobby", k: L.traitLabels.hobby, v: hobby, hide: true, proOnly: false },
-        { key: "phobia", k: L.traitLabels.phobia, v: phobia, hide: true, proOnly: false },
-        { key: "addiction", k: L.traitLabels.addiction, v: addiction, hide: true, proOnly: false },
-        { key: "bag", k: L.traitLabels.bag, v: bag, hide: true, proOnly: false },
-        { key: "backstory", k: L.traitLabels.backstory, v: backstory, hide: true, proOnly: false, story: true },
-        { key: "fact1", k: L.traitLabels.fact1, v: fact1, hide: true, proOnly: true },
-        { key: "fact2", k: L.traitLabels.fact2, v: fact2, hide: true, proOnly: true },
-        { key: "special", k: L.traitLabels.special, v: special, hide: true, proOnly: false, special: true, story: true }
-      ];
-      return base.map(tr => hiddenByKey.has(tr.key) ? { ...tr, hide: hiddenByKey.get(tr.key) } : tr);
-    }
-    function canTogglePlayerTraits(pid) {
-      if (!room) return false;
-      if (!myPlayerId) return true;
-      if (pid === myPlayerId) return true;
-      return room.players.length === 1 && room.players[0]?.id === myPlayerId;
-    }
-    function formatLogEntry(entry) {
-      const L = t();
-      if (!entry) return "";
-      const pool = getTonePool(room?.tone || "MIX", L);
-      if (entry.type === "created") return L.logRoomCreated(entry.name);
-      if (entry.type === "event") return L.logEventChanged(entry.round, pool.roundEvents[(entry.idx || 0) % pool.roundEvents.length].title);
-      if (entry.type === "kicked") return L.logKicked(entry.round, entry.name, pool.exitEvents[(entry.fateIdx || 0) % pool.exitEvents.length]);
-      if (entry.type === "undo") return L.logUndo(entry.name);
-      if (entry.type === "signal") return L.logSignal(entry.name, pool.radioSignals[(entry.sigIdx || 0) % pool.radioSignals.length]);
-      if (entry.type === "reroll") return L.logReroll(entry.name);
-      if (entry.type === "move") { const rm = L.bunkerRooms.find(x => x.id === entry.roomId); return L.logMove(entry.name, rm ? rm.name : entry.roomId); }
-      if (entry.type === "roomStatus") { const rm = L.bunkerRooms.find(x => x.id === entry.roomId); return L.logRoomStatus(rm ? rm.name : entry.roomId, L.statusLabel[entry.status] || entry.status); }
-      if (entry.type === "epilogue") return L.logEpilogue(entry.years, entry.score);
-      return entry.text || "";
-    }
-
-    function parseDiffYears(diffStr) {
-      const m = String(diffStr || "").match(/\d+/);
-      const n = m ? Number(m[0]) : 15;
-      return [5, 15, 30, 50].includes(n) ? n : 15;
-    }
-    function computeEpilogue(r, jitter = 0) {
-      const L = t();
-      const years = parseDiffYears(r.diff);
-      const players = Array.isArray(r.players) ? r.players : [];
-      const alive = players.filter(p => !p.out);
-      const exiled = players.filter(p => p.out);
-      const total = Math.max(1, players.length);
-
-      let points = alive.length * 14;
-      for (const p of alive) {
-        const role = String(p.traits?.find(tr => tr.key === "role")?.v || "").toLowerCase();
-        if (role.includes("хирург") || role.includes("chirurg")) points += 10;
-        if (role.includes("инженер") || role.includes("ingegn")) points += 10;
-        if (role.includes("агроном") || role.includes("agron")) points += 10;
-        if (role.includes("биолог") || role.includes("сварщик")) points += 6;
-      }
-      const roomVals = Object.values(r.roomMap || {});
-      const repairCount = roomVals.filter(s => s === "repair").length;
-      const hazardCount = roomVals.filter(s => s === "hazard").length;
-      points -= repairCount * 5 + hazardCount * 9;
-      if (r.tone === "SERIOUS") points -= 4;
-      if (r.tone === "FUNNY") points += 3;
-
-      const yearThreshold = years === 5 ? 26 : years === 15 ? 46 : years === 30 ? 68 : 88;
-      const rawPct = Math.round(((points + jitter) / yearThreshold) * 58);
-      const score = Math.max(5, Math.min(99, alive.length === 0 ? 5 : rawPct));
-
-      const verdictKey = score < 32 ? "doom" : score < 55 ? "fragile" : score < 80 ? "return" : "era";
-      const verdictObj = L.epilogueVerdicts[verdictKey];
-      const chapters = L.epilogueChapters(years, alive.map(p => p.name), exiled.map(p => p.name), verdictKey);
-
-      return {
-        years,
-        aliveCount: alive.length,
-        totalCount: total,
-        score,
-        verdictKey,
-        title: verdictObj.title,
-        summary: verdictObj.summary.replace("{years}", String(years)),
-        chapters
-      };
-    }
-    async function finishAndComputeEpilogue(isReroll = false) {
-      if (!room) return;
-      const jitter = isReroll ? Math.floor(Math.random() * 15) - 7 : 0;
-      const ep = computeEpilogue(room, jitter);
-      room.epilogue = ep;
-      room.lastXpResult = applyEpilogueXp(room, ep);
-      room.eventsLog.push({ type: "epilogue", years: ep.years, score: ep.score });
-      renderGame();
-      await saveRoom(room);
-      document.getElementById("epilogueCard")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-    async function clearEpilogue() {
-      if (!room) return;
-      room.epilogue = null;
-      room.lastXpResult = null;
-      renderGame();
-      await saveRoom(room);
-    }
-    function renderEpilogue() {
-      const card = document.getElementById("epilogueCard");
-      if (!room?.epilogue) {
-        card.style.display = "none";
-        return;
-      }
-      const L = t(), ep = room.epilogue;
-      card.style.display = "block";
-      document.getElementById("t_epilogue_title").textContent = L.epilogueTitle;
-      const badge = document.getElementById("epilogueScoreBadge");
-      badge.textContent = `${ep.score}%`;
-      badge.classList.toggle("doom", ep.score < 32);
-      document.getElementById("epilogueMeta").textContent = L.epilogueMeta(ep.aliveCount, ep.totalCount, ep.years);
-
-      const xpBox = document.getElementById("epilogueXpBox");
-      const me = (room.players || []).find(p => p.id === myPlayerId);
-      const xpInfo = room.lastXpResult || (me ? {
-        delta: calcRunXpDelta(me, ep),
-        xp: loadProfile().xp,
-        level: xpToLevel(loadProfile().xp),
-        verdictKey: ep.verdictKey,
-        out: Boolean(me.out),
-        alreadyClaimed: true
-      } : null);
-
-      if (xpInfo) {
-        xpBox.style.display = "block";
-        xpBox.classList.toggle("loss", xpInfo.delta < 0);
-        if (xpInfo.out || xpInfo.delta < 0) {
-          xpBox.textContent = L.xpExiled(xpInfo.delta, xpInfo.level, xpInfo.xp, xpInfo.alreadyClaimed);
-        } else if (xpInfo.verdictKey === "doom") {
-          xpBox.textContent = L.xpDoom(xpInfo.delta, xpInfo.level, xpInfo.xp, xpInfo.alreadyClaimed);
-        } else {
-          xpBox.textContent = L.xpSurvived(xpInfo.delta, xpInfo.level, xpInfo.xp, xpInfo.alreadyClaimed);
-        }
-      } else {
-        xpBox.style.display = "none";
-      }
-
-      document.getElementById("epilogueVerdictTitle").textContent = ep.title;
-      document.getElementById("epilogueSummary").textContent = ep.summary;
-      document.getElementById("epilogueChaptersView").innerHTML = (ep.chapters || []).map(ch => `<div class="epilogue-ch"><strong>${ch.head}</strong><div>${ch.text}</div></div>`).join("");
-      document.getElementById("rerollEpilogueBtn").style.display = room.mode === "PRO" ? "inline-block" : "none";
-    }
-
-    function whisperPairKey(a, b) {
-      return [String(a || ""), String(b || "")].sort().join("__");
-    }
-    function getWhisperSentCount(round, playerId) {
-      if (!room?.whisperCounts || !playerId) return 0;
-      return Number(room.whisperCounts?.[String(round)]?.[playerId] || 0);
-    }
-    function onWhisperPeerChange() {
-      const sel = document.getElementById("whisperPeerSelect");
-      if (sel) selectedWhisperPeerId = sel.value;
-      renderWhisperChat();
-    }
-    function renderWhisperChat() {
-      if (!room) return;
-      const L = t();
-      const me = room.players.find(p => p.id === myPlayerId);
-      const peers = room.players.filter(p => p.id !== myPlayerId);
-      const sel = document.getElementById("whisperPeerSelect");
-      const threadBox = document.getElementById("whisperThreadView");
-      const input = document.getElementById("whisperInput");
-      const btn = document.getElementById("whisperSendBtn");
-      const badge = document.getElementById("whisperQuotaBadge");
-      const statusMsg = document.getElementById("whisperStatusMsg");
-
-      const sent = getWhisperSentCount(room.round, myPlayerId);
-      const left = Math.max(0, WHISPER_LIMIT_PER_ROUND - sent);
-      badge.textContent = L.whisperQuota(left, WHISPER_LIMIT_PER_ROUND, room.round);
-      badge.classList.toggle("empty", left === 0);
-
-      if (!peers.length || !myPlayerId) {
-        sel.innerHTML = `<option value="">${L.whisperNoPeer}</option>`;
-        threadBox.innerHTML = `<div class="lbl">${L.whisperNoPeer}</div>`;
-        input.disabled = true;
-        btn.disabled = true;
-        statusMsg.textContent = "";
-        return;
-      }
-
-      if (!peers.some(p => p.id === selectedWhisperPeerId)) {
-        selectedWhisperPeerId = peers[0].id;
-      }
-      sel.innerHTML = peers.map(p => `<option value="${p.id}" ${p.id === selectedWhisperPeerId ? "selected" : ""}>${p.name}${p.out ? ` (${L.outTag})` : ""}</option>`).join("");
-
-      const pairKey = whisperPairKey(myPlayerId, selectedWhisperPeerId);
-      const messages = (room.privateChats?.[pairKey] || []).filter(m => m.fromId === myPlayerId || m.toId === myPlayerId);
-      const byId = new Map(room.players.map(p => [p.id, p.name]));
-
-      threadBox.innerHTML = messages.length
-        ? messages.map(m => {
-            const mine = m.fromId === myPlayerId;
-            const author = mine ? L.whisperYou : (byId.get(m.fromId) || L.defaultPlayer);
-            return `<div class="whisper-msg ${mine ? "mine" : ""}"><div class="whisper-meta"><strong>${author}</strong><span>${L.whisperRoundTag(m.round)}</span></div><div>${m.text}</div></div>`;
-          }).join("")
-        : `<div class="lbl">${L.whisperEmpty}</div>`;
-
-      const isOut = Boolean(me?.out);
-      const canSend = !isOut && left > 0 && Boolean(selectedWhisperPeerId);
-      input.disabled = !canSend;
-      btn.disabled = !canSend;
-      if (isOut) statusMsg.textContent = L.whisperExiledReadOnly;
-      else if (left === 0) statusMsg.textContent = L.whisperLimitReached;
-      else statusMsg.textContent = "";
-    }
-    async function sendWhisper() {
-      if (!room || !myPlayerId) return;
-      const L = t();
-      const me = room.players.find(p => p.id === myPlayerId);
-      if (!me || me.out) return;
-      const peerId = selectedWhisperPeerId || document.getElementById("whisperPeerSelect")?.value || "";
-      if (!peerId || peerId === myPlayerId) return;
-
-      const roundKey = String(room.round || 1);
-      room.whisperCounts = room.whisperCounts && typeof room.whisperCounts === "object" ? room.whisperCounts : {};
-      room.whisperCounts[roundKey] = room.whisperCounts[roundKey] && typeof room.whisperCounts[roundKey] === "object" ? room.whisperCounts[roundKey] : {};
-      const sent = Number(room.whisperCounts[roundKey][myPlayerId] || 0);
-      if (sent >= WHISPER_LIMIT_PER_ROUND) {
-        renderWhisperChat();
-        return;
-      }
-
-      const input = document.getElementById("whisperInput");
-      const text = (input.value || "").trim().slice(0, 240);
-      if (!text) return;
-
-      const pairKey = whisperPairKey(myPlayerId, peerId);
-      room.privateChats = room.privateChats && typeof room.privateChats === "object" ? room.privateChats : {};
-      room.privateChats[pairKey] = Array.isArray(room.privateChats[pairKey]) ? room.privateChats[pairKey] : [];
-      room.privateChats[pairKey].push({
-        id: Math.random().toString(36).slice(2, 9),
-        fromId: myPlayerId,
-        toId: peerId,
-        round: room.round,
-        text,
-        ts: Date.now()
-      });
-      room.whisperCounts[roundKey][myPlayerId] = sent + 1;
-      input.value = "";
-      renderWhisperChat();
-      await saveRoom(room);
-    }
-
-    function normalizeRoom(r) {
-      if (!r || typeof r !== "object" || !r.code) return null;
-      const L = t(), toneKey = (r.tone || "MIX").toLowerCase(), list = L.scenarios[toneKey] || L.scenarios.mix;
-      const scenario = list[(r.scenarioIdx || 0) % list.length], bunker = L.bunkers[(r.bunkerIdx || 0) % L.bunkers.length];
-      r.tone = (r.tone || "MIX").toUpperCase();
-      r.round = Number(r.round || 1); r.roundEventIdx = Number(r.roundEventIdx || 0);
-      r.minutes = Number(r.minutes || 10);
-      r.eventsLog = Array.isArray(r.eventsLog) ? r.eventsLog.slice(-25) : [];
-      r.roomMap = r.roomMap && typeof r.roomMap === "object" ? r.roomMap : makeInitialRoomMap(L);
-      r.privateChats = r.privateChats && typeof r.privateChats === "object" ? r.privateChats : {};
-      r.whisperCounts = r.whisperCounts && typeof r.whisperCounts === "object" ? r.whisperCounts : {};
-      r.epilogue = r.epilogue && typeof r.epilogue === "object" ? r.epilogue : null;
-      r.players = Array.isArray(r.players) ? r.players.map((p, idx) => {
-        const keys = p?.keys || {};
-        return {
-          id: p?.id || `p-${idx}`,
-          name: p?.name || `${L.defaultPlayer} ${idx + 1}`,
-          avatarDataUrl: typeof p?.avatarDataUrl === "string" ? p.avatarDataUrl : "",
-          xp: Math.max(0, Number(p?.xp || 0)),
-          out: Boolean(p?.out),
-          votes: Number(p?.votes || 0),
-          roomId: p?.roomId || "living",
-          exitEventIdx: p?.exitEventIdx ?? null,
-          signalUsed: Boolean(p?.signalUsed),
-          keys,
-          traits: buildLocalizedTraits(keys, p?.traits, r.tone)
-        };
-      }) : [];
-      r.title = scenario?.title || r.title || ""; r.desc = scenario?.desc || r.desc || "";
-      r.apocalypse = { cause: scenario?.cause || "—", outside: scenario?.outside || "—", threat: scenario?.threat || "—" };
-      r.bunker = bunker || {};
-      return r;
-    }
-    function mergeRoomWithFreshDb(localNorm, freshNorm) {
-      if (!freshNorm) return localNorm;
-      const freshById = new Map((freshNorm.players || []).map(p => [p.id, p]));
-      const mergedPlayers = (localNorm.players || []).map(p => {
-        const fp = freshById.get(p.id);
-        if (!fp || p.id === myPlayerId) return p;
-        const freshHide = new Map((fp.traits || []).map(tr => [tr.key, Boolean(tr.hide)]));
-        return {
-          ...p,
-          traits: (p.traits || []).map(tr => freshHide.has(tr.key) ? { ...tr, hide: freshHide.get(tr.key) } : tr)
-        };
-      });
-      const mergedChats = { ...(freshNorm.privateChats || {}), ...(localNorm.privateChats || {}) };
-      const mergedCounts = { ...(freshNorm.whisperCounts || {}), ...(localNorm.whisperCounts || {}) };
-      return normalizeRoom({
-        ...freshNorm,
-        ...localNorm,
-        players: mergedPlayers,
-        privateChats: mergedChats,
-        whisperCounts: mergedCounts
-      });
-    }
-    async function saveRoom(r) {
-      const L = t();
-      let normalized = normalizeRoom(r);
-      if (!normalized) return;
-      if (sb) {
-        const fresh = await fetchRoomFromDb(normalized.code);
-        if (fresh) normalized = mergeRoomWithFreshDb(normalized, fresh);
-      }
-      room = normalized;
-      try { localStorage.setItem("bunkerRoom_" + normalized.code, JSON.stringify(normalized)); } catch {}
-      if (!sb) return;
-      try {
-        const { error } = await sb.from(TABLE_NAME).upsert({ code: normalized.code, state: normalized, updated_at: new Date().toISOString() }, { onConflict: "code" });
-        setStatus(error ? `${normalized.code} • ${L.dbError}` : `${L.onlineTag} • ${normalized.code}`);
-      } catch {
-        setStatus(`${normalized.code} • ${L.dbError}`);
-      }
-    }
-    async function fetchRoomFromDb(code) {
-      if (!sb) return null;
-      try {
-        const { data } = await sb.from(TABLE_NAME).select("state").eq("code", code).maybeSingle();
-        return data?.state ? normalizeRoom(data.state) : null;
-      } catch (err) {
-        console.error("fetchRoomFromDb error:", err);
-        return null;
-      }
-    }
-    function startRoomPolling(code) {
-      if (pollTimer) clearInterval(pollTimer);
-      if (!sb) return;
-      pollTimer = setInterval(async () => {
-        const nextState = await fetchRoomFromDb(code);
-        if (nextState && JSON.stringify(room) !== JSON.stringify(nextState)) {
-          room = nextState;
-          try { localStorage.setItem("bunkerRoom_" + code, JSON.stringify(nextState)); } catch {}
-          renderGame();
-        }
-      }, 3000);
-    }
-    function subscribeRoom(code) {
-      if (!sb) return;
-      if (roomChannel) sb.removeChannel(roomChannel);
-      roomChannel = sb.channel("room-" + code).on("postgres_changes", { event: "*", schema: "public", table: TABLE_NAME, filter: `code=eq.${code}` }, (payload) => {
-        if (payload.new?.state) {
-          const next = normalizeRoom(payload.new.state);
-          if (next) { room = next; renderGame(); }
-        }
-      }).subscribe();
-      startRoomPolling(code);
-    }
-    function renderLobby() {
-      const L = t(), box = document.getElementById("lobbyView"), byName = new Map(lobbyMembers.map(m => [m.name, m]));
-      box.innerHTML = (room?.players || []).map(p => {
-        const live = byName.get(p.name);
-        const avatar = p.avatarDataUrl || live?.avatarDataUrl || "";
-        const avatarHtml = avatar ? `<img class="mini-avatar" src="${avatar}" alt="${p.name}" />` : "";
-        const rk = getRankInfo(p.xp ?? live?.xp ?? 0);
-        const rankHtml = renderRankBadgeHtml(rk, rk.title, "sm");
-        const statusText = p.out ? `<span class="badge-out">${L.outTag}</span>` : !live ? `<span class="lbl">${L.offlineTag}</span>` : live.ready ? `<span class="badge-ok">${L.readyTag}</span>` : `<span class="badge-wait">${L.onlineTag}</span>`;
-        return `<div class="vote-line"><span class="player-title">${avatarHtml}<strong>${p.name}</strong>${rankHtml}</span>${statusText}</div>`;
-      }).join("") || `<div class="lbl">${L.waitingPlayers}</div>`;
-    }
-    function joinLobbyPresence(code, name, isHost = false) {
-      const profile = loadProfile();
-      myName = name; myIsHost = isHost; myReady = false;
-      if (!sb) { lobbyMembers = [{ name, isHost, ready: false, avatarDataUrl: profile.avatarDataUrl, xp: profile.xp }]; renderLobby(); return; }
-      if (lobbyChannel) sb.removeChannel(lobbyChannel);
-      lobbyChannel = sb.channel("lobby-" + code, { config: { presence: { key: (myPlayerId || name) + "-" + Math.random().toString(36).slice(2, 6) } } });
-      lobbyChannel.on("presence", { event: "sync" }, () => { lobbyMembers = Object.values(lobbyChannel.presenceState()).flat(); renderLobby(); })
-        .subscribe(async (s) => { if (s === "SUBSCRIBED") await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: profile.avatarDataUrl, xp: profile.xp }); });
-    }
-    async function toggleReady() {
-      const L = t(), profile = loadProfile(); myReady = !myReady; document.getElementById("readyBtn").textContent = myReady ? L.notReady : L.ready;
-      if (lobbyChannel) await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: profile.avatarDataUrl, xp: profile.xp });
-      else { lobbyMembers = [{ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: profile.avatarDataUrl, xp: profile.xp }]; renderLobby(); }
-    }
-    function toggleMapClickMode() { const L = t(); mapClickMode = mapClickMode === "move" ? "status" : "move"; document.getElementById("cycleStatusModeBtn").textContent = mapClickMode === "move" ? L.modeMove : L.modeStatus; }
-    async function handleRoomTileClick(roomId) {
-      if (!room) return;
-      if (mapClickMode === "status") {
-        const next = ROOM_STATUS_ORDER[(ROOM_STATUS_ORDER.indexOf(room.roomMap[roomId] || "ok") + 1) % ROOM_STATUS_ORDER.length];
-        room.roomMap[roomId] = next; room.eventsLog.push({ type: "roomStatus", roomId, status: next }); renderGame(); await saveRoom(room); return;
-      }
-      const p = room.players.find(x => x.id === (document.getElementById("mapPlayerSelect")?.value || myPlayerId) && !x.out);
-      if (!p) return; p.roomId = roomId; room.eventsLog.push({ type: "move", name: p.name, roomId }); renderGame(); await saveRoom(room);
-    }
-    function renderBunkerMap() {
-      if (!room) return;
-      const L = t(), alive = (room.players || []).filter(p => !p.out), select = document.getElementById("mapPlayerSelect");
-      if (select) select.innerHTML = alive.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
-      document.getElementById("bunkerMapView").innerHTML = L.bunkerRooms.map(rm => {
-        const st = room.roomMap[rm.id] || "ok", occupants = alive.filter(p => p.roomId === rm.id);
-        return `<div class="room-tile st-${st}" onclick="handleRoomTileClick('${rm.id}')"><div class="room-top"><span class="room-name">${rm.name}</span><span class="st-pill">${L.statusLabel[st]}</span></div><div class="room-desc">${rm.desc}</div><div class="room-occupants">${occupants.map(o => `<span class="occ-tag">${o.name}</span>`).join("")}</div></div>`;
-      }).join("");
-    }
-    async function createRoom() {
-      const L = t(), profile = loadProfile(), host = (document.getElementById("hostName").value || profile.name || L.defaultHost).trim(), code = "BNK-" + Math.floor(1000 + Math.random() * 9000);
-      saveProfile({ ...profile, name: host });
-      const toneUpper = String(cfg.tone || "mix").toUpperCase();
-      const hostPlayer = makePlayer(host, "", "living", profile.avatarDataUrl, profile.xp, [], toneUpper); myPlayerId = hostPlayer.id;
-      room = { code, mode: cfg.mode.toUpperCase(), diff: `${cfg.diff} ${L.years}`, tone: toneUpper, minutes: Number(cfg.time), scenarioIdx: 0, bunkerIdx: 0, round: 1, roundEventIdx: 0, lastKickedId: null, roomMap: makeInitialRoomMap(L), privateChats: {}, whisperCounts: {}, epilogue: null, lastXpResult: null, eventsLog: [{ type: "created", name: host }], players: [hostPlayer] };
-      saveSession(code, host, true, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, host, true); openRoom(room);
-    }
-    async function joinRoom() {
-      const L = t(), profile = loadProfile(), name = (document.getElementById("joinName").value || profile.name || L.defaultGuest).trim(), code = (document.getElementById("joinCode").value || "").trim().toUpperCase();
-      if (!code) return alert(L.needCodeAlert);
-      saveProfile({ ...profile, name });
-      let localSaved = null;
-      try { localSaved = JSON.parse(localStorage.getItem("bunkerRoom_" + code) || "null"); } catch {}
-      const loaded = await fetchRoomFromDb(code) || normalizeRoom(localSaved);
-      if (!loaded) return alert(L.roomNotFoundAlert);
-      room = loaded;
-      const newPlayer = makePlayer(name, "", "living", profile.avatarDataUrl, profile.xp, room.players, room.tone); myPlayerId = newPlayer.id; room.players.push(newPlayer);
-      saveSession(code, name, false, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, name, false); openRoom(room);
-    }
-    function renderRoundEvent() {
-      const L = t(), pool = getTonePool(room?.tone || "MIX", L), ev = pool.roundEvents[(room?.roundEventIdx || 0) % pool.roundEvents.length];
-      document.getElementById("roundBadge").textContent = L.roundBadge(room?.round || 1);
-      document.getElementById("roundEventTitle").textContent = ev.title; document.getElementById("roundEventDesc").textContent = ev.desc;
-      document.getElementById("rerollEventBtn").style.display = room?.mode === "PRO" ? "inline-block" : "none";
-    }
-    async function rerollRoundEvent() { const L = t(), pool = getTonePool(room?.tone || "MIX", L); room.roundEventIdx = (room.roundEventIdx + 1) % pool.roundEvents.length; room.eventsLog.push({ type: "event", round: room.round, idx: room.roundEventIdx }); renderGame(); await saveRoom(room); }
-    function renderScenarioAndBunker() {
-      const L = t(), norm = normalizeRoom(room);
-      if (!norm) return;
-      const apoc = norm.apocalypse || {}, bunker = norm.bunker || {};
-      const lobbyCount = Array.isArray(norm.players) ? norm.players.length : 0;
-      const metrics = getBunkerLobbyMetrics(lobbyCount, L);
-      document.getElementById("metaView").textContent = `${norm.mode} • ${norm.diff} • ${norm.tone}`;
-      document.getElementById("catTitle").textContent = norm.title; document.getElementById("catDesc").textContent = norm.desc;
-      document.getElementById("apocalypseDetailsView").innerHTML = `<div class="dossier-box"><span class="lbl">${L.apocCause}</span><p>${apoc.cause}</p></div><div class="dossier-box"><span class="lbl">${L.apocOutside}</span><p>${apoc.outside}</p></div><div class="dossier-box"><span class="lbl">${L.apocThreat}</span><p>${apoc.threat}</p></div>`;
-      document.getElementById("bunkerTitle").textContent = bunker.name || "BUNKER"; document.getElementById("bunkerSummary").textContent = bunker.summary || "";
-      document.getElementById("bunkerMetaView").innerHTML = `<div class="dossier-box"><span class="lbl">${L.bunkerCap}</span><p>${metrics.capacityText}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerScale}</span><p>${metrics.scaleLabel}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerSize}</span><p>${metrics.sizeLabel}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerAuto}</span><p>${bunker.autonomy}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerSys}</span><p>${bunker.systems}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerSup}</span><p>${bunker.supplies}</p></div>`;
-      document.getElementById("bunkerDetailsView").innerHTML = `<div class="dossier-box"><span class="lbl">${L.bunkerFlaw}</span><p>${bunker.flaw}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerRule}</span><p>${bunker.rule}</p></div>`;
-    }
-    function openRoom(r) {
-      const norm = normalizeRoom(r);
-      if (!norm) { clearSession(); syncUrlRoomParam(""); go("landing"); return; }
-      room = norm;
-      syncUrlRoomParam(room.code);
-      document.getElementById("roomCodeView").textContent = room.code;
-      secLeft = (room.minutes || 10) * 60;
-      renderTimer();
-      renderGame();
-      go("game");
-    }
-    async function copyInviteLink() { const L = t(), url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room.code)}`; try { await navigator.clipboard.writeText(url); document.getElementById("copyInviteBtn").textContent = L.copiedLink; } catch { prompt(L.copyPrompt, url); } setTimeout(() => { document.getElementById("copyInviteBtn").textContent = L.copyLink; }, 2000); }
-    async function addLocalPlayer() { const L = t(); room.players.push(makePlayer(`${L.defaultPlayer} ${room.players.length + 1}`, "", "living", "", 0, room.players, room.tone)); renderGame(); await saveRoom(room); }
-    async function sendRadioSignal(pid) { const p = room.players.find(x => x.id === pid); if (!p || p.signalUsed) return; p.signalUsed = true; room.eventsLog.push({ type: "signal", name: p.name, sigIdx: 0 }); renderGame(); await saveRoom(room); }
-    async function toggleTrait(pid, traitKey) {
-      if (!canTogglePlayerTraits(pid)) return;
-      const p = room.players.find(x => x.id === pid);
-      if (!p) return;
-      p.traits = buildLocalizedTraits(p.keys || {}, p.traits, room.tone);
-      const tr = p.traits.find(x => x.key === traitKey);
-      if (!tr) return;
-      tr.hide = !tr.hide;
-      renderGame();
-      await saveRoom(room);
-    }
-    async function vote(pid, d) { const p = room.players.find(x => x.id === pid); if (!p || p.out) return; p.votes = Math.max(0, p.votes + d); renderGame(); await saveRoom(room); }
-    async function kickLeader() {
-      const L = t(), pool = getTonePool(room.tone || "MIX", L), alive = room.players.filter(p => !p.out), max = Math.max(0, ...alive.map(p => p.votes)), msg = document.getElementById("kickMsg");
-      if (!max) return (msg.textContent = L.needVotes);
-      const top = alive.filter(p => p.votes === max); if (top.length > 1) return (msg.textContent = L.tieMsg);
-      const kicked = top[0]; kicked.out = true; kicked.exitEventIdx = randIdx(pool.exitEvents.length); room.lastKickedId = kicked.id; room.players.forEach(p => p.votes = 0); room.round += 1;
-      room.eventsLog.push({ type: "kicked", round: room.round - 1, name: kicked.name, fateIdx: kicked.exitEventIdx }); msg.textContent = L.kickedMsg(kicked.name); renderGame(); await saveRoom(room);
-    }
-    async function undoLastKick() { const p = room.players.find(x => x.id === room.lastKickedId); if (!p) return; p.out = false; room.lastKickedId = null; renderGame(); await saveRoom(room); }
-    function renderGame() {
-      if (!room) return;
-      const L = t(), isPro = room.mode === "PRO";
-      renderProfileUI(); renderRoundEvent(); renderWhisperChat(); renderBunkerMap(); renderScenarioAndBunker(); renderLobby();
-      document.getElementById("cardsView").innerHTML = room.players.map(p => {
-        const localizedTraits = buildLocalizedTraits(p.keys || {}, p.traits, room.tone);
-        p.traits = localizedTraits;
-        const traits = localizedTraits.filter(tr => isPro || !tr.proOnly);
-        const isMine = p.id === myPlayerId;
-        const canEdit = canTogglePlayerTraits(p.id);
-        const badge = isMine ? `<span class="mine-tag">${L.myCardTag}</span>` : (!canEdit ? `<span class="readonly-tag">${L.readOnlyTag}</span>` : "");
-        const avatarHtml = p.avatarDataUrl ? `<img class="mini-avatar" src="${p.avatarDataUrl}" alt="${p.name}" />` : "";
-        const rk = getRankInfo(p.xp || 0);
-        const rankHtml = renderRankBadgeHtml(rk, rk.title, "sm");
-        return `<div class="player-box ${isMine ? "mine-box" : ""} ${p.out ? "out-box" : ""}"><div class="player-head"><div class="player-title">${avatarHtml}<strong>${p.name} ${p.out ? "✕" : ""}</strong>${rankHtml}</div><div class="player-head-meta">${badge}<span class="lbl">${traits.length} ${L.paramsCount}</span></div></div>${traits.map((tr) => `<div class="trait-row ${tr.hide ? "hidden" : ""} ${tr.special ? "special" : ""} ${tr.story ? "story" : ""} ${canEdit ? "" : "readonly-trait"}" ${canEdit ? `onclick="toggleTrait('${p.id}', '${tr.key}')"` : ""}><span class="lbl">${tr.k}</span><span class="val">${tr.v}</span></div>`).join("")}</div>`;
-      }).join("");
-      document.getElementById("voteView").innerHTML = room.players.map(p => `<div class="vote-line"><span>${p.name}</span><div style="display:flex;gap:6px;align-items:center;"><button class="mini-btn" onclick="vote('${p.id}',-1)">−</button><strong>${p.votes}</strong><button class="mini-btn ok" onclick="vote('${p.id}',1)">+</button></div></div>`).join("");
-      document.getElementById("undoKickBtn").style.display = isPro && room.lastKickedId ? "block" : "none";
-      const exiled = room.players.filter(p => p.out);
-      document.getElementById("exiledView").innerHTML = exiled.length ? exiled.map(p => `<div class="exit-note"><strong>${p.name}</strong><button class="mini-btn signal" onclick="sendRadioSignal('${p.id}')">${p.signalUsed ? L.signalSent : L.signalBtn}</button></div>`).join("") : `<div class="lbl">${L.noExiled}</div>`;
-      renderEpilogue();
-      document.getElementById("logView").innerHTML = room.eventsLog.slice().reverse().map(x => `<div class="log-item">${formatLogEntry(x)}</div>`).join("") || `<div class="lbl">${L.emptyLog}</div>`;
-    }
-    function renderTimer() { document.getElementById("timerView").textContent = `${String(Math.floor(secLeft / 60)).padStart(2, "0")}:${String(secLeft % 60).padStart(2, "0")}`; }
-    function toggleTimer() { const L = t(), b = document.getElementById("timerToggleBtn"); if (iv) { clearInterval(iv); iv = null; b.textContent = L.start; return; } b.textContent = L.pause; iv = setInterval(() => { if (secLeft > 0) { secLeft--; renderTimer(); } else { clearInterval(iv); iv = null; } }, 1000); }
-    function resetRoomTimer() { clearInterval(iv); iv = null; secLeft = (room?.minutes || 10) * 60; renderTimer(); }
-
-    async function safeInitSession() {
-      const L = t();
-      const profile = loadProfile();
-      document.getElementById("hostName").value = profile.name;
-      document.getElementById("joinName").value = profile.name;
-
-      const params = new URLSearchParams(window.location.search);
-      const urlCode = (params.get("room") || "").trim().toUpperCase();
-      const session = loadSession();
-      const code = urlCode || (session?.code || "").trim().toUpperCase();
-      if (!code) return;
-
-      let loaded = await fetchRoomFromDb(code);
-      if (!loaded) {
-        try {
-          const raw = localStorage.getItem("bunkerRoom_" + code);
-          if (raw) loaded = normalizeRoom(JSON.parse(raw));
-        } catch {
-          try { localStorage.removeItem("bunkerRoom_" + code); } catch {}
-        }
-      }
-
-      if (loaded) {
-        myName = session?.name || profile.name || L.defaultPlayer;
-        myPlayerId = session?.playerId || loaded.players?.[0]?.id || "";
-        myIsHost = Boolean(session?.isHost);
-        saveSession(code, myName, myIsHost, myPlayerId);
-        subscribeRoom(code);
-        joinLobbyPresence(code, myName, myIsHost);
-        openRoom(loaded);
-        return;
-      }
-
-      const joinCodeEl = document.getElementById("joinCode");
-      if (joinCodeEl) {
-        joinCodeEl.value = code;
-        go("join");
-      }
-    }
-
-    setupInlineManifest();
-    applyTranslations();
-    safeInitSession();
-  </script>
+  loadState();
+  applyTexts();
+  renderProfile();
+  renderDecks();
+  renderCards();
+  renderTimer();
+  log(t().systemReady);
+  requestAnimationFrame(() => setTimeout(() => document.getElementById("airlock").classList.add("open"), 280));
+})();
+</script>
 </body>
 </html>
