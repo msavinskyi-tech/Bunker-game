@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="BUNKER" />
-  <link id="faviconLink" rel="icon" type="image/png" href="./1000030358_5.png" />
-  <link id="appleIconLink" rel="apple-touch-icon" href="./1000030358_5.png" />
+  <link id="faviconLink" rel="icon" type="image/png" href="./1000030358.png" />
+  <link id="appleIconLink" rel="apple-touch-icon" href="./1000030358.png" />
   <style>
     :root {
       --bg: #050706;
@@ -98,14 +98,16 @@
     .hero { text-align: center; padding: 20px 8px 24px; }
     .brand-logo-wrap {
       position: relative;
-      width: 112px;
-      height: 112px;
+      width: 120px;
+      height: 120px;
       margin: 0 auto 14px;
       border-radius: 26px;
       overflow: hidden;
-      border: 1px solid rgba(234, 179, 8, 0.55);
-      box-shadow: 0 0 32px rgba(59, 227, 122, 0.22);
-      background: var(--panel);
+      border: 1px solid rgba(234, 179, 8, 0.65);
+      box-shadow:
+        0 0 28px rgba(234, 179, 8, 0.18),
+        0 0 38px rgba(59, 227, 122, 0.16);
+      background: radial-gradient(circle at 50% 35%, #18201b, var(--panel));
       display: grid;
       place-items: center;
     }
@@ -116,6 +118,7 @@
       display: block;
       position: relative;
       z-index: 2;
+      filter: contrast(1.05) saturate(1.06);
     }
     .brand-logo-fallback {
       position: absolute;
@@ -802,7 +805,7 @@
         <div class="brand-logo-wrap" id="brandLogoWrap">
           <span class="brand-logo-fallback" aria-hidden="true">⛨</span>
           <img
-            src="./1000030358_5.png"
+            src="./1000030358.png"
             alt="BUNKER logo"
             onerror="this.style.display='none'"
           />
@@ -1120,7 +1123,7 @@
     const PROFILE_KEY = "bunkerProfile_v1";
     const LANG_KEY = "bunkerLang_v1";
     const RANK_LANG_KEY = "bunkerRankLang_v1";
-    const APP_ICON_FILE = "./1000030358_5.png";
+    const APP_ICON_FILE = "./1000030358.png";
     const WHISPER_LIMIT_PER_ROUND = 2;
     const XP_PER_LEVEL = 250;
 
@@ -1615,7 +1618,7 @@
         health: ["Sano (100%)", "Stanco (80%)"], hobbies: ["Pesca", "Orto"], phobias: ["Nessuna", "Buio"],
         addictions: [
           "Nessuna dipendenza",
-          "Caffeинa",
+          "Caffeina",
           "Nicotina",
           "Alcol",
           "Zuccheri",
