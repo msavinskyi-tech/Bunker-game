@@ -158,6 +158,10 @@
       border-color: rgba(234, 179, 8, 0.55);
       color: var(--amber);
     }
+    .pill-btn.sound-btn.muted {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
     .screen { display: none; }
     .screen.active { display: block; overscroll-behavior-y: contain; }
     #screen-game.active { overscroll-behavior-y: contain; }
@@ -1060,6 +1064,7 @@
       </div>
       <div class="topbar-actions">
         <button class="xp-pill" id="xpBadge" onclick="openProfileScreen()">УР. 1 • 0 XP</button>
+        <button class="pill-btn sound-btn" id="soundBtn" onclick="toggleSound()">🔊 SFX+AMB</button>
         <button class="pill-btn lang-btn" id="langBtn" onclick="toggleLang()">IT</button>
         <button class="pill-btn" id="menuBtn" onclick="leaveToLanding()">→ Меню</button>
       </div>
@@ -1438,8 +1443,184 @@
     const PROFILE_KEY = "bunkerProfile_v1";
     const LANG_KEY = "bunkerLang_v1";
     const RANK_LANG_KEY = "bunkerRankLang_v1";
+    const SOUND_KEY = "bunkerSound_v1";
     const APP_ICON_FILE = "./1774969715003.png";
     const XP_PER_LEVEL = 250;
+
+    /* =========================================================================
+       ВСТРОЕННЫЙ ЗВУКОВОЙ ДВИЖОК (Web Audio API, авто-старт + авто-разблокировка)
+       ========================================================================= */
+    const BunkerAudio = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let ambGain = null;
+      let ambStarted = false;
+      let enabled = true;
+      let mode = "NORMAL";
+      let tone = "MIX";
+      let pulseTimer = null;
+
+      function loadEnabled() {
+        try {
+          const v = localStorage.getItem(SOUND_KEY);
+          if (v === "0" || v === "false") enabled = false;
+        } catch {}
+        return enabled;
+      }
+      function saveEnabled(val) {
+        enabled = Boolean(val);
+        try { localStorage.setItem(SOUND_KEY, enabled ? "1" : "0"); } catch {}
+      }
+      function ensureCtx() {
+        if (!enabled) return null;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!ctx) {
+          ctx = new AudioCtx();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = 0.24;
+          masterGain.connect(ctx.destination);
+          ambGain = ctx.createGain();
+          ambGain.gain.value = 0.0001;
+          ambGain.connect(masterGain);
+        }
+        return ctx;
+      }
+      function startAmbientNodes() {
+        if (!ctx || ambStarted || !enabled) return;
+        ambStarted = true;
+        const isDel = String(mode || "").toUpperCase() === "DELUXE";
+        const isFunny = String(tone || "").toUpperCase() === "FUNNY";
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        osc1.type = isDel ? "sawtooth" : "triangle";
+        osc2.type = "sine";
+        osc1.frequency.value = isDel ? 46 : 55;
+        osc2.frequency.value = isDel ? 49.5 : 82.5;
+        filter.type = "lowpass";
+        filter.frequency.value = isDel ? 190 : 140;
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(ambGain);
+        osc1.start();
+        osc2.start();
+
+        const targetAmb = isFunny ? 0.07 : (isDel ? 0.19 : 0.12);
+        ambGain.gain.cancelScheduledValues(ctx.currentTime);
+        ambGain.gain.setTargetAtTime(targetAmb, ctx.currentTime, 0.8);
+
+        if (pulseTimer) clearInterval(pulseTimer);
+        pulseTimer = setInterval(() => {
+          if (!enabled || !ctx || ctx.state !== "running") return;
+          if (Math.random() < (isDel ? 0.55 : 0.28)) {
+            toneBurst(isDel ? 920 : 620, 0.035, isFunny ? 0.03 : 0.07, "square");
+          }
+        }, isDel ? 2400 : 4800);
+      }
+      async function tryAutoStart() {
+        if (!enabled) return;
+        const c = ensureCtx();
+        if (!c) return;
+        if (c.state === "suspended") {
+          try { await c.resume(); } catch {}
+        }
+        if (c.state === "running") startAmbientNodes();
+      }
+      function installUnlockListeners() {
+        const unlock = () => {
+          tryAutoStart();
+        };
+        document.addEventListener("pointerdown", unlock, { passive: true });
+        document.addEventListener("keydown", unlock, { passive: true });
+        document.addEventListener("touchstart", unlock, { passive: true });
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") tryAutoStart();
+        });
+      }
+      function toneBurst(freq, duration, vol, type = "sine", slideTo = null) {
+        if (!enabled) return;
+        const c = ensureCtx();
+        if (!c) return;
+        if (c.state === "suspended") {
+          c.resume().then(() => {
+            startAmbientNodes();
+            toneBurst(freq, duration, vol, type, slideTo);
+          }).catch(() => {});
+          return;
+        }
+        startAmbientNodes();
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+      function setContext(nextMode, nextTone) {
+        mode = String(nextMode || "NORMAL").toUpperCase();
+        tone = String(nextTone || "MIX").toUpperCase();
+        if (!ctx || !ambGain || !enabled) return;
+        const isDel = mode === "DELUXE";
+        const isFunny = tone === "FUNNY";
+        const targetAmb = isFunny ? 0.07 : (isDel ? 0.19 : 0.12);
+        ambGain.gain.setTargetAtTime(targetAmb, ctx.currentTime, 0.5);
+      }
+      function setEnabled(val) {
+        saveEnabled(val);
+        if (!enabled) {
+          if (ambGain && ctx) ambGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
+        } else {
+          tryAutoStart();
+          toneBurst(540, 0.08, 0.12, "triangle", 760);
+        }
+      }
+      function isEnabled() { return enabled; }
+
+      return {
+        loadEnabled,
+        installUnlockListeners,
+        tryAutoStart,
+        setContext,
+        setEnabled,
+        isEnabled,
+        sfx: {
+          click: () => toneBurst(680, 0.045, 0.09, "triangle", 480),
+          reveal: () => {
+            toneBurst(520, 0.07, 0.12, "triangle", 820);
+            setTimeout(() => toneBurst(980, 0.09, 0.08, "sine"), 55);
+          },
+          whisper: () => {
+            toneBurst(880, 0.06, 0.09, "sine", 1180);
+            setTimeout(() => toneBurst(1180, 0.07, 0.07, "sine"), 65);
+          },
+          move: () => toneBurst(260, 0.09, 0.1, "triangle", 390),
+          alert: () => {
+            const isDel = mode === "DELUXE";
+            toneBurst(isDel ? 310 : 440, 0.14, 0.18, "sawtooth", 190);
+            setTimeout(() => toneBurst(isDel ? 240 : 380, 0.16, 0.16, "sawtooth", 140), 140);
+          },
+          kick: () => {
+            toneBurst(130, 0.34, 0.28, "sawtooth", 38);
+            setTimeout(() => toneBurst(72, 0.28, 0.22, "sine", 32), 70);
+          },
+          tick: (urgent = false) => toneBurst(urgent ? 1240 : 920, 0.035, urgent ? 0.13 : 0.06, "square"),
+          epilogue: (doom = false) => {
+            const notes = doom ? [196, 185, 146] : [261.6, 329.6, 392, 523.2];
+            notes.forEach((f, i) => setTimeout(() => toneBurst(f, 0.55, 0.12, doom ? "sawtooth" : "triangle"), i * 110));
+          }
+        }
+      };
+    })();
 
     const DELUXE_ROOM_META = {
       airlock:  { code: "S-01", icon: "🚪" },
@@ -1489,6 +1670,7 @@
       return `<span class="rank-badge"><span class="rank-chip" style="border-color:${rankInfo.color};color:${rankInfo.color};font-size:${fontSize};">${emoji} ${text}</span></span>`;
     }
     function toggleRankLang() {
+      BunkerAudio.sfx.click();
       rankLang = rankLang === "it" ? "ru" : "it";
       try { localStorage.setItem(RANK_LANG_KEY, rankLang); } catch {}
       renderProfileUI();
@@ -1541,6 +1723,18 @@
       document.getElementById("screen-create")?.classList.toggle("deluxe-theme", isDel);
       document.getElementById("screen-lobby")?.classList.toggle("deluxe-theme", isDel);
       document.getElementById("bunkerMapCard")?.classList.toggle("deluxe-blueprint", isDel);
+      BunkerAudio.setContext(room?.mode || modeVal || cfg.mode, room?.tone || cfg.tone);
+    }
+    function renderSoundButton() {
+      const btn = document.getElementById("soundBtn");
+      if (!btn) return;
+      const on = BunkerAudio.isEnabled();
+      btn.classList.toggle("muted", !on);
+      btn.textContent = on ? "🔊 SFX+AMB" : (currentLang === "it" ? "🔇 MUTO" : "🔇 OFF");
+    }
+    function toggleSound() {
+      BunkerAudio.setEnabled(!BunkerAudio.isEnabled());
+      renderSoundButton();
     }
 
     const I18N = {
@@ -1867,7 +2061,7 @@
           funny: [{ title: "Tostapane ribelli", desc: "Elettrodomestici in rivolta.", cause: "Bug IA.", outside: "Caos.", threat: "Briciole." }],
           mix: [{ title: "Tempesta solare", desc: "Blackout.", cause: "Eruzione.", outside: "Silenzio.", threat: "Batterie." }]
         },
-        bunkers: [{ name: "Bункер «Cedro-7»", summary: "Rifugio profondo.", capacity: "6–8", autonomy: "15 anni", systems: "Geotermia", supplies: "Razioni", flaw: "Perdita", rule: "Voto." }],
+        bunkers: [{ name: "Бункер «Cedro-7»", summary: "Rifugio profondo.", capacity: "6–8", autonomy: "15 anni", systems: "Geotermia", supplies: "Razioni", flaw: "Perdita", rule: "Voto." }],
         deluxeBunker: {
           name: "Capsula-04 (DELUXE)",
           summary: "Modulo d'emergenza minuscolo da 3–4 cuccette, niente sale extra.",
@@ -2075,6 +2269,7 @@
       renderRanksTable(profile.xp);
     }
     function openProfileScreen() {
+      BunkerAudio.sfx.click();
       const profile = loadProfile();
       draftAvatarDataUrl = profile.avatarDataUrl || "";
       document.getElementById("profileNameInput").value = profile.name;
@@ -2083,6 +2278,7 @@
       go("profile");
     }
     function openAccessScreen() {
+      BunkerAudio.sfx.click();
       const profile = loadProfile();
       const hostInput = document.getElementById("hostName");
       const joinInput = document.getElementById("joinName");
@@ -2110,8 +2306,9 @@
       };
       reader.readAsDataURL(file);
     }
-    function resetAvatar() { draftAvatarDataUrl = ""; const fi = document.getElementById("avatarFileInput"); if (fi) fi.value = ""; renderProfileUI(); }
+    function resetAvatar() { BunkerAudio.sfx.click(); draftAvatarDataUrl = ""; const fi = document.getElementById("avatarFileInput"); if (fi) fi.value = ""; renderProfileUI(); }
     async function saveProfileFromForm() {
+      BunkerAudio.sfx.reveal();
       const L = t(), profile = loadProfile();
       const nextName = (document.getElementById("profileNameInput").value || L.defaultHost).trim().slice(0, 32) || L.defaultHost;
       const nextProfile = { ...profile, name: nextName, avatarDataUrl: draftAvatarDataUrl || "" };
@@ -2157,6 +2354,7 @@
       document.title = L.docTitle;
       document.getElementById("langBtn").textContent = currentLang === "ru" ? "IT" : "RU";
       document.getElementById("menuBtn").textContent = L.menu;
+      renderSoundButton();
       document.getElementById("t_hero_pill").textContent = L.heroPill;
       document.getElementById("t_hero_sub").textContent = L.heroSub;
       document.getElementById("t_play_btn").textContent = L.playBtn;
@@ -2218,6 +2416,7 @@
     }
 
     function toggleLang() {
+      BunkerAudio.sfx.click();
       currentLang = currentLang === "ru" ? "it" : "ru";
       rankLang = currentLang;
       try { localStorage.setItem(LANG_KEY, currentLang); localStorage.setItem(RANK_LANG_KEY, rankLang); } catch {}
@@ -2247,8 +2446,8 @@
       if (sb && lobbyChannel) { sb.removeChannel(lobbyChannel); lobbyChannel = null; }
       lobbyMembers = [];
     }
-    function leaveToLanding() { cleanupChannels(); clearSession(); syncUrlRoomParam(""); room = null; syncDeluxeTheme(cfg.mode); initTopStatus(); renderProfileUI(); go("landing"); }
-    function pickOpt(el, activeClass) { const g = el.dataset.group; document.querySelectorAll(`[data-group="${g}"]`).forEach(x => x.classList.remove("active-green", "active-amber", "active-red")); el.classList.add(activeClass); cfg[g] = el.dataset.val; }
+    function leaveToLanding() { BunkerAudio.sfx.click(); cleanupChannels(); clearSession(); syncUrlRoomParam(""); room = null; syncDeluxeTheme(cfg.mode); initTopStatus(); renderProfileUI(); go("landing"); }
+    function pickOpt(el, activeClass) { BunkerAudio.sfx.click(); const g = el.dataset.group; document.querySelectorAll(`[data-group="${g}"]`).forEach(x => x.classList.remove("active-green", "active-amber", "active-red")); el.classList.add(activeClass); cfg[g] = el.dataset.val; }
     function pickMode(el) {
       const val = el.dataset.val;
       pickOpt(el, val === "deluxe" ? "active-red" : "active-green");
@@ -2382,11 +2581,12 @@
       room.epilogue = ep;
       room.lastXpResult = applyEpilogueXp(room, ep);
       room.eventsLog.push({ type: "epilogue", years: ep.years, score: ep.score });
+      BunkerAudio.sfx.epilogue(ep.verdictKey === "doom");
       renderGame();
       await saveRoom(room);
       document.getElementById("epilogueCard")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-    async function clearEpilogue() { if (!room) return; room.epilogue = null; room.lastXpResult = null; renderGame(); await saveRoom(room); }
+    async function clearEpilogue() { BunkerAudio.sfx.click(); if (!room) return; room.epilogue = null; room.lastXpResult = null; renderGame(); await saveRoom(room); }
     function renderEpilogue() {
       const card = document.getElementById("epilogueCard");
       if (!room?.epilogue) { card.style.display = "none"; return; }
@@ -2450,6 +2650,7 @@
       room.privateChats[pairKey].push({ id: Math.random().toString(36).slice(2, 9), fromId: myPlayerId, toId: peerId, round: room.round, text, ts: Date.now() });
       room.whisperCounts[roundKey][myPlayerId] = sent + 1;
       input.value = "";
+      BunkerAudio.sfx.whisper();
       renderWhisperChat();
       await saveRoom(room);
     }
@@ -2574,12 +2775,13 @@
     }
     async function startGameFromLobby() {
       if (!room || !isCurrentUserHost()) return;
+      BunkerAudio.sfx.alert();
       room.phase = "playing";
       room.eventsLog.push({ type: "started", name: myName || t().defaultHost });
       await saveRoom(room);
       openRoom(room);
     }
-    async function returnRoomToLobby() { if (!room || !isCurrentUserHost()) return; room.phase = "lobby"; await saveRoom(room); openRoom(room); }
+    async function returnRoomToLobby() { BunkerAudio.sfx.click(); if (!room || !isCurrentUserHost()) return; room.phase = "lobby"; await saveRoom(room); openRoom(room); }
     function joinLobbyPresence(code, name, isHost = false) {
       const profile = loadProfile();
       myName = name; myIsHost = isHost; myReady = Boolean(room?.readyById?.[myPlayerId]);
@@ -2590,6 +2792,7 @@
         .subscribe(async (s) => { if (s === "SUBSCRIBED") await lobbyChannel.track({ name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: profile.avatarDataUrl, xp: profile.xp }); });
     }
     async function toggleReady() {
+      BunkerAudio.sfx.click();
       const L = t();
       myReady = !myReady;
       if (room && myPlayerId) { room.readyById = room.readyById || {}; room.readyById[myPlayerId] = myReady; }
@@ -2598,15 +2801,19 @@
       renderLobby(); renderLobbyStage();
       if (room) await saveRoom(room);
     }
-    function toggleMapClickMode() { const L = t(); mapClickMode = mapClickMode === "move" ? "status" : "move"; document.getElementById("cycleStatusModeBtn").textContent = mapClickMode === "move" ? L.modeMove : L.modeStatus; }
+    function toggleMapClickMode() { BunkerAudio.sfx.click(); const L = t(); mapClickMode = mapClickMode === "move" ? "status" : "move"; document.getElementById("cycleStatusModeBtn").textContent = mapClickMode === "move" ? L.modeMove : L.modeStatus; }
     async function handleRoomTileClick(roomId) {
       if (!room) return;
       if (mapClickMode === "status") {
         const next = ROOM_STATUS_ORDER[(ROOM_STATUS_ORDER.indexOf(room.roomMap[roomId] || "ok") + 1) % ROOM_STATUS_ORDER.length];
-        room.roomMap[roomId] = next; room.eventsLog.push({ type: "roomStatus", roomId, status: next }); renderGame(); await saveRoom(room); return;
+        room.roomMap[roomId] = next; room.eventsLog.push({ type: "roomStatus", roomId, status: next });
+        if (next === "hazard") BunkerAudio.sfx.alert(); else BunkerAudio.sfx.click();
+        renderGame(); await saveRoom(room); return;
       }
       const p = room.players.find(x => x.id === (document.getElementById("mapPlayerSelect")?.value || myPlayerId) && !x.out);
-      if (!p) return; p.roomId = roomId; room.eventsLog.push({ type: "move", name: p.name, roomId }); renderGame(); await saveRoom(room);
+      if (!p) return; p.roomId = roomId; room.eventsLog.push({ type: "move", name: p.name, roomId });
+      BunkerAudio.sfx.move();
+      renderGame(); await saveRoom(room);
     }
     function renderBunkerMap() {
       if (!room) return;
@@ -2637,6 +2844,7 @@
       }).join("");
     }
     async function createRoom() {
+      BunkerAudio.sfx.reveal();
       const L = t(), profile = loadProfile(), host = (document.getElementById("hostName").value || profile.name || L.defaultHost).trim(), code = "BNK-" + Math.floor(1000 + Math.random() * 9000);
       saveProfile({ ...profile, name: host });
       const toneUpper = String(cfg.tone || "mix").toUpperCase(), modeUpper = String(cfg.mode || "normal").toUpperCase();
@@ -2646,6 +2854,7 @@
       saveSession(code, host, true, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, host, true); openRoom(room);
     }
     async function joinRoom() {
+      BunkerAudio.sfx.reveal();
       const L = t(), profile = loadProfile(), name = (document.getElementById("joinName").value || profile.name || L.defaultGuest).trim(), code = (document.getElementById("joinCode").value || "").trim().toUpperCase();
       if (!code) return alert(L.needCodeAlert);
       saveProfile({ ...profile, name });
@@ -2671,7 +2880,7 @@
       document.getElementById("roundEventDesc").textContent = isDel ? `${ev.desc} ${L.deluxeRuleBanner}` : ev.desc;
       document.getElementById("rerollEventBtn").style.display = (room?.mode === "PRO" || isDel) ? "inline-block" : "none";
     }
-    async function rerollRoundEvent() { const L = t(), pool = getTonePool(room?.tone || "MIX", L); room.roundEventIdx = (room.roundEventIdx + 1) % pool.roundEvents.length; room.eventsLog.push({ type: "event", round: room.round, idx: room.roundEventIdx }); renderGame(); await saveRoom(room); }
+    async function rerollRoundEvent() { BunkerAudio.sfx.alert(); const L = t(), pool = getTonePool(room?.tone || "MIX", L); room.roundEventIdx = (room.roundEventIdx + 1) % pool.roundEvents.length; room.eventsLog.push({ type: "event", round: room.round, idx: room.roundEventIdx }); renderGame(); await saveRoom(room); }
     function renderScenarioAndBunker() {
       const L = t(), norm = normalizeRoom(room);
       if (!norm) return;
@@ -2703,13 +2912,14 @@
       renderTimer(); renderGame(); go("game");
     }
     async function copyInviteLink() {
+      BunkerAudio.sfx.click();
       const L = t(), url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room.code)}`;
       const btns = [document.getElementById("copyInviteBtn"), document.getElementById("stageCopyInviteBtn")].filter(Boolean);
       try { await navigator.clipboard.writeText(url); btns.forEach(b => { b.textContent = L.copiedLink; }); } catch { prompt(L.copyPrompt, url); }
       setTimeout(() => { btns.forEach(b => { b.textContent = L.copyLink; }); }, 2000);
     }
-    async function addLocalPlayer() { const L = t(); room.players.push(makePlayer(`${L.defaultPlayer} ${room.players.length + 1}`, "", "living", "", 0, room.players, room.tone)); renderLobbyStage(); renderGame(); await saveRoom(room); }
-    async function sendRadioSignal(pid) { const p = room.players.find(x => x.id === pid); if (!p || p.signalUsed) return; p.signalUsed = true; room.eventsLog.push({ type: "signal", name: p.name, sigIdx: 0 }); renderGame(); await saveRoom(room); }
+    async function addLocalPlayer() { BunkerAudio.sfx.click(); const L = t(); room.players.push(makePlayer(`${L.defaultPlayer} ${room.players.length + 1}`, "", "living", "", 0, room.players, room.tone)); renderLobbyStage(); renderGame(); await saveRoom(room); }
+    async function sendRadioSignal(pid) { const p = room.players.find(x => x.id === pid); if (!p || p.signalUsed) return; p.signalUsed = true; room.eventsLog.push({ type: "signal", name: p.name, sigIdx: 0 }); BunkerAudio.sfx.whisper(); renderGame(); await saveRoom(room); }
     async function toggleTrait(pid, traitKey) {
       if (!canTogglePlayerTraits(pid)) return;
       const p = room.players.find(x => x.id === pid);
@@ -2727,18 +2937,23 @@
           traitKey: tr.key,
           traitLabel: tr.k || t().traitLabels?.[tr.key] || tr.key
         });
+        BunkerAudio.sfx.reveal();
+      } else {
+        BunkerAudio.sfx.click();
       }
       renderGame(); await saveRoom(room);
     }
-    async function vote(pid, d) { const p = room.players.find(x => x.id === pid); if (!p || p.out) return; p.votes = Math.max(0, p.votes + d); renderGame(); await saveRoom(room); }
+    async function vote(pid, d) { const p = room.players.find(x => x.id === pid); if (!p || p.out) return; p.votes = Math.max(0, p.votes + d); BunkerAudio.sfx.click(); renderGame(); await saveRoom(room); }
     async function kickLeader() {
       const L = t(), pool = getTonePool(room.tone || "MIX", L), alive = room.players.filter(p => !p.out), max = Math.max(0, ...alive.map(p => p.votes)), msg = document.getElementById("kickMsg");
       if (!max) return (msg.textContent = L.needVotes);
       const top = alive.filter(p => p.votes === max); if (top.length > 1) return (msg.textContent = L.tieMsg);
       const kicked = top[0]; kicked.out = true; kicked.exitEventIdx = randIdx(pool.exitEvents.length); room.lastKickedId = kicked.id; room.players.forEach(p => p.votes = 0); room.round += 1;
-      room.eventsLog.push({ type: "kicked", round: room.round - 1, name: kicked.name, fateIdx: kicked.exitEventIdx }); msg.textContent = L.kickedMsg(kicked.name); renderGame(); await saveRoom(room);
+      room.eventsLog.push({ type: "kicked", round: room.round - 1, name: kicked.name, fateIdx: kicked.exitEventIdx }); msg.textContent = L.kickedMsg(kicked.name);
+      BunkerAudio.sfx.kick();
+      renderGame(); await saveRoom(room);
     }
-    async function undoLastKick() { const p = room.players.find(x => x.id === room.lastKickedId); if (!p) return; p.out = false; room.lastKickedId = null; renderGame(); await saveRoom(room); }
+    async function undoLastKick() { const p = room.players.find(x => x.id === room.lastKickedId); if (!p) return; p.out = false; room.lastKickedId = null; BunkerAudio.sfx.click(); renderGame(); await saveRoom(room); }
     function renderGame() {
       if (!room) return;
       const L = t(), isPro = room.mode === "PRO", isDel = isDeluxeMode(room.mode);
@@ -2801,8 +3016,22 @@
       document.getElementById("logView").innerHTML = room.eventsLog.slice().reverse().map(x => `<div class="log-item">${formatLogEntry(x)}</div>`).join("") || `<div class="lbl">${L.emptyLog}</div>`;
     }
     function renderTimer() { document.getElementById("timerView").textContent = `${String(Math.floor(secLeft / 60)).padStart(2, "0")}:${String(secLeft % 60).padStart(2, "0")}`; }
-    function toggleTimer() { const L = t(), b = document.getElementById("timerToggleBtn"); if (iv) { clearInterval(iv); iv = null; b.textContent = L.start; return; } b.textContent = L.pause; iv = setInterval(() => { if (secLeft > 0) { secLeft--; renderTimer(); } else { clearInterval(iv); iv = null; } }, 1000); }
-    function resetRoomTimer() { clearInterval(iv); iv = null; secLeft = (room?.minutes || 10) * 60; renderTimer(); }
+    function toggleTimer() {
+      const L = t(), b = document.getElementById("timerToggleBtn");
+      BunkerAudio.sfx.click();
+      if (iv) { clearInterval(iv); iv = null; b.textContent = L.start; return; }
+      b.textContent = L.pause;
+      iv = setInterval(() => {
+        if (secLeft > 0) {
+          secLeft--;
+          renderTimer();
+          if (secLeft <= 10 && secLeft > 0) BunkerAudio.sfx.tick(true);
+        } else {
+          clearInterval(iv); iv = null; b.textContent = L.start; BunkerAudio.sfx.alert();
+        }
+      }, 1000);
+    }
+    function resetRoomTimer() { BunkerAudio.sfx.click(); clearInterval(iv); iv = null; secLeft = (room?.minutes || 10) * 60; document.getElementById("timerToggleBtn").textContent = t().start; renderTimer(); }
 
     async function safeInitSession() {
       const L = t(), profile = loadProfile();
@@ -2825,8 +3054,11 @@
       if (joinCodeEl) { joinCodeEl.value = code; go("join"); }
     }
 
+    BunkerAudio.loadEnabled();
+    BunkerAudio.installUnlockListeners();
     setupInlineManifest();
     applyTranslations();
+    BunkerAudio.tryAutoStart();
     safeInitSession();
   </script>
 </body>
