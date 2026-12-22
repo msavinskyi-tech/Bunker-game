@@ -64,21 +64,26 @@
       box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.38), 0 0 24px rgba(239, 68, 68, 0.22);
     }
     #screen-create.deluxe-theme .section-title,
-    #screen-lobby.deluxe-theme .mono-tag {
+    #screen-lobby.deluxe-theme .mono-tag,
+    #screen-briefing.deluxe-theme .mono-tag {
       color: #fca5a5;
     }
     #screen-lobby.deluxe-theme .card,
     #screen-lobby.deluxe-theme .room-code,
+    #screen-briefing.deluxe-theme .card,
+    #screen-briefing.deluxe-theme .room-code,
     #screen-create.deluxe-theme .choice[data-group="mode"][data-val="deluxe"] {
       border-color: rgba(239, 68, 68, 0.65);
       box-shadow: 0 0 24px rgba(239, 68, 68, 0.16);
     }
-    #screen-lobby.deluxe-theme .room-code {
+    #screen-lobby.deluxe-theme .room-code,
+    #screen-briefing.deluxe-theme .room-code {
       color: #fca5a5;
       background: rgba(239, 68, 68, 0.14);
       border-color: rgba(239, 68, 68, 0.65);
     }
-    #screen-lobby.deluxe-theme .btn-primary {
+    #screen-lobby.deluxe-theme .btn-primary,
+    #screen-briefing.deluxe-theme .btn-primary {
       background: #ef4444;
       color: #fff;
     }
@@ -91,10 +96,10 @@
       background: linear-gradient(180deg, rgba(234, 179, 8, 0.09), var(--card) 65%) !important;
     }
     .story-room-card {
-      border-color: rgba(234, 179, 8, 0.55) !important;
+      border-color: rgba(234, 179, 8, 0.6) !important;
       background:
-        radial-gradient(circle at 90% 10%, rgba(234, 179, 8, 0.12), transparent 55%),
-        linear-gradient(180deg, rgba(234, 179, 8, 0.08), var(--card) 60%) !important;
+        radial-gradient(circle at 90% 10%, rgba(234, 179, 8, 0.14), transparent 55%),
+        linear-gradient(180deg, rgba(234, 179, 8, 0.09), var(--card) 60%) !important;
     }
     .story-duration-pill {
       display: inline-flex;
@@ -107,14 +112,14 @@
       border-radius: 999px;
       border: 1px solid rgba(234, 179, 8, 0.55);
       color: var(--amber);
-      background: rgba(234, 179, 8, 0.1);
+      background: rgba(234, 179, 8, 0.12);
       white-space: nowrap;
     }
     .story-narrative {
-      font-size: 13px;
-      line-height: 1.55;
+      font-size: 14px;
+      line-height: 1.65;
       color: var(--text);
-      margin-top: 8px;
+      margin-top: 10px;
     }
     .mission-bar {
       display: grid;
@@ -570,16 +575,6 @@
 
       <div class="room-code" id="stageRoomCodeView">BNK-0000</div>
 
-      <div class="card story-room-card" id="stageStoryRoom">
-        <div class="whisper-head" style="margin-bottom: 4px;">
-          <span class="lbl" id="t_story_room_lbl">КОМНАТА ИСТОРИИ • ПЕРЕД СТАРТОМ</span>
-          <span class="story-duration-pill" id="stageStoryDuration">⏳ 15 лет</span>
-        </div>
-        <h3 id="stageStoryTitle" style="font-size: 18px; margin-bottom: 4px;">История апокалипсиса</h3>
-        <p class="story-narrative" id="stageStoryNarrative"></p>
-        <div class="dossier-grid" id="stageStoryGrid"></div>
-      </div>
-
       <div class="card" id="stageProtocolCard">
         <div class="lbl" id="stageMetaView">РЕЖИМ • СЛОЖНОСТЬ • ТОН</div>
         <p id="stageDeluxeRule" style="font-size: 12px; color: #fca5a5; margin-top: 6px; display: none;"></p>
@@ -609,11 +604,40 @@
       <p class="lbl" id="stageHostHint" style="text-align:center; margin-top: 10px;"></p>
     </section>
 
+    <!-- 4C. ОТДЕЛЬНАЯ ВКЛАДКА: БРИФИНГ АПОКАЛИПСИСА (ПОСЛЕ СТАРТА ИЗ ЛОББИ) -->
+    <section id="screen-briefing" class="screen">
+      <div class="hero" style="padding-bottom: 10px;">
+        <div class="mono-tag" id="t_brief_tag">// ХРОНИКА КАТАСТРОФЫ • ПЕРЕД ВХОДОМ В БУНКЕР</div>
+        <h2 style="font-size: 30px; margin-bottom: 8px;" id="briefingTitle">Апокалипсис</h2>
+        <p style="margin-bottom: 10px;" id="t_brief_sub">Из-за чего мы оказались в бункере и сколько продлится изоляция.</p>
+      </div>
+
+      <div class="room-code" id="briefRoomCodeView">BNK-0000</div>
+
+      <div class="card story-room-card">
+        <div class="whisper-head" style="margin-bottom: 4px;">
+          <span class="lbl" id="t_brief_story_lbl">ПОДРОБНАЯ ИСТОРИЯ</span>
+          <span class="story-duration-pill" id="briefDurationBadge">⏳ 15 лет</span>
+        </div>
+        <p class="story-narrative" id="briefStoryText"></p>
+        <div class="dossier-grid" id="briefDetailsGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="lbl" id="t_brief_timer_lbl">ОБРАТНЫЙ ОТСЧЁТ ДО ОТКРЫТИЯ ОТСЕКОВ</div>
+        <div class="timer" id="briefTimerView">00:25</div>
+        <p class="lbl" id="briefHostHint" style="text-align:center;"></p>
+      </div>
+
+      <button class="btn btn-primary" id="enterBunkerBtn" onclick="proceedFromBriefing()">🚪 ВОЙТИ В БУНКЕР</button>
+    </section>
+
     <!-- 5. ИГРОВАЯ КОМНАТА -->
     <section id="screen-game" class="screen">
       <div class="room-code" id="roomCodeView">BNK-0000</div>
       <div style="display:flex; gap:8px; justify-content:center; margin-bottom:14px; flex-wrap:wrap;">
         <button class="pill-btn" onclick="copyInviteLink()" id="copyInviteBtn">Скопировать ссылку</button>
+        <button class="pill-btn amber-btn" onclick="openBriefingScreen()" id="openBriefingBtn">📜 История</button>
         <button class="pill-btn" onclick="returnRoomToLobby()" id="backToLobbyBtn" style="display:none;">В лобби</button>
         <button class="pill-btn amber-btn" onclick="finishAndComputeEpilogue()" id="finishGameBtn">Завершить и расчёт</button>
       </div>
@@ -849,14 +873,8 @@
     const ACHIEVEMENTS_100 = buildAchievements100();
     let achFilterTier = "all";
 
-    function getAchTitle(a, lang = null) {
-      const l = lang || currentLang || "ru";
-      return typeof a.title === "string" ? a.title : (a.title?.[l] || a.title?.ru || "");
-    }
-    function getAchDesc(a, lang = null) {
-      const l = lang || currentLang || "ru";
-      return typeof a.desc === "string" ? a.desc : (a.desc?.[l] || a.desc?.ru || "");
-    }
+    function getAchTitle(a, lang = null) { const l = lang || currentLang || "ru"; return typeof a.title === "string" ? a.title : (a.title?.[l] || a.title?.ru || ""); }
+    function getAchDesc(a, lang = null) { const l = lang || currentLang || "ru"; return typeof a.desc === "string" ? a.desc : (a.desc?.[l] || a.desc?.ru || ""); }
 
     const BunkerAudio = (() => {
       let ctx = null, masterGain = null, ambGain = null, ambStarted = false, enabled = true, mode = "NORMAL", tone = "MIX", pulseTimer = null;
@@ -1070,7 +1088,7 @@
       } catch {}
     }
 
-    let mapClickMode = "move", selectedWhisperPeerId = "", draftAvatarDataUrl = "", draftFrameClass = "";
+    let mapClickMode = "move", selectedWhisperPeerId = "", draftAvatarDataUrl = "", draftFrameClass = "", briefTimerId = null, briefSecLeft = 25;
 
     function createSupabaseClient() {
       const cleanKey = (SUPABASE_ANON_KEY || "").trim();
@@ -1091,6 +1109,7 @@
       document.body.classList.toggle("apocalypse-tone", !isDel && isApoc);
       document.getElementById("screen-create")?.classList.toggle("deluxe-theme", isDel);
       document.getElementById("screen-lobby")?.classList.toggle("deluxe-theme", isDel);
+      document.getElementById("screen-briefing")?.classList.toggle("deluxe-theme", isDel);
       document.getElementById("bunkerMapCard")?.classList.toggle("deluxe-blueprint", isDel);
       BunkerAudio.setContext(room?.mode || modeVal || cfg.mode, room?.tone || toneVal || cfg.tone);
     }
@@ -1120,8 +1139,13 @@
         f2Title: "Party Game", f2Desc: "От 4 до 12 игроков.", f3Title: "4 тона игры", f3Desc: "Серьёзный, весёлый, микс и Апокалипсис 50/50.",
         accessTag: "// ДОСТУП В БУНКЕР", accessTitle: "Готов войти?", accessSub: "Переживи апокалипсис.",
         createRoomBtn: "⚡ СОЗДАТЬ КОМНАТУ", joinRoomBtn: "👥 ПРИСОЕДИНИТЬСЯ",
-        stageLobbyTag: "// СБОР КОМАНДЫ У ШЛЮЗА", stageLobbyTitle: "Общее лобби", stageLobbySub: "Сначала изучите историю катастрофы, затем нажмите готовность.",
-        storyRoomLbl: "КОМНАТА ИСТОРИИ • ПЕРЕД СТАРТОМ", storyDuration: (diff) => `⏳ Срок: ${diff}`,
+        stageLobbyTag: "// СБОР КОМАНДЫ У ШЛЮЗА", stageLobbyTitle: "Общее лобби", stageLobbySub: "Дождитесь всех игроков. Хост нажмёт «Начать игру».",
+        briefTag: "// ХРОНИКА КАТАСТРОФЫ • ПЕРЕД ВХОДОМ В БУНКЕР", briefSub: "Из-за чего мы оказались в бункере и сколько продлится изоляция.",
+        briefStoryLbl: "ПОДРОБНАЯ ИСТОРИЯ", briefDuration: (diff) => `⏳ Срок: ${diff}`,
+        briefTimerLbl: "ОБРАТНЫЙ ОТСЧЁТ ДО ОТКРЫТИЯ ОТСЕКОВ",
+        briefHostHint: "Хост может войти в бункер сразу или дождаться таймера.",
+        briefGuestHint: "Ожидание перехода в бункер (или автопереход по таймеру)...",
+        enterBunkerBtn: "🚪 ВОЙТИ В БУНКЕР", openBriefingBtn: "📜 История",
         storyProtocolLbl: "ПРОТОКОЛ",
         stageReadyLbl: "ГОТОВНОСТЬ", stagePlayersTitle: "Участники", startGameBtn: "⚡ НАЧАТЬ ИГРУ", backToLobbyBtn: "В лобби",
         stageHostWaiting: "Ожидание старта от хоста...", stageHostReadyHint: "Можно запускать игру.", stageMinPlayersHint: "Нужно минимум 2 игрока.",
@@ -1174,7 +1198,7 @@
         traitOpenBadge: "ОТКРЫТО", traitSecretBadge: "СКРЫТО", traitMaskedValue: "••••",
         voteTitle: "Голосование", kickBtn: "Выгнать лидера", undoKick: "Откат", needVotes: "Сначала начисли голоса.", tieMsg: "Ничья.",
         kickedMsg: (n) => `${n} выбывает.`,
-        logRoomCreated: (n) => `Комната создана. Хост: ${n}.`, logGameStarted: (n) => `Хост ${n} запустил игру.`,
+        logRoomCreated: (n) => `Комната создана. Хост: ${n}.`, logGameStarted: (n) => `Хост ${n} открыл брифинг апокалипсиса.`,
         logEventChanged: (r, title) => `Раунд ${r}: «${title}».`, logReveal: (r, n, k) => `Раунд ${r}: ${n} раскрыл «${k}».`,
         logKicked: (r, n, f) => `Раунд ${r}: ${n} выбыл. ${f}`, logUndo: (n) => `Возвращён: ${n}.`,
         logSignal: (n, x) => `Сигнал от ${n}: «${x}»`, logMove: (n, rm) => `${n} → «${rm}».`,
@@ -1220,8 +1244,13 @@
         f1Title: "Generatore di scenari", f1Desc: "Ogni partita combina catastrofe, bunker e finali.", f2Title: "Party Game", f2Desc: "Da 4 a 12 giocatori.", f3Title: "4 toni di gioco", f3Desc: "Serio, ironico, mix e Apocalisse 50/50.",
         accessTag: "// ACCESSO AL BUNKER", accessTitle: "Pronto a entrare?", accessSub: "Dimostra perché meriti un posto.",
         createRoomBtn: "⚡ CREA STANZA", joinRoomBtn: "👥 UNISCITI CON CODICE",
-        stageLobbyTag: "// RADUNO ALLA CHIUSA", stageLobbyTitle: "Lobby generale", stageLobbySub: "Leggi la storia della catastrofe prima di confermare.",
-        storyRoomLbl: "STANZA STORIA • PRIMA DEL VIA", storyDuration: (diff) => `⏳ Durata: ${diff}`,
+        stageLobbyTag: "// RADUNO ALLA CHIUSA", stageLobbyTitle: "Lobby generale", stageLobbySub: "Attendi i giocatori. L'host avvierà la partita.",
+        briefTag: "// CRONACA DEL COLLASSO • PRIMA DEL BUNKER", briefSub: "Perché siamo finiti nel bunker e quanto durerà l'isolamento.",
+        briefStoryLbl: "STORIA DETTAGLIATA", briefDuration: (diff) => `⏳ Durata: ${diff}`,
+        briefTimerLbl: "CONTO ALLA ROVESCIA APERTURA SETTORI",
+        briefHostHint: "L'host può entrare subito o attendere il timer.",
+        briefGuestHint: "In attesa di entrare nel bunker...",
+        enterBunkerBtn: "🚪 ENTRA NEL BUNKER", openBriefingBtn: "📜 Storia",
         storyProtocolLbl: "PROTOCOLLO",
         stageReadyLbl: "GIOCATORI PRONTI", stagePlayersTitle: "Partecipanti connessi", startGameBtn: "⚡ AVVIA PARTITA", backToLobbyBtn: "Torna alla lobby",
         stageHostWaiting: "In attesa dell'host...", stageHostReadyHint: "Puoi avviare.", stageMinPlayersHint: "Servono almeno 2 giocatori.",
@@ -1272,7 +1301,7 @@
         traitOpenBadge: "VISIBILE", traitSecretBadge: "NASCOSTO", traitMaskedValue: "••••",
         voteTitle: "Votazione", kickBtn: "Espelli", undoKick: "Annulla", needVotes: "Assegna voti.", tieMsg: "Parità.",
         kickedMsg: (n) => `${n} espulso.`,
-        logRoomCreated: (n) => `Stanza creata: ${n}.`, logGameStarted: (n) => `${n} ha avviato.`,
+        logRoomCreated: (n) => `Stanza creata: ${n}.`, logGameStarted: (n) => `${n} ha aperto il briefing.`,
         logEventChanged: (r, t) => `Turno ${r}: «${t}».`, logReveal: (r, n, k) => `Turno ${r}: ${n} → «${k}».`,
         logKicked: (r, n, f) => `Turno ${r}: ${n} (${f}).`, logUndo: (n) => `Riammesso: ${n}.`,
         logSignal: (n, x) => `Segnale ${n}: «${x}».`, logMove: (n, rm) => `${n} → «${rm}».`,
@@ -1304,18 +1333,7 @@
       const L = langObj || t(), key = String(toneStr || "MIX").toLowerCase();
       if (key === "apocalypse") {
         const P = APOC_PACK[currentLang] || APOC_PACK.ru;
-        return {
-          roles: [...P.goodRoles, ...P.badRoles],
-          health: [...P.goodHealth, ...P.badHealth],
-          hobbies: [...P.goodHobbies, ...P.badHobbies],
-          phobias: [...P.goodPhobias, ...P.badPhobias],
-          addictions: [...P.goodAddictions, ...P.badAddictions],
-          bag: [...P.goodBag, ...P.badBag],
-          roundEvents: P.roundEvents,
-          exitEvents: P.exitEvents,
-          radioSignals: P.radioSignals,
-          backstoryTemplates: P.stories
-        };
+        return { roles: [...P.goodRoles, ...P.badRoles], health: [...P.goodHealth, ...P.badHealth], hobbies: [...P.goodHobbies, ...P.badHobbies], phobias: [...P.goodPhobias, ...P.badPhobias], addictions: [...P.goodAddictions, ...P.badAddictions], bag: [...P.goodBag, ...P.badBag], roundEvents: P.roundEvents, exitEvents: P.exitEvents, radioSignals: P.radioSignals, backstoryTemplates: P.stories };
       }
       const s = L.tonePools?.serious || {}, f = L.tonePools?.funny || {};
       if (key === "serious") return { ...s, roundEvents: s.roundEvents || SHARED_EVENTS[currentLang], exitEvents: s.exitEvents || L.exitEvents, radioSignals: s.radioSignals || L.radioSignals, backstoryTemplates: s.backstoryTemplates || L.backstoryTemplates };
@@ -1347,9 +1365,7 @@
     const xpToLevel = (xp) => Math.max(1, Math.floor(Math.max(0, Number(xp || 0)) / XP_PER_LEVEL) + 1);
     function getInitials(name) { const c = String(name || "?").trim(), p = c.split(/\s+/); return ((p[0]?.[0] || "") + (p[1]?.[0] || "")).toUpperCase() || c[0]?.toUpperCase() || "?"; }
     function setAvatarBox(el, avatarDataUrl, name, frameCls = "") {
-      if (!el) return;
-      el.classList.remove(...ALL_FRAME_CLASSES);
-      if (frameCls) el.classList.add(frameCls);
+      if (!el) return; el.classList.remove(...ALL_FRAME_CLASSES); if (frameCls) el.classList.add(frameCls);
       if (avatarDataUrl) { const img = document.createElement("img"); img.src = avatarDataUrl; img.alt = name || "Avatar"; el.replaceChildren(img); }
       else el.textContent = getInitials(name);
     }
@@ -1359,103 +1375,55 @@
       setAvatarBox(document.getElementById("profileEditorAvatar"), draftAvatarDataUrl || p.avatarDataUrl, p.name, draftFrameClass || p.activeFrame || "");
     }
     function setAvatarFrame(cls) {
-      BunkerAudio.sfx.click();
-      draftFrameClass = cls || "";
-      const p = loadProfile();
+      BunkerAudio.sfx.click(); draftFrameClass = cls || ""; const p = loadProfile();
       const unlockedFrames = new Set(ACHIEVEMENTS_100.filter(a => a.frame && (p.unlockedAchievements || []).includes(a.id)).map(a => a.frame));
       if (cls && !unlockedFrames.has(cls)) return;
-      p.activeFrame = cls || "";
-      saveProfile(p);
-      renderProfileUI();
-      renderAchievementsUI();
+      p.activeFrame = cls || ""; saveProfile(p); renderProfileUI(); renderAchievementsUI();
     }
-
     function recordAchStat(statKey, delta = 1) {
-      const p = loadProfile();
-      p.achStats = p.achStats || {};
-      p.achStats[statKey] = Math.max(0, Number(p.achStats[statKey] || 0) + delta);
+      const p = loadProfile(); p.achStats = p.achStats || {}; p.achStats[statKey] = Math.max(0, Number(p.achStats[statKey] || 0) + delta);
       p.unlockedAchievements = Array.isArray(p.unlockedAchievements) ? p.unlockedAchievements : [];
       let unlockedNow = 0;
       for (const a of ACHIEVEMENTS_100) {
         if (p.unlockedAchievements.includes(a.id)) continue;
-        if (Number(p.achStats[a.stat] || 0) >= a.target) {
-          p.unlockedAchievements.push(a.id);
-          p.xp = Math.max(0, Number(p.xp || 0) + a.xp);
-          if (a.frame && !p.activeFrame) { p.activeFrame = a.frame; draftFrameClass = a.frame; }
-          unlockedNow++;
-        }
+        if (Number(p.achStats[a.stat] || 0) >= a.target) { p.unlockedAchievements.push(a.id); p.xp = Math.max(0, Number(p.xp || 0) + a.xp); if (a.frame && !p.activeFrame) { p.activeFrame = a.frame; draftFrameClass = a.frame; } unlockedNow++; }
       }
-      saveProfile(p);
-      if (unlockedNow > 0) { renderProfileUI(); renderAchievementsUI(); }
+      saveProfile(p); if (unlockedNow > 0) { renderProfileUI(); renderAchievementsUI(); }
     }
-
-    function setAchFilter(tier) {
-      BunkerAudio.sfx.click();
-      achFilterTier = tier;
-      document.querySelectorAll(".ach-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.tier === tier));
-      renderAchievementsUI();
-    }
-
+    function setAchFilter(tier) { BunkerAudio.sfx.click(); achFilterTier = tier; document.querySelectorAll(".ach-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.tier === tier)); renderAchievementsUI(); }
     function renderAchievementsUI() {
-      const L = t();
-      const box = document.getElementById("achievementsView"), picker = document.getElementById("framePickerView"),
-            titleEl = document.getElementById("achSectionTitle"), sumEl = document.getElementById("achSummaryView");
+      const L = t(), box = document.getElementById("achievementsView"), picker = document.getElementById("framePickerView"), titleEl = document.getElementById("achSectionTitle"), sumEl = document.getElementById("achSummaryView");
       if (!box || !picker) return;
       const p = loadProfile(), unlocked = new Set(p.unlockedAchievements || []), stats = p.achStats || {}, activeFrame = p.activeFrame || "";
       if (titleEl) titleEl.textContent = L.achSectionTitle(unlocked.size, ACHIEVEMENTS_100.length);
-      document.querySelectorAll(".ach-filter-btn").forEach(btn => {
-        const tier = btn.dataset.tier;
-        if (tier === "all") btn.textContent = L.achFilterAll(ACHIEVEMENTS_100.length);
-        else if (tier === "easy") btn.textContent = L.achFilterEasy(34);
-        else if (tier === "mid") btn.textContent = L.achFilterMid(33);
-        else if (tier === "hard") btn.textContent = L.achFilterHard(33);
-      });
       const unlockedFrames = new Set(ACHIEVEMENTS_100.filter(a => a.frame && unlocked.has(a.id)).map(a => a.frame));
-      picker.innerHTML = ACH_FRAMES.map(f => {
-        const ok = !f.cls || unlockedFrames.has(f.cls);
-        const fName = getFrameName(f.cls);
-        const fStatus = activeFrame === f.cls ? L.frameActive : ok ? L.frameSelect : L.frameLocked;
-        return `<button class="choice ${activeFrame === f.cls ? "active-green" : ""}" ${ok ? "" : "disabled"} onclick="setAvatarFrame('${f.cls}')"><strong>${fName}</strong><span>${fStatus}</span></button>`;
-      }).join("");
+      picker.innerHTML = ACH_FRAMES.map(f => { const ok = !f.cls || unlockedFrames.has(f.cls); return `<button class="choice ${activeFrame === f.cls ? "active-green" : ""}" ${ok ? "" : "disabled"} onclick="setAvatarFrame('${f.cls}')"><strong>${getFrameName(f.cls)}</strong><span>${activeFrame === f.cls ? L.frameActive : ok ? L.frameSelect : L.frameLocked}</span></button>`; }).join("");
       const filtered = achFilterTier === "all" ? ACHIEVEMENTS_100 : ACHIEVEMENTS_100.filter(a => a.tier === achFilterTier);
       const easyTotal = ACHIEVEMENTS_100.filter(a => a.tier === "easy").length, midTotal = ACHIEVEMENTS_100.filter(a => a.tier === "mid").length, hardTotal = ACHIEVEMENTS_100.filter(a => a.tier === "hard").length;
       const easyOk = ACHIEVEMENTS_100.filter(a => a.tier === "easy" && unlocked.has(a.id)).length, midOk = ACHIEVEMENTS_100.filter(a => a.tier === "mid" && unlocked.has(a.id)).length, hardOk = ACHIEVEMENTS_100.filter(a => a.tier === "hard" && unlocked.has(a.id)).length;
       if (sumEl) sumEl.textContent = L.achSummary(easyOk, easyTotal, midOk, midTotal, hardOk, hardTotal);
       const tierMap = { easy: [L.achTierEasy, "tier-easy"], mid: [L.achTierMid, "tier-mid"], hard: [L.achTierHard, "tier-hard"] };
       box.innerHTML = filtered.map(a => {
-        const cur = Math.min(a.target, Number(stats[a.stat] || 0)), pct = Math.round((cur / a.target) * 100), isOk = unlocked.has(a.id);
-        const [tLbl, tCls] = tierMap[a.tier];
+        const cur = Math.min(a.target, Number(stats[a.stat] || 0)), pct = Math.round((cur / a.target) * 100), isOk = unlocked.has(a.id), [tLbl, tCls] = tierMap[a.tier];
         const fBadge = a.frame ? `<span class="ach-tier">${L.achFrameBadge(getFrameName(a.frame))}</span>` : "";
         return `<div class="ach-item ${isOk ? "unlocked" : ""}"><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong>${getAchTitle(a)}</strong><span class="ach-tier ${tCls}">${tLbl}</span>${fBadge}</div><div class="lbl">${getAchDesc(a)}</div><div class="ach-bar"><i style="width:${pct}%"></i></div></div><div class="ach-meta">+${a.xp} XP<br><span>${isOk ? "✓ " : ""}${cur}/${a.target}</span></div></div>`;
       }).join("");
       applyFrameToAvatars();
     }
-
-    function renderRanksTable(xp) {
-      const box = document.getElementById("ranksTableView"); if (!box) return;
-      const rk = getRankInfo(xp);
-      box.innerHTML = RANKS.map((r, i) => `<div class="rank-row ${i === rk.index ? "active-rank" : ""}"><div class="player-title"><span class="rank-emoji">${r.emoji}</span><strong style="color:${r.color};">${rankLang === "ru" ? r.ru : r.it}</strong></div><span class="lbl">${r.minXp}–${r.maxXp} XP</span></div>`).join("");
-    }
+    function renderRanksTable(xp) { const box = document.getElementById("ranksTableView"); if (!box) return; const rk = getRankInfo(xp); box.innerHTML = RANKS.map((r, i) => `<div class="rank-row ${i === rk.index ? "active-rank" : ""}"><div class="player-title"><span class="rank-emoji">${r.emoji}</span><strong style="color:${r.color};">${rankLang === "ru" ? r.ru : r.it}</strong></div><span class="lbl">${r.minXp}–${r.maxXp} XP</span></div>`).join(""); }
     function renderProfileUI() {
       const L = t(), p = loadProfile(), lvl = xpToLevel(p.xp), rk = getRankInfo(p.xp);
       const badge = document.getElementById("xpBadge"); if (badge) badge.textContent = `${L.lvlChip(lvl)} • ${rk.emoji} ${rk.title}`;
       setAvatarBox(document.getElementById("landingAvatarBox"), p.avatarDataUrl, p.name, p.activeFrame || "");
-      document.getElementById("landingProfileName").textContent = p.name;
-      document.getElementById("landingLevelChip").textContent = L.lvlChip(lvl);
+      document.getElementById("landingProfileName").textContent = p.name; document.getElementById("landingLevelChip").textContent = L.lvlChip(lvl);
       document.getElementById("landingRankWrap").innerHTML = renderRankBadgeHtml(rk, rk.title, "sm");
-      document.getElementById("landingXpBar").style.width = `${rk.pct}%`;
-      document.getElementById("landingXpText").textContent = L.xpProgress(p.xp, rk.current.maxXp, rk.title);
+      document.getElementById("landingXpBar").style.width = `${rk.pct}%`; document.getElementById("landingXpText").textContent = L.xpProgress(p.xp, rk.current.maxXp, rk.title);
       document.getElementById("landingGamesText").textContent = L.gamesCount(p.gamesPlayed);
       setAvatarBox(document.getElementById("profileEditorAvatar"), draftAvatarDataUrl || p.avatarDataUrl, document.getElementById("profileNameInput")?.value || p.name, draftFrameClass || p.activeFrame || "");
-      document.getElementById("profileEditorLevel").textContent = L.lvlChip(lvl);
-      document.getElementById("profileEditorRankWrap").innerHTML = renderRankBadgeHtml(rk, rk.title, "lg");
-      document.getElementById("rankLangBtn").textContent = L.rankLangBtn(rk);
-      document.getElementById("profileEditorGames").textContent = L.gamesCount(p.gamesPlayed);
-      document.getElementById("profileEditorXpBar").style.width = `${rk.pct}%`;
-      document.getElementById("profileEditorXpText").textContent = `${p.xp} / ${rk.current.maxXp} XP`;
-      document.getElementById("t_ranks_table_lbl").textContent = L.ranksTableLbl;
-      renderRanksTable(p.xp);
-      renderAchievementsUI();
+      document.getElementById("profileEditorLevel").textContent = L.lvlChip(lvl); document.getElementById("profileEditorRankWrap").innerHTML = renderRankBadgeHtml(rk, rk.title, "lg");
+      document.getElementById("rankLangBtn").textContent = L.rankLangBtn(rk); document.getElementById("profileEditorGames").textContent = L.gamesCount(p.gamesPlayed);
+      document.getElementById("profileEditorXpBar").style.width = `${rk.pct}%`; document.getElementById("profileEditorXpText").textContent = `${p.xp} / ${rk.current.maxXp} XP`;
+      document.getElementById("t_ranks_table_lbl").textContent = L.ranksTableLbl; renderRanksTable(p.xp); renderAchievementsUI();
     }
     function openProfileScreen() { BunkerAudio.sfx.click(); const p = loadProfile(); draftAvatarDataUrl = p.avatarDataUrl || ""; draftFrameClass = p.activeFrame || ""; document.getElementById("profileNameInput").value = p.name; document.getElementById("profileStatusMsg").textContent = ""; renderProfileUI(); go("profile"); }
     function openAccessScreen() { BunkerAudio.sfx.click(); const p = loadProfile(); const hi = document.getElementById("hostName"); if (hi && (!hi.value || hi.value === "Игрок 1")) hi.value = p.name; go("access"); }
@@ -1470,28 +1438,18 @@
       const nextName = (document.getElementById("profileNameInput").value || L.defaultHost).trim().slice(0, 32) || L.defaultHost;
       const nextP = { ...p, name: nextName, avatarDataUrl: draftAvatarDataUrl || "", activeFrame: draftFrameClass || "" };
       if (!saveProfile(nextP)) { document.getElementById("profileStatusMsg").textContent = L.profileStorageErr; return; }
-      myName = nextName; document.getElementById("hostName").value = nextName; document.getElementById("profileStatusMsg").textContent = L.profileSaved;
-      renderProfileUI();
+      myName = nextName; document.getElementById("hostName").value = nextName; document.getElementById("profileStatusMsg").textContent = L.profileSaved; renderProfileUI();
     }
 
-    function calcRunXpDelta(player, epilogue, modeVal) {
-      if (!player) return 0; const mult = isDeluxeMode(modeVal) ? 1.5 : 1;
-      if (player.out) return -20; return Math.round((epilogue?.verdictKey === "doom" ? 50 : 100) * mult);
-    }
+    function calcRunXpDelta(player, epilogue, modeVal) { if (!player) return 0; const mult = isDeluxeMode(modeVal) ? 1.5 : 1; if (player.out) return -20; return Math.round((epilogue?.verdictKey === "doom" ? 50 : 100) * mult); }
     function applyEpilogueXp(roomObj, epilogue) {
-      if (!roomObj || !epilogue || !myPlayerId) return null;
-      const me = (roomObj.players || []).find(p => p.id === myPlayerId); if (!me) return null;
-      const runKey = `${roomObj.code}__${roomObj.mode}__r${roomObj.round}__${epilogue.years}`, p = loadProfile();
-      const already = Object.prototype.hasOwnProperty.call(p.claimedRuns, runKey);
+      if (!roomObj || !epilogue || !myPlayerId) return null; const me = (roomObj.players || []).find(p => p.id === myPlayerId); if (!me) return null;
+      const runKey = `${roomObj.code}__${roomObj.mode}__r${roomObj.round}__${epilogue.years}`, p = loadProfile(), already = Object.prototype.hasOwnProperty.call(p.claimedRuns, runKey);
       const delta = already ? Number(p.claimedRuns[runKey] || 0) : calcRunXpDelta(me, epilogue, roomObj.mode);
       if (!already) {
         p.xp = Math.max(0, p.xp + delta); p.gamesPlayed += 1; p.claimedRuns[runKey] = delta; saveProfile(p);
-        recordAchStat("finishes", 1);
-        if (roomObj.mode === "PRO") recordAchStat("proRuns", 1);
-        if (isDeluxeMode(roomObj.mode)) recordAchStat("deluxe", 1);
-        if (epilogue.verdictKey === "era") recordAchStat("eraWin", 1);
-        if (epilogue.years === 50 && !me.out) recordAchStat("win50", 1);
-        if (!me.out) recordAchStat("survivals", 1);
+        recordAchStat("finishes", 1); if (roomObj.mode === "PRO") recordAchStat("proRuns", 1); if (isDeluxeMode(roomObj.mode)) recordAchStat("deluxe", 1);
+        if (epilogue.verdictKey === "era") recordAchStat("eraWin", 1); if (epilogue.years === 50 && !me.out) recordAchStat("win50", 1); if (!me.out) recordAchStat("survivals", 1);
       }
       me.xp = loadProfile().xp; renderProfileUI();
       return { delta, xp: loadProfile().xp, level: xpToLevel(loadProfile().xp), verdictKey: epilogue.verdictKey, out: Boolean(me.out), alreadyClaimed: already };
@@ -1507,18 +1465,20 @@
         ["t_upload_avatar_btn", L.uploadAvatar], ["t_reset_avatar_btn", L.resetAvatar], ["t_back_profile", L.back], ["t_save_profile_btn", L.saveProfile],
         ["t_f1_title", L.f1Title], ["t_f1_desc", L.f1Desc], ["t_f2_title", L.f2Title], ["t_f2_desc", L.f2Desc], ["t_f3_title", L.f3Title], ["t_f3_desc", L.f3Desc],
         ["t_access_tag", L.accessTag], ["t_access_title", L.accessTitle], ["t_access_sub", L.accessSub], ["t_create_room_btn", L.createRoomBtn], ["t_join_room_btn", L.joinRoomBtn],
-        ["t_stage_lobby_tag", L.stageLobbyTag], ["t_stage_lobby_title", L.stageLobbyTitle], ["t_stage_lobby_sub", L.stageLobbySub], ["t_story_room_lbl", L.storyRoomLbl], ["t_stage_ready_counter_lbl", L.stageReadyLbl],
-        ["t_stage_players_title", L.stagePlayersTitle], ["stageDeluxeRule", L.deluxeRuleBanner], ["stageApocRule", apocPack().ruleBanner], ["startGameBtn", L.startGameBtn], ["backToLobbyBtn", L.backToLobbyBtn],
-        ["t_your_name_create", L.yourName], ["t_mode_lbl", L.modeLbl], ["t_mode_normal", L.modeNormal], ["t_mode_normal_desc", L.modeNormalDesc],
-        ["t_mode_pro", L.modePro], ["t_mode_pro_desc", L.modeProDesc], ["t_mode_deluxe", L.modeDeluxe], ["t_mode_deluxe_desc", L.modeDeluxeDesc],
-        ["t_diff_lbl", L.diffLbl], ["t_diff_5", L.diff5], ["t_diff_15", L.diff15], ["t_diff_30", L.diff30], ["t_diff_50", L.diff50],
-        ["t_years_5", `5 ${L.years}`], ["t_years_15", `15 ${L.years}`], ["t_years_30", `30 ${L.years}`], ["t_years_50", `50 ${L.years}`],
+        ["t_stage_lobby_tag", L.stageLobbyTag], ["t_stage_lobby_title", L.stageLobbyTitle], ["t_stage_lobby_sub", L.stageLobbySub],
+        ["t_brief_tag", L.briefTag], ["t_brief_sub", L.briefSub], ["t_brief_story_lbl", L.briefStoryLbl], ["t_brief_timer_lbl", L.briefTimerLbl],
+        ["enterBunkerBtn", L.enterBunkerBtn], ["openBriefingBtn", L.openBriefingBtn],
+        ["t_stage_ready_counter_lbl", L.stageReadyLbl], ["t_stage_players_title", L.stagePlayersTitle], ["stageDeluxeRule", L.deluxeRuleBanner], ["stageApocRule", apocPack().ruleBanner],
+        ["startGameBtn", L.startGameBtn], ["backToLobbyBtn", L.backToLobbyBtn], ["t_your_name_create", L.yourName], ["t_mode_lbl", L.modeLbl],
+        ["t_mode_normal", L.modeNormal], ["t_mode_normal_desc", L.modeNormalDesc], ["t_mode_pro", L.modePro], ["t_mode_pro_desc", L.modeProDesc],
+        ["t_mode_deluxe", L.modeDeluxe], ["t_mode_deluxe_desc", L.modeDeluxeDesc], ["t_diff_lbl", L.diffLbl], ["t_diff_5", L.diff5], ["t_diff_15", L.diff15],
+        ["t_diff_30", L.diff30], ["t_diff_50", L.diff50], ["t_years_5", `5 ${L.years}`], ["t_years_15", `15 ${L.years}`], ["t_years_30", `30 ${L.years}`], ["t_years_50", `50 ${L.years}`],
         ["t_tone_lbl", L.toneLbl], ["t_tone_serious", L.toneSerious], ["t_tone_serious_desc", L.toneSeriousDesc], ["t_tone_funny", L.toneFunny], ["t_tone_funny_desc", L.toneFunnyDesc],
         ["t_tone_mix", L.toneMix], ["t_tone_mix_desc", L.toneMixDesc], ["t_tone_apocalypse", L.toneApocalypse], ["t_tone_apocalypse_desc", L.toneApocalypseDesc],
-        ["t_time_lbl", L.timeLbl], ["t_back_create", L.back], ["t_create_submit", L.createSubmit],
-        ["t_join_tag", L.accessTag], ["t_join_title", L.accessTitle], ["t_join_sub", L.accessSub], ["t_your_name_join", L.yourName], ["t_code_lbl", L.codeLbl],
-        ["t_back_join", L.back], ["t_join_submit", L.joinSubmit], ["copyInviteBtn", L.copyLink], ["stageCopyInviteBtn", L.copyLink], ["stageAddBotBtn", L.addPlayer],
-        ["finishGameBtn", L.finishGameBtn], ["rerollEventBtn", L.rerollEvent], ["sendMissionBtn", L.sendMissionBtn], ["t_whisper_title", L.whisperTitle], ["whisperSendBtn", L.whisperSend],
+        ["t_time_lbl", L.timeLbl], ["t_back_create", L.back], ["t_create_submit", L.createSubmit], ["t_join_tag", L.accessTag], ["t_join_title", L.accessTitle],
+        ["t_join_sub", L.accessSub], ["t_your_name_join", L.yourName], ["t_code_lbl", L.codeLbl], ["t_back_join", L.back], ["t_join_submit", L.joinSubmit],
+        ["copyInviteBtn", L.copyLink], ["stageCopyInviteBtn", L.copyLink], ["stageAddBotBtn", L.addPlayer], ["finishGameBtn", L.finishGameBtn],
+        ["rerollEventBtn", L.rerollEvent], ["sendMissionBtn", L.sendMissionBtn], ["t_whisper_title", L.whisperTitle], ["whisperSendBtn", L.whisperSend],
         ["t_map_title", L.mapTitle], ["t_map_hint", L.mapHint], ["t_leg_ok", L.legOk], ["t_leg_repair", L.legRepair], ["t_leg_hazard", L.legHazard],
         ["cycleStatusModeBtn", mapClickMode === "move" ? L.modeMove : L.modeStatus], ["t_bunker_dossier", L.bunkerDossier], ["t_lobby_title", L.lobbyTitle],
         ["readyBtn", myReady ? L.notReady : L.ready], ["stageReadyBtn", myReady ? L.notReady : L.ready], ["t_timer_lbl", L.timerLbl],
@@ -1528,7 +1488,8 @@
       ];
       for (const [id, text] of mapIds) { const el = document.getElementById(id); if (el) el.textContent = text; }
       document.querySelectorAll(".t_min").forEach(el => { el.textContent = L.min; });
-      syncDeluxeTheme(room?.mode || cfg.mode, room?.tone || cfg.tone); renderProfileUI(); initTopStatus(); if (room) { renderLobbyStage(); renderGame(); }
+      syncDeluxeTheme(room?.mode || cfg.mode, room?.tone || cfg.tone); renderProfileUI(); initTopStatus();
+      if (room) { renderLobbyStage(); renderBriefingScreen(); renderGame(); }
     }
     function toggleLang() { BunkerAudio.sfx.click(); currentLang = currentLang === "ru" ? "it" : "ru"; rankLang = currentLang; try { localStorage.setItem(LANG_KEY, currentLang); localStorage.setItem(RANK_LANG_KEY, rankLang); } catch {} applyTranslations(); }
 
@@ -1540,7 +1501,8 @@
     const setStatus = (txt) => { document.getElementById("topStatus").textContent = txt; };
     function initTopStatus() { const L = t(); if (room?.code) return setStatus(sb ? `${L.onlineTag} • ${room.code}` : `${room.code} • ${L.local}`); setStatus(!sb ? L.noKey : L.online); }
     function go(id) { document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); document.getElementById("screen-" + id).classList.add("active"); }
-    function cleanupChannels() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } if (sb && roomChannel) { sb.removeChannel(roomChannel); roomChannel = null; } if (sb && lobbyChannel) { sb.removeChannel(lobbyChannel); lobbyChannel = null; } lobbyMembers = []; }
+    function stopBriefTimer() { if (briefTimerId) { clearInterval(briefTimerId); briefTimerId = null; } }
+    function cleanupChannels() { stopBriefTimer(); if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } if (sb && roomChannel) { sb.removeChannel(roomChannel); roomChannel = null; } if (sb && lobbyChannel) { sb.removeChannel(lobbyChannel); lobbyChannel = null; } lobbyMembers = []; }
     function leaveToLanding() { BunkerAudio.sfx.click(); cleanupChannels(); clearSession(); syncUrlRoomParam(""); room = null; syncDeluxeTheme(cfg.mode, cfg.tone); initTopStatus(); renderProfileUI(); go("landing"); }
     function pickOpt(el, cls) { BunkerAudio.sfx.click(); const g = el.dataset.group; document.querySelectorAll(`[data-group="${g}"]`).forEach(x => x.classList.remove("active-green", "active-amber", "active-red")); el.classList.add(cls); cfg[g] = el.dataset.val; }
     function pickMode(el) { pickOpt(el, el.dataset.val === "deluxe" ? "active-red" : "active-green"); syncDeluxeTheme(el.dataset.val, cfg.tone); }
@@ -1555,10 +1517,7 @@
     }
     function buildApocalypseBalancedTraits(keys = {}, existingTraits = []) {
       const L = t(), P = apocPack(), hidden = new Map();
-      if (Array.isArray(existingTraits)) for (const tr of existingTraits) {
-        if (!tr?.key) continue;
-        hidden.set(tr.key, Boolean(tr.hide));
-      }
+      if (Array.isArray(existingTraits)) for (const tr of existingTraits) if (tr?.key) hidden.set(tr.key, Boolean(tr.hide));
       const pick = (arr, i, fb) => (arr && arr.length ? arr[(i || 0) % arr.length] : fb);
       const slots = [
         { key: "role",      good: (keys.roleIdx || 0) % 2 === 0,      gVal: pick(P.goodRoles, keys.roleIdx, L.roles[0]),           bVal: pick(P.badRoles, keys.roleIdx, L.roles[0]),           hide: false },
@@ -1578,19 +1537,9 @@
         if (goodCount > 3 && s.good === true) { s.good = false; goodCount--; }
         else if (goodCount < 3 && s.good === false) { s.good = true; goodCount++; }
       }
-      const roleVal = slots[0].good ? slots[0].gVal : slots[0].bVal;
-      const expVal = slots[4].gVal;
-      const bagVal = slots[8].good ? slots[8].gVal : slots[8].bVal;
-      const base = slots.map(s => {
-        const pol = s.good === null ? "neutral" : (s.good ? "good" : "bad");
-        const val = s.good === null ? s.gVal : (s.good ? s.gVal : s.bVal);
-        return { key: s.key, k: L.traitLabels[s.key], v: val, hide: hidden.has(s.key) ? hidden.get(s.key) : s.hide, polarity: pol };
-      });
-      base.push({
-        key: "backstory", k: L.traitLabels.backstory,
-        v: pick(P.stories, keys.storyIdx, (x) => x.role)({ role: roleVal, exp: expVal, bag: bagVal }),
-        hide: hidden.has("backstory") ? hidden.get("backstory") : true, story: true, polarity: "neutral"
-      });
+      const roleVal = slots[0].good ? slots[0].gVal : slots[0].bVal, expVal = slots[4].gVal, bagVal = slots[8].good ? slots[8].gVal : slots[8].bVal;
+      const base = slots.map(s => ({ key: s.key, k: L.traitLabels[s.key], v: s.good === null ? s.gVal : (s.good ? s.gVal : s.bVal), hide: hidden.has(s.key) ? hidden.get(s.key) : s.hide, polarity: s.good === null ? "neutral" : (s.good ? "good" : "bad") }));
+      base.push({ key: "backstory", k: L.traitLabels.backstory, v: pick(P.stories, keys.storyIdx, (x) => x.role)({ role: roleVal, exp: expVal, bag: bagVal }), hide: hidden.has("backstory") ? hidden.get("backstory") : true, story: true, polarity: "neutral" });
       return base;
     }
     function buildLocalizedTraits(keys = {}, existingTraits = [], tone = "MIX") {
@@ -1599,18 +1548,12 @@
       if (Array.isArray(existingTraits)) for (const tr of existingTraits) if (tr?.key) hidden.set(tr.key, Boolean(tr.hide));
       const role = pool.roles[(keys.roleIdx || 0) % pool.roles.length], exp = L.expList[(keys.expIdx || 0) % L.expList.length], bag = pool.bag[(keys.bagIdx || 0) % pool.bag.length];
       const base = [
-        { key: "role", k: L.traitLabels.role, v: role, hide: false },
-        { key: "health", k: L.traitLabels.health, v: pool.health[(keys.healthIdx || 0) % pool.health.length], hide: true },
-        { key: "age", k: L.traitLabels.age, v: L.yearsList[(keys.ageIdx || 0) % L.yearsList.length], hide: true },
-        { key: "gender", k: L.traitLabels.gender, v: L.genders[(keys.genderIdx || 0) % L.genders.length], hide: false },
-        { key: "exp", k: L.traitLabels.exp, v: exp, hide: true },
-        { key: "hobby", k: L.traitLabels.hobby, v: pool.hobbies[(keys.hobbyIdx || 0) % pool.hobbies.length], hide: true },
-        { key: "phobia", k: L.traitLabels.phobia, v: pool.phobias[(keys.phobiaIdx || 0) % pool.phobias.length], hide: true },
-        { key: "addiction", k: L.traitLabels.addiction, v: pool.addictions[(keys.addictionIdx || 0) % pool.addictions.length], hide: true },
-        { key: "bag", k: L.traitLabels.bag, v: bag, hide: true },
-        { key: "backstory", k: L.traitLabels.backstory, v: pool.backstoryTemplates[(keys.storyIdx || 0) % pool.backstoryTemplates.length]({ role, exp, bag }), hide: true, story: true },
-        { key: "fact1", k: L.traitLabels.fact1, v: L.facts1[(keys.fact1Idx || 0) % L.facts1.length], hide: true, proOnly: true },
-        { key: "fact2", k: L.traitLabels.fact2, v: L.facts2[(keys.fact2Idx || 0) % L.facts2.length], hide: true, proOnly: true },
+        { key: "role", k: L.traitLabels.role, v: role, hide: false }, { key: "health", k: L.traitLabels.health, v: pool.health[(keys.healthIdx || 0) % pool.health.length], hide: true },
+        { key: "age", k: L.traitLabels.age, v: L.yearsList[(keys.ageIdx || 0) % L.yearsList.length], hide: true }, { key: "gender", k: L.traitLabels.gender, v: L.genders[(keys.genderIdx || 0) % L.genders.length], hide: false },
+        { key: "exp", k: L.traitLabels.exp, v: exp, hide: true }, { key: "hobby", k: L.traitLabels.hobby, v: pool.hobbies[(keys.hobbyIdx || 0) % pool.hobbies.length], hide: true },
+        { key: "phobia", k: L.traitLabels.phobia, v: pool.phobias[(keys.phobiaIdx || 0) % pool.phobias.length], hide: true }, { key: "addiction", k: L.traitLabels.addiction, v: pool.addictions[(keys.addictionIdx || 0) % pool.addictions.length], hide: true },
+        { key: "bag", k: L.traitLabels.bag, v: bag, hide: true }, { key: "backstory", k: L.traitLabels.backstory, v: pool.backstoryTemplates[(keys.storyIdx || 0) % pool.backstoryTemplates.length]({ role, exp, bag }), hide: true, story: true },
+        { key: "fact1", k: L.traitLabels.fact1, v: L.facts1[(keys.fact1Idx || 0) % L.facts1.length], hide: true, proOnly: true }, { key: "fact2", k: L.traitLabels.fact2, v: L.facts2[(keys.fact2Idx || 0) % L.facts2.length], hide: true, proOnly: true },
         { key: "contract", k: L.traitLabels.contract, v: L.deluxeContracts[(keys.contractIdx || 0) % L.deluxeContracts.length], hide: true, deluxeOnly: true, story: true },
         { key: "sabotage", k: L.traitLabels.sabotage, v: L.deluxeSabotages[(keys.sabotageIdx || 0) % L.deluxeSabotages.length], hide: true, deluxeOnly: true, story: true },
         { key: "special", k: L.traitLabels.special, v: L.specialCards[(keys.specialIdx || 0) % L.specialCards.length], hide: true, deluxeOnly: true, special: true, story: true }
@@ -1621,59 +1564,41 @@
     function formatLogEntry(e) {
       const L = t(), pool = getTonePool(room?.tone || "MIX", L);
       if (!e) return "";
-      if (e.type === "created") return L.logRoomCreated(e.name);
-      if (e.type === "started") return L.logGameStarted(e.name);
+      if (e.type === "created") return L.logRoomCreated(e.name); if (e.type === "started") return L.logGameStarted(e.name);
       if (e.type === "event") return L.logEventChanged(e.round, pool.roundEvents[(e.idx || 0) % pool.roundEvents.length].title);
       if (e.type === "mission") return L.missionDone(e.round, e.name, e.title, Boolean(e.ok));
       if (e.type === "reveal") return L.logReveal(e.round || 1, e.name, e.traitLabel || e.traitKey || "");
       if (e.type === "kicked") return L.logKicked(e.round, e.name, pool.exitEvents[(e.fateIdx || 0) % pool.exitEvents.length]) + (e.blind ? ` ${apocPack().blindKickNote}` : "");
-      if (e.type === "undo") return L.logUndo(e.name);
-      if (e.type === "signal") return L.logSignal(e.name, pool.radioSignals[(e.sigIdx || 0) % pool.radioSignals.length]);
+      if (e.type === "undo") return L.logUndo(e.name); if (e.type === "signal") return L.logSignal(e.name, pool.radioSignals[(e.sigIdx || 0) % pool.radioSignals.length]);
       if (e.type === "move") { const rm = L.bunkerRooms.find(x => x.id === e.roomId); return L.logMove(e.name, rm ? rm.name : e.roomId); }
       if (e.type === "roomStatus") { const rm = L.bunkerRooms.find(x => x.id === e.roomId); return L.logRoomStatus(rm ? rm.name : e.roomId, L.statusLabel[e.status] || e.status); }
-      if (e.type === "epilogue") return L.logEpilogue(e.years, e.score);
-      return e.text || "";
+      if (e.type === "epilogue") return L.logEpilogue(e.years, e.score); return e.text || "";
     }
 
     async function sendPlayerOnMission() {
-      if (!room) return;
-      const L = t(), pool = getTonePool(room.tone || "MIX", L);
-      const ev = pool.roundEvents[(room.roundEventIdx || 0) % pool.roundEvents.length];
-      const pid = document.getElementById("missionPlayerSelect")?.value || "";
-      const p = room.players.find(x => x.id === pid && !x.out);
-      const msg = document.getElementById("missionStatusMsg");
+      if (!room) return; const L = t(), pool = getTonePool(room.tone || "MIX", L), ev = pool.roundEvents[(room.roundEventIdx || 0) % pool.roundEvents.length];
+      const pid = document.getElementById("missionPlayerSelect")?.value || "", p = room.players.find(x => x.id === pid && !x.out), msg = document.getElementById("missionStatusMsg");
       if (!p) { if (msg) msg.textContent = L.missionNoPlayer; return; }
-      const roomStatus = room.roomMap?.[p.roomId] || "ok";
-      const ok = roomStatus !== "hazard" && Math.random() > 0.25;
-      p.roomId = "airlock";
-      if (!ok && isDeluxeMode(room.mode)) p.out = true;
-      room.missionsLog = room.missionsLog || [];
-      room.missionsLog.push({ round: room.round, name: p.name, title: ev.title, ok });
+      const ok = (room.roomMap?.[p.roomId] || "ok") !== "hazard" && Math.random() > 0.25;
+      p.roomId = "airlock"; if (!ok && isDeluxeMode(room.mode)) p.out = true;
+      room.missionsLog = room.missionsLog || []; room.missionsLog.push({ round: room.round, name: p.name, title: ev.title, ok });
       room.eventsLog.push({ type: "mission", round: room.round, name: p.name, title: ev.title, ok });
       if (msg) msg.textContent = L.missionDone(room.round, p.name, ev.title, ok);
-      recordAchStat("moves", 1);
-      if (ok) BunkerAudio.sfx.reveal(); else BunkerAudio.sfx.kick();
+      recordAchStat("moves", 1); if (ok) BunkerAudio.sfx.reveal(); else BunkerAudio.sfx.kick();
       renderGame(); await saveRoom(room);
     }
 
     const parseDiffYears = (d) => { const m = String(d || "").match(/\d+/); const n = m ? Number(m[0]) : 15; return [5, 15, 30, 50].includes(n) ? n : 15; };
     function computeEpilogue(r, jitter = 0) {
       const L = t(), years = parseDiffYears(r.diff), players = r.players || [], alive = players.filter(p => !p.out), exiled = players.filter(p => p.out);
-      const missions = r.missionsLog || [];
-      const missionBonus = missions.reduce((acc, m) => acc + (m.ok ? 8 : -6), 0);
-      let polBonus = 0;
-      if (isApocalypseTone(r.tone)) {
-        const revealed = alive.reduce((acc, p) => acc + (p.traits || []).filter(tr => !tr.hide).length, 0);
-        polBonus = Math.min(18, revealed * 2);
-      }
+      const missions = r.missionsLog || [], missionBonus = missions.reduce((acc, m) => acc + (m.ok ? 8 : -6), 0);
+      let polBonus = 0; if (isApocalypseTone(r.tone)) { const revealed = alive.reduce((acc, p) => acc + (p.traits || []).filter(tr => !tr.hide).length, 0); polBonus = Math.min(18, revealed * 2); }
       const score = Math.max(5, Math.min(99, alive.length === 0 ? 5 : Math.round(((alive.length * 18 + jitter + polBonus + missionBonus) / (years === 50 ? 90 : 55)) * 65)));
       const verdictKey = score < 32 ? "doom" : score < 55 ? "fragile" : score < 80 ? "return" : "era";
-      const missionLabels = missions.map(m => `${m.name} (${m.ok ? "✓" : "✕"})`);
-      return { years, aliveCount: alive.length, totalCount: Math.max(1, players.length), missionCount: missions.length, score, verdictKey, title: L.epilogueVerdicts[verdictKey].title, summary: L.epilogueVerdicts[verdictKey].summary.replace("{years}", String(years)), chapters: L.epilogueChapters(years, alive.map(p => p.name), exiled.map(p => p.name), verdictKey, missionLabels) };
+      return { years, aliveCount: alive.length, totalCount: Math.max(1, players.length), missionCount: missions.length, score, verdictKey, title: L.epilogueVerdicts[verdictKey].title, summary: L.epilogueVerdicts[verdictKey].summary.replace("{years}", String(years)), chapters: L.epilogueChapters(years, alive.map(p => p.name), exiled.map(p => p.name), verdictKey, missions.map(m => `${m.name} (${m.ok ? "✓" : "✕"})`)) };
     }
     async function finishAndComputeEpilogue(isReroll = false) {
-      if (!room) return;
-      const ep = computeEpilogue(room, isReroll ? Math.floor(Math.random() * 15) - 7 : 0);
+      if (!room) return; const ep = computeEpilogue(room, isReroll ? Math.floor(Math.random() * 15) - 7 : 0);
       room.epilogue = ep; room.lastXpResult = applyEpilogueXp(room, ep); room.eventsLog.push({ type: "epilogue", years: ep.years, score: ep.score });
       BunkerAudio.sfx.epilogue(ep.verdictKey === "doom"); renderGame(); await saveRoom(room);
     }
@@ -1705,31 +1630,27 @@
       const msgs = (room.privateChats?.[whisperPairKey(myPlayerId, selectedWhisperPeerId)] || []).filter(m => m.fromId === myPlayerId || m.toId === myPlayerId);
       const byId = new Map(room.players.map(p => [p.id, p.name]));
       threadBox.innerHTML = msgs.length ? msgs.map(m => `<div class="whisper-msg ${m.fromId === myPlayerId ? "mine" : ""}"><div class="whisper-meta"><strong>${m.fromId === myPlayerId ? L.whisperYou : (byId.get(m.fromId) || L.defaultPlayer)}</strong><span>${L.whisperRoundTag(m.round)}</span></div><div>${m.text}</div></div>`).join("") : `<div class="lbl">${L.whisperEmpty}</div>`;
-      const canSend = !me?.out && left > 0; input.disabled = !canSend; btn.disabled = !canSend;
-      statusMsg.textContent = me?.out ? L.whisperExiledReadOnly : left === 0 ? L.whisperLimitReached(limit) : "";
+      const canSend = !me?.out && left > 0; input.disabled = !canSend; btn.disabled = !canSend; statusMsg.textContent = me?.out ? L.whisperExiledReadOnly : left === 0 ? L.whisperLimitReached(limit) : "";
     }
     async function sendWhisper() {
       if (!room || !myPlayerId) return; const me = room.players.find(p => p.id === myPlayerId); if (!me || me.out) return;
       const peerId = selectedWhisperPeerId || document.getElementById("whisperPeerSelect")?.value || ""; if (!peerId || peerId === myPlayerId) return;
-      const limit = getWhisperLimit(room.mode), rk = String(room.round || 1);
-      room.whisperCounts = room.whisperCounts || {}; room.whisperCounts[rk] = room.whisperCounts[rk] || {};
+      const limit = getWhisperLimit(room.mode), rk = String(room.round || 1); room.whisperCounts = room.whisperCounts || {}; room.whisperCounts[rk] = room.whisperCounts[rk] || {};
       const sent = Number(room.whisperCounts[rk][myPlayerId] || 0); if (sent >= limit) return renderWhisperChat();
       const input = document.getElementById("whisperInput"), text = (input.value || "").trim().slice(0, 240); if (!text) return;
       const pk = whisperPairKey(myPlayerId, peerId); room.privateChats = room.privateChats || {}; room.privateChats[pk] = room.privateChats[pk] || [];
       room.privateChats[pk].push({ id: Math.random().toString(36).slice(2, 9), fromId: myPlayerId, toId: peerId, round: room.round, text, ts: Date.now() });
-      room.whisperCounts[rk][myPlayerId] = sent + 1; input.value = "";
-      recordAchStat("whispers", 1);
-      BunkerAudio.sfx.whisper(); renderWhisperChat(); await saveRoom(room);
+      room.whisperCounts[rk][myPlayerId] = sent + 1; input.value = ""; recordAchStat("whispers", 1); BunkerAudio.sfx.whisper(); renderWhisperChat(); await saveRoom(room);
     }
 
     function normalizeRoom(r) {
       if (!r || typeof r !== "object" || !r.code) return null;
       const L = t(), toneKey = (r.tone || "MIX").toLowerCase(), list = L.scenarios[toneKey] || L.scenarios.mix, scenario = list[(r.scenarioIdx || 0) % list.length];
-      r.mode = String(r.mode || "NORMAL").toUpperCase(); r.tone = (r.tone || "MIX").toUpperCase(); r.phase = r.phase === "playing" ? "playing" : "lobby";
+      r.mode = String(r.mode || "NORMAL").toUpperCase(); r.tone = (r.tone || "MIX").toUpperCase();
+      r.phase = (r.phase === "playing" || r.phase === "briefing") ? r.phase : "lobby";
       r.round = Number(r.round || 1); r.roundEventIdx = Number(r.roundEventIdx || 0); r.minutes = Number(r.minutes || 10);
-      r.missionsLog = Array.isArray(r.missionsLog) ? r.missionsLog.slice(-20) : [];
-      r.eventsLog = Array.isArray(r.eventsLog) ? r.eventsLog.slice(-25) : []; r.roomMap = r.roomMap || makeInitialRoomMap(L, r.mode);
-      r.privateChats = r.privateChats || {}; r.whisperCounts = r.whisperCounts || {}; r.readyById = r.readyById || {};
+      r.missionsLog = Array.isArray(r.missionsLog) ? r.missionsLog.slice(-20) : []; r.eventsLog = Array.isArray(r.eventsLog) ? r.eventsLog.slice(-25) : [];
+      r.roomMap = r.roomMap || makeInitialRoomMap(L, r.mode); r.privateChats = r.privateChats || {}; r.whisperCounts = r.whisperCounts || {}; r.readyById = r.readyById || {};
       r.players = Array.isArray(r.players) ? r.players.map((p, i) => ({ id: p?.id || `p-${i}`, name: p?.name || `${L.defaultPlayer} ${i + 1}`, avatarDataUrl: p?.avatarDataUrl || "", activeFrame: p?.activeFrame || "", xp: Number(p?.xp || 0), out: Boolean(p?.out), votes: Number(p?.votes || 0), roomId: p?.roomId || "living", signalUsed: Boolean(p?.signalUsed), keys: p?.keys || {}, traits: buildLocalizedTraits(p?.keys || {}, p?.traits, r.tone) })) : [];
       r.hostId = r.hostId || r.players?.[0]?.id || ""; r.title = scenario?.title || r.title || ""; r.desc = scenario?.desc || r.desc || "";
       r.storyBrief = (scenario?.storyBrief || r.desc || "").replace("{diff}", String(r.diff || `15 ${L.years}`));
@@ -1743,7 +1664,12 @@
       try { await sb.from(TABLE_NAME).upsert({ code: n.code, state: n, updated_at: new Date().toISOString() }, { onConflict: "code" }); setStatus(`${t().onlineTag} • ${n.code}`); } catch {}
     }
     async function fetchRoomFromDb(code) { if (!sb) return null; try { const { data } = await sb.from(TABLE_NAME).select("state").eq("code", code).maybeSingle(); return data?.state ? normalizeRoom(data.state) : null; } catch { return null; } }
-    function syncPhaseScreen() { if (!room || document.querySelector(".screen.active")?.id === "screen-profile") return; if (room.phase === "lobby") { renderLobbyStage(); go("lobby"); } else { renderGame(); go("game"); } }
+    function syncPhaseScreen() {
+      if (!room || document.querySelector(".screen.active")?.id === "screen-profile") return;
+      if (room.phase === "lobby") { stopBriefTimer(); renderLobbyStage(); go("lobby"); }
+      else if (room.phase === "briefing") { renderBriefingScreen(); go("briefing"); }
+      else { stopBriefTimer(); renderGame(); go("game"); }
+    }
     function startRoomPolling(code) { if (pollTimer) clearInterval(pollTimer); if (!sb) return; pollTimer = setInterval(async () => { const next = await fetchRoomFromDb(code); if (next && JSON.stringify(room) !== JSON.stringify(next)) { room = next; syncPhaseScreen(); } }, 3000); }
     function subscribeRoom(code) { if (!sb) return; if (roomChannel) sb.removeChannel(roomChannel); roomChannel = sb.channel("room-" + code).on("postgres_changes", { event: "*", schema: "public", table: TABLE_NAME, filter: `code=eq.${code}` }, (p) => { if (p.new?.state) { const next = normalizeRoom(p.new.state); if (next) { room = next; syncPhaseScreen(); } } }).subscribe(); startRoomPolling(code); }
     const isPlayerReady = (p) => !room ? false : (room.readyById && Object.prototype.hasOwnProperty.call(room.readyById, p.id) ? Boolean(room.readyById[p.id]) : Boolean(lobbyMembers.find(m => m.name === p.name)?.ready));
@@ -1762,16 +1688,6 @@
       if (!room) return; syncDeluxeTheme(room.mode, room.tone); const L = t(), players = room.players || [], readyCount = players.filter(p => isPlayerReady(p)).length, isHost = isCurrentUserHost();
       myReady = Boolean(room.readyById?.[myPlayerId]);
       document.getElementById("stageRoomCodeView").textContent = room.code;
-      document.getElementById("t_story_room_lbl").textContent = L.storyRoomLbl;
-      document.getElementById("stageStoryDuration").textContent = L.storyDuration(room.diff);
-      document.getElementById("stageStoryTitle").textContent = room.title || L.catTitle;
-      document.getElementById("stageStoryNarrative").textContent = room.storyBrief || room.desc || "";
-      const bunkerRule = isDeluxeMode(room.mode) ? L.deluxeBunker.rule : (room.bunker?.rule || "");
-      document.getElementById("stageStoryGrid").innerHTML =
-        `<div class="dossier-box"><span class="lbl">${L.apocCause}</span><p>${room.apocalypse?.cause || "—"}</p></div>` +
-        `<div class="dossier-box"><span class="lbl">${L.apocOutside}</span><p>${room.apocalypse?.outside || "—"}</p></div>` +
-        `<div class="dossier-box"><span class="lbl">${L.apocThreat}</span><p>${room.apocalypse?.threat || "—"}</p></div>` +
-        (bunkerRule ? `<div class="dossier-box"><span class="lbl">${L.storyProtocolLbl}</span><p>${bunkerRule}</p></div>` : "");
       document.getElementById("stageMetaView").textContent = `${room.mode} • ${room.diff} • ${room.tone}`;
       document.getElementById("stageDeluxeRule").style.display = isDeluxeMode(room.mode) ? "block" : "none";
       document.getElementById("stageApocRule").style.display = isApocalypseTone(room.tone) ? "block" : "none";
@@ -1782,8 +1698,66 @@
       document.getElementById("stageHostHint").textContent = !isHost ? L.stageHostWaiting : players.length < 2 ? L.stageMinPlayersHint : L.stageHostReadyHint;
       document.getElementById("stageLobbyView").innerHTML = players.map(p => `<div class="vote-line"><span><strong>${p.name}</strong></span>${isPlayerReady(p) ? `<span class="badge-ok">${L.readyTag}</span>` : `<span class="badge-wait">${L.waitingPlayers}</span>`}</div>`).join("");
     }
-    async function startGameFromLobby() { if (!room || !isCurrentUserHost()) return; BunkerAudio.sfx.alert(); room.phase = "playing"; room.eventsLog.push({ type: "started", name: myName }); await saveRoom(room); openRoom(room); }
-    async function returnRoomToLobby() { BunkerAudio.sfx.click(); if (!room || !isCurrentUserHost()) return; room.phase = "lobby"; await saveRoom(room); openRoom(room); }
+    function renderBriefTimer() {
+      const el = document.getElementById("briefTimerView");
+      if (el) el.textContent = `00:${String(Math.max(0, briefSecLeft)).padStart(2, "0")}`;
+    }
+    function startBriefCountdown() {
+      stopBriefTimer();
+      briefSecLeft = 25;
+      renderBriefTimer();
+      briefTimerId = setInterval(() => {
+        if (briefSecLeft > 0) {
+          briefSecLeft--;
+          renderBriefTimer();
+          if (briefSecLeft <= 5 && briefSecLeft > 0) BunkerAudio.sfx.tick(true);
+        } else {
+          stopBriefTimer();
+          if (isCurrentUserHost()) proceedFromBriefing();
+        }
+      }, 1000);
+    }
+    function renderBriefingScreen() {
+      if (!room) return;
+      syncDeluxeTheme(room.mode, room.tone);
+      const L = t(), isHost = isCurrentUserHost(), bunkerRule = isDeluxeMode(room.mode) ? L.deluxeBunker.rule : (room.bunker?.rule || "");
+      document.getElementById("briefRoomCodeView").textContent = room.code;
+      document.getElementById("briefingTitle").textContent = room.title || L.catTitle;
+      document.getElementById("briefDurationBadge").textContent = L.briefDuration(room.diff);
+      document.getElementById("briefStoryText").textContent = room.storyBrief || room.desc || "";
+      document.getElementById("briefDetailsGrid").innerHTML =
+        `<div class="dossier-box"><span class="lbl">${L.apocCause}</span><p>${room.apocalypse?.cause || "—"}</p></div>` +
+        `<div class="dossier-box"><span class="lbl">${L.apocOutside}</span><p>${room.apocalypse?.outside || "—"}</p></div>` +
+        `<div class="dossier-box"><span class="lbl">${L.apocThreat}</span><p>${room.apocalypse?.threat || "—"}</p></div>` +
+        (bunkerRule ? `<div class="dossier-box"><span class="lbl">${L.storyProtocolLbl}</span><p>${bunkerRule}</p></div>` : "");
+      document.getElementById("briefHostHint").textContent = isHost ? L.briefHostHint : L.briefGuestHint;
+      if (!briefTimerId) startBriefCountdown();
+      renderBriefTimer();
+    }
+    async function openBriefingScreen() {
+      if (!room) return;
+      BunkerAudio.sfx.click();
+      room.phase = "briefing";
+      await saveRoom(room);
+      openRoom(room);
+    }
+    async function proceedFromBriefing() {
+      if (!room) return;
+      stopBriefTimer();
+      BunkerAudio.sfx.alert();
+      room.phase = "playing";
+      await saveRoom(room);
+      openRoom(room);
+    }
+    async function startGameFromLobby() {
+      if (!room || !isCurrentUserHost()) return;
+      BunkerAudio.sfx.alert();
+      room.phase = "briefing";
+      room.eventsLog.push({ type: "started", name: myName });
+      await saveRoom(room);
+      openRoom(room);
+    }
+    async function returnRoomToLobby() { BunkerAudio.sfx.click(); if (!room || !isCurrentUserHost()) return; stopBriefTimer(); room.phase = "lobby"; await saveRoom(room); openRoom(room); }
     function joinLobbyPresence(code, name, isHost = false) {
       const p = loadProfile(); myName = name; myIsHost = isHost; myReady = Boolean(room?.readyById?.[myPlayerId]);
       if (!sb) { lobbyMembers = [{ name, isHost, ready: myReady, avatarDataUrl: p.avatarDataUrl, activeFrame: p.activeFrame, xp: p.xp }]; renderLobby(); renderLobbyStage(); return; }
@@ -1798,15 +1772,11 @@
       if (!room) return;
       if (mapClickMode === "status") {
         const next = ROOM_STATUS_ORDER[(ROOM_STATUS_ORDER.indexOf(room.roomMap[roomId] || "ok") + 1) % ROOM_STATUS_ORDER.length];
-        room.roomMap[roomId] = next; room.eventsLog.push({ type: "roomStatus", roomId, status: next });
-        recordAchStat("statusEdits", 1);
-        if (next === "hazard") BunkerAudio.sfx.alert(); else BunkerAudio.sfx.click();
-        renderGame(); await saveRoom(room); return;
+        room.roomMap[roomId] = next; room.eventsLog.push({ type: "roomStatus", roomId, status: next }); recordAchStat("statusEdits", 1);
+        if (next === "hazard") BunkerAudio.sfx.alert(); else BunkerAudio.sfx.click(); renderGame(); await saveRoom(room); return;
       }
       const p = room.players.find(x => x.id === (document.getElementById("mapPlayerSelect")?.value || myPlayerId) && !x.out); if (!p) return;
-      p.roomId = roomId; room.eventsLog.push({ type: "move", name: p.name, roomId });
-      recordAchStat("moves", 1);
-      BunkerAudio.sfx.move(); renderGame(); await saveRoom(room);
+      p.roomId = roomId; room.eventsLog.push({ type: "move", name: p.name, roomId }); recordAchStat("moves", 1); BunkerAudio.sfx.move(); renderGame(); await saveRoom(room);
     }
     function renderBunkerMap() {
       if (!room) return; const L = t(), isDel = isDeluxeMode(room.mode), alive = room.players.filter(p => !p.out), sel = document.getElementById("mapPlayerSelect");
@@ -1819,8 +1789,7 @@
     }
     async function createRoom() {
       BunkerAudio.sfx.reveal(); const L = t(), p = loadProfile(), host = (document.getElementById("hostName").value || p.name || L.defaultHost).trim(), code = "BNK-" + Math.floor(1000 + Math.random() * 9000);
-      saveProfile({ ...p, name: host });
-      const toneUpper = String(cfg.tone || "mix").toUpperCase(), modeUpper = String(cfg.mode || "normal").toUpperCase();
+      saveProfile({ ...p, name: host }); const toneUpper = String(cfg.tone || "mix").toUpperCase(), modeUpper = String(cfg.mode || "normal").toUpperCase();
       const hostPlayer = makePlayer(host, "", "living", p.avatarDataUrl, p.xp, [], toneUpper); hostPlayer.activeFrame = p.activeFrame || ""; myPlayerId = hostPlayer.id;
       room = { code, phase: "lobby", hostId: hostPlayer.id, mode: modeUpper, diff: `${cfg.diff} ${L.years}`, tone: toneUpper, minutes: Number(cfg.time), scenarioIdx: 0, bunkerIdx: 0, round: 1, roundEventIdx: 0, lastKickedId: null, roomMap: makeInitialRoomMap(L, modeUpper), privateChats: {}, whisperCounts: {}, missionsLog: [], readyById: { [hostPlayer.id]: false }, epilogue: null, lastXpResult: null, eventsLog: [{ type: "created", name: host }], players: [hostPlayer] };
       syncDeluxeTheme(modeUpper, toneUpper); saveSession(code, host, true, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, host, true); openRoom(room);
@@ -1830,32 +1799,25 @@
       if (!code) return alert(L.needCodeAlert);
       const loaded = await fetchRoomFromDb(code) || normalizeRoom(JSON.parse(localStorage.getItem("bunkerRoom_" + code) || "null"));
       if (!loaded) return alert(L.roomNotFoundAlert);
-      room = loaded;
-      const existing = room.players.find(x => x.name.toLowerCase() === name.toLowerCase());
-      if (existing) myPlayerId = existing.id;
-      else { const np = makePlayer(name, "", "living", p.avatarDataUrl, p.xp, room.players, room.tone); np.activeFrame = p.activeFrame || ""; myPlayerId = np.id; room.players.push(np); }
+      room = loaded; const existing = room.players.find(x => x.name.toLowerCase() === name.toLowerCase());
+      if (existing) myPlayerId = existing.id; else { const np = makePlayer(name, "", "living", p.avatarDataUrl, p.xp, room.players, room.tone); np.activeFrame = p.activeFrame || ""; myPlayerId = np.id; room.players.push(np); }
       room.readyById[myPlayerId] = room.readyById[myPlayerId] || false;
       syncDeluxeTheme(room.mode, room.tone); saveSession(code, name, false, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, name, false); openRoom(room);
     }
     function renderRoundEvent() {
       const L = t(), pool = getTonePool(room?.tone || "MIX", L), ev = pool.roundEvents[(room?.roundEventIdx || 0) % pool.roundEvents.length], isDel = isDeluxeMode(room?.mode), isApoc = isApocalypseTone(room?.tone);
-      document.getElementById("roundEventCard").classList.toggle("deluxe-event-card", isDel);
-      document.getElementById("roundEventCard").classList.toggle("apoc-card", !isDel && isApoc);
-      document.getElementById("roundBadge").textContent = L.roundBadge(room?.round || 1, isDel);
-      document.getElementById("roundEventTitle").textContent = ev.title;
+      document.getElementById("roundEventCard").classList.toggle("deluxe-event-card", isDel); document.getElementById("roundEventCard").classList.toggle("apoc-card", !isDel && isApoc);
+      document.getElementById("roundBadge").textContent = L.roundBadge(room?.round || 1, isDel); document.getElementById("roundEventTitle").textContent = ev.title;
       document.getElementById("roundEventDesc").textContent = isDel ? `${ev.desc} ${L.deluxeRuleBanner}` : (isApoc ? `${ev.desc} ${apocPack().ruleBanner}` : ev.desc);
       document.getElementById("rerollEventBtn").style.display = "inline-block";
-      const alive = (room?.players || []).filter(p => !p.out);
-      const sel = document.getElementById("missionPlayerSelect");
-      const btn = document.getElementById("sendMissionBtn");
+      const alive = (room?.players || []).filter(p => !p.out), sel = document.getElementById("missionPlayerSelect"), btn = document.getElementById("sendMissionBtn");
       if (sel) sel.innerHTML = alive.length ? alive.map(p => `<option value="${p.id}">${p.name}</option>`).join("") : `<option value="">${L.missionNoPlayer}</option>`;
       if (btn) { btn.textContent = L.sendMissionBtn; btn.disabled = alive.length === 0; }
     }
     async function rerollRoundEvent() { BunkerAudio.sfx.alert(); const L = t(), pool = getTonePool(room?.tone || "MIX", L); room.roundEventIdx = (room.roundEventIdx + 1) % pool.roundEvents.length; room.eventsLog.push({ type: "event", round: room.round, idx: room.roundEventIdx }); renderGame(); await saveRoom(room); }
     function renderScenarioAndBunker() {
       const L = t(), norm = normalizeRoom(room); if (!norm) return; const isDel = isDeluxeMode(norm.mode), bunker = isDel ? L.deluxeBunker : norm.bunker;
-      document.getElementById("metaView").textContent = `${norm.mode} • ${norm.diff} • ${norm.tone}`;
-      document.getElementById("catTitle").textContent = norm.title; document.getElementById("catDesc").textContent = norm.storyBrief || norm.desc;
+      document.getElementById("metaView").textContent = `${norm.mode} • ${norm.diff} • ${norm.tone}`; document.getElementById("catTitle").textContent = norm.title; document.getElementById("catDesc").textContent = norm.storyBrief || norm.desc;
       document.getElementById("apocalypseDetailsView").innerHTML = `<div class="dossier-box"><span class="lbl">${L.apocCause}</span><p>${norm.apocalypse.cause}</p></div><div class="dossier-box"><span class="lbl">${L.apocOutside}</span><p>${norm.apocalypse.outside}</p></div><div class="dossier-box"><span class="lbl">${L.apocThreat}</span><p>${norm.apocalypse.threat}</p></div>`;
       document.getElementById("bunkerTitle").textContent = bunker.name; document.getElementById("bunkerSummary").textContent = bunker.summary;
       document.getElementById("bunkerMetaView").innerHTML = `<div class="dossier-box"><span class="lbl">${L.bunkerCap}</span><p>${bunker.capacity}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerAuto}</span><p>${bunker.autonomy}</p></div>`;
@@ -1864,7 +1826,9 @@
     function openRoom(r) {
       const norm = normalizeRoom(r); if (!norm) { clearSession(); syncUrlRoomParam(""); go("landing"); return; }
       room = norm; syncDeluxeTheme(room.mode, room.tone); syncUrlRoomParam(room.code);
-      if (room.phase === "lobby") { renderLobbyStage(); go("lobby"); return; }
+      if (room.phase === "lobby") { stopBriefTimer(); renderLobbyStage(); go("lobby"); return; }
+      if (room.phase === "briefing") { renderBriefingScreen(); go("briefing"); return; }
+      stopBriefTimer();
       document.getElementById("roomCodeView").textContent = room.code;
       document.getElementById("backToLobbyBtn").style.display = isCurrentUserHost() ? "inline-block" : "none";
       secLeft = (room.minutes || 10) * 60; renderTimer(); renderGame(); go("game");
@@ -1877,20 +1841,16 @@
       const tr = p.traits.find(x => x.key === traitKey); if (!tr) return;
       const wasHidden = Boolean(tr.hide); tr.hide = !wasHidden;
       if (wasHidden) { room.eventsLog.push({ type: "reveal", round: room.round || 1, name: p.name, traitKey: tr.key, traitLabel: tr.k }); recordAchStat("reveals", 1); BunkerAudio.sfx.reveal(); }
-      else BunkerAudio.sfx.click();
-      renderGame(); await saveRoom(room);
+      else BunkerAudio.sfx.click(); renderGame(); await saveRoom(room);
     }
     async function vote(pid, d) { const p = room.players.find(x => x.id === pid); if (!p || p.out) return; p.votes = Math.max(0, p.votes + d); if (d > 0) recordAchStat("votesCast", 1); BunkerAudio.sfx.click(); renderGame(); await saveRoom(room); }
     async function kickLeader() {
       const L = t(), alive = room.players.filter(p => !p.out), max = Math.max(0, ...alive.map(p => p.votes)), msg = document.getElementById("kickMsg");
-      if (!max) return (msg.textContent = L.needVotes);
-      const top = alive.filter(p => p.votes === max); if (top.length > 1) return (msg.textContent = L.tieMsg);
+      if (!max) return (msg.textContent = L.needVotes); const top = alive.filter(p => p.votes === max); if (top.length > 1) return (msg.textContent = L.tieMsg);
       const kicked = top[0]; kicked.out = true; room.lastKickedId = kicked.id; room.players.forEach(p => p.votes = 0); room.round += 1;
-      const revealedCnt = (kicked.traits || []).filter(tr => !tr.hide).length;
-      const isBlind = isApocalypseTone(room.tone) && revealedCnt < 2;
+      const isBlind = isApocalypseTone(room.tone) && (kicked.traits || []).filter(tr => !tr.hide).length < 2;
       room.eventsLog.push({ type: "kicked", round: room.round - 1, name: kicked.name, fateIdx: 0, blind: isBlind });
-      msg.textContent = L.kickedMsg(kicked.name) + (isBlind ? ` • ${apocPack().blindKickNote}` : "");
-      recordAchStat("kicks", 1); BunkerAudio.sfx.kick(); renderGame(); await saveRoom(room);
+      msg.textContent = L.kickedMsg(kicked.name) + (isBlind ? ` • ${apocPack().blindKickNote}` : ""); recordAchStat("kicks", 1); BunkerAudio.sfx.kick(); renderGame(); await saveRoom(room);
     }
     async function undoLastKick() { const p = room.players.find(x => x.id === room.lastKickedId); if (!p) return; p.out = false; room.lastKickedId = null; BunkerAudio.sfx.click(); renderGame(); await saveRoom(room); }
     function renderGame() {
@@ -1898,13 +1858,9 @@
       syncDeluxeTheme(room.mode, room.tone); renderProfileUI(); renderRoundEvent(); renderWhisperChat(); renderBunkerMap(); renderScenarioAndBunker(); renderLobby();
       document.getElementById("cardsView").innerHTML = room.players.map(p => {
         const traits = p.traits.filter(tr => (tr.deluxeOnly ? isDel : true) && (tr.proOnly ? (isPro || isDel) : true));
-        const isMine = p.id === myPlayerId, canEdit = canTogglePlayerTraits(p.id);
-        const avHtml = p.avatarDataUrl ? `<img class="mini-avatar ${p.activeFrame || ""}" src="${p.avatarDataUrl}" alt="${p.name}" />` : "";
+        const isMine = p.id === myPlayerId, canEdit = canTogglePlayerTraits(p.id), avHtml = p.avatarDataUrl ? `<img class="mini-avatar ${p.activeFrame || ""}" src="${p.avatarDataUrl}" alt="${p.name}" />` : "";
         return `<div class="player-box ${isMine ? "mine-box" : ""} ${p.out ? "out-box" : ""}"><div class="player-head"><div class="player-title">${avHtml}<strong>${p.name} ${p.out ? "✕" : ""}</strong></div><div class="player-head-meta">${isMine ? `<span class="mine-tag">${L.myCardTag}</span>` : (!canEdit ? `<span class="readonly-tag">${L.readOnlyTag}</span>` : "")}</div></div>${traits.map(tr => {
-          const showVal = canEdit || !tr.hide;
-          const polHtml = (isApoc && showVal && (tr.polarity === "good" || tr.polarity === "bad"))
-            ? `<span class="pol-badge ${tr.polarity === "good" ? "pol-good" : "pol-bad"}">${tr.polarity === "good" ? P.polGood : P.polBad}</span>`
-            : "";
+          const showVal = canEdit || !tr.hide, polHtml = (isApoc && showVal && (tr.polarity === "good" || tr.polarity === "bad")) ? `<span class="pol-badge ${tr.polarity === "good" ? "pol-good" : "pol-bad"}">${tr.polarity === "good" ? P.polGood : P.polBad}</span>` : "";
           return `<div class="trait-row ${tr.story ? "story" : ""} ${canEdit ? "" : "readonly-trait"} ${(!canEdit && tr.hide) ? "masked-other" : ""}" ${canEdit ? `onclick="toggleTrait('${p.id}','${tr.key}')"` : ""}><div class="trait-main"><span class="lbl">${tr.k}</span><div style="display:flex;gap:4px;align-items:center;">${polHtml}<span class="trait-vis-badge ${tr.hide ? "secret" : "open"}">${tr.hide ? L.traitSecretBadge : L.traitOpenBadge}</span></div></div><span class="val">${showVal ? tr.v : L.traitMaskedValue}</span></div>`;
         }).join("")}</div>`;
       }).join("");
