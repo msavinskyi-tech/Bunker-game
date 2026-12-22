@@ -1122,46 +1122,53 @@
     const XP_PER_LEVEL = 250;
 
     const ACH_FRAMES = [
-      { cls: "",                name: "Без рамки",    tier: "easy" },
-      { cls: "frame-scanner",   name: "Сканер",       tier: "easy" },
-      { cls: "frame-ghost",     name: "Призрак",      tier: "easy" },
-      { cls: "frame-blueprint", name: "Чертёж",       tier: "easy" },
-      { cls: "frame-beacon",    name: "Маяк",         tier: "mid"  },
-      { cls: "frame-relay",     name: "Ретранслятор", tier: "mid"  },
-      { cls: "frame-archive",   name: "Архив",        tier: "mid"  },
-      { cls: "frame-bio",       name: "Биоугроза",    tier: "hard" },
-      { cls: "frame-architect", name: "Архитектор",   tier: "hard" }
+      { cls: "",                name: { ru: "Без рамки",    it: "Nessuna cornice" }, tier: "easy" },
+      { cls: "frame-scanner",   name: { ru: "Сканер",       it: "Scanner" },         tier: "easy" },
+      { cls: "frame-ghost",     name: { ru: "Призрак",      it: "Fantasma" },        tier: "easy" },
+      { cls: "frame-blueprint", name: { ru: "Чертёж",       it: "Progetto" },        tier: "easy" },
+      { cls: "frame-beacon",    name: { ru: "Маяк",         it: "Faro" },            tier: "mid"  },
+      { cls: "frame-relay",     name: { ru: "Ретранслятор", it: "Ripetitore" },      tier: "mid"  },
+      { cls: "frame-archive",   name: { ru: "Архив",        it: "Archivio" },        tier: "mid"  },
+      { cls: "frame-bio",       name: { ru: "Биоугроза",    it: "Bio-minaccia" },    tier: "hard" },
+      { cls: "frame-architect", name: { ru: "Архитектор",   it: "Architetto" },      tier: "hard" }
     ];
+
+    function getFrameName(frameCls, lang = null) {
+      const l = lang || currentLang || "ru";
+      const found = ACH_FRAMES.find(f => f.cls === frameCls);
+      if (!found) return "";
+      return typeof found.name === "string" ? found.name : (found.name[l] || found.name.ru);
+    }
 
     function buildAchievements100() {
       const specs = [
-        { stat: "reveals",     tier: "easy", targets: [1, 2, 3, 4, 5, 6],    titles: ["Первый вскрытый факт","Любопытный шлюз","Второй слой","Вскрытие карт","Честный разговор","Пять открытий"], desc: "Раскрой {n} параметров в анкете", frameAt: 0, frame: "frame-scanner" },
-        { stat: "whispers",    tier: "easy", targets: [1, 2, 3, 5, 7],       titles: ["Шёпот у шлюза","Два голоса","Тройной шептун","Свои люди","Тайный кружок"], desc: "Отправь {n} скрытых сообщений", frameAt: 0, frame: "frame-ghost" },
-        { stat: "moves",       tier: "easy", targets: [1, 2, 3, 5, 7],       titles: ["Шаг в отсек","Разведка этажей","Маршрут готов","Ходок по трубам","Знаток коридоров"], desc: "Перемести игроков {n} раз", frameAt: 0, frame: "frame-blueprint" },
-        { stat: "signals",     tier: "easy", targets: [1, 2, 3],             titles: ["Первый эфир","Связь с пустошью","Тройной маяк"], desc: "Отправь {n} радиосигналов изгнания", frameAt: 0, frame: "frame-beacon" },
-        { stat: "finishes",    tier: "easy", targets: [1, 2, 3, 4],          titles: ["Дожить до отчёта","Второй цикл","Три финала","Четыре протокола"], desc: "Заверши {n} партий с расчётом", frameAt: 0, frame: "frame-relay" },
-        { stat: "statusEdits", tier: "easy", targets: [1, 2, 3, 5],          titles: ["Сигнал тревоги","Смена статуса","Осмотр контура","Контроль отсеков"], desc: "Измени статус отсеков {n} раз", frameAt: -1, frame: "" },
-        { stat: "votesCast",   tier: "easy", targets: [1, 2, 3, 5, 6],       titles: ["Первый голос","Судья раунда","Вес слова","Трибунал","Голос большинства"], desc: "Начисли голоса {n} раз", frameAt: -1, frame: "" },
+        { stat: "reveals",     tier: "easy", targets: [1, 2, 3, 4, 5, 6],    titles: { ru: ["Первый вскрытый факт","Любопытный шлюз","Второй слой","Вскрытие карт","Честный разговор","Пять открытий"], it: ["Primo fatto svelato","Chiusa curiosa","Secondo strato","Carte scoperte","Confronto onesto","Cinque aperture"] }, desc: { ru: "Раскрой {n} параметров в анкете", it: "Rivela {n} parametri nella scheda" }, frameAt: 0, frame: "frame-scanner" },
+        { stat: "whispers",    tier: "easy", targets: [1, 2, 3, 5, 7],       titles: { ru: ["Шёпот у шлюза","Два голоса","Тройной шептун","Свои люди","Тайный кружок"], it: ["Sussurro alla chiusa","Due voci","Triplo sussurro","Tra noi","Circolo segreto"] }, desc: { ru: "Отправь {n} скрытых сообщений", it: "Invia {n} messaggi privati" }, frameAt: 0, frame: "frame-ghost" },
+        { stat: "moves",       tier: "easy", targets: [1, 2, 3, 5, 7],       titles: { ru: ["Шаг в отсек","Разведка этажей","Маршрут готов","Ходок по трубам","Знаток коридоров"], it: ["Passo nel settore","Ricognizione piani","Rotta pronta","Camminatore","Esperto di corridoi"] }, desc: { ru: "Перемести игроков {n} раз", it: "Sposta i giocatori {n} volte" }, frameAt: 0, frame: "frame-blueprint" },
+        { stat: "signals",     tier: "easy", targets: [1, 2, 3],             titles: { ru: ["Первый эфир","Связь с пустошью","Тройной маяк"], it: ["Prima trasmissione","Contatto con la landa","Triplo faro"] }, desc: { ru: "Отправь {n} радиосигналов изгнания", it: "Invia {n} segnali radio di espulsione" }, frameAt: 0, frame: "frame-beacon" },
+        { stat: "finishes",    tier: "easy", targets: [1, 2, 3, 4],          titles: { ru: ["Дожить до отчёта","Второй цикл","Три финала","Четыре протокола"], it: ["Fino al rapporto","Secondo ciclo","Tre finali","Quattro protocolli"] }, desc: { ru: "Заверши {n} партий с расчётом", it: "Completa {n} partite con calcolo finale" }, frameAt: 0, frame: "frame-relay" },
+        { stat: "statusEdits", tier: "easy", targets: [1, 2, 3, 5],          titles: { ru: ["Сигнал тревоги","Смена статуса","Осмотр контура","Контроль отсеков"], it: ["Segnale d'allarme","Cambio stato","Ispezione circuito","Controllo settori"] }, desc: { ru: "Измени статус отсеков {n} раз", it: "Cambia lo stato dei settori {n} volte" }, frameAt: -1, frame: "" },
+        { stat: "votesCast",   tier: "easy", targets: [1, 2, 3, 5, 6],       titles: { ru: ["Первый голос","Судья раунда","Вес слова","Трибунал","Голос большинства"], it: ["Primo voto","Giudice del turno","Peso della parola","Tribunale","Maggioranza"] }, desc: { ru: "Начисли голоса {n} раз", it: "Assegna voti {n} volte" }, frameAt: -1, frame: "" },
 
-        { stat: "reveals",     tier: "mid",  targets: [10, 15, 22, 30, 40],    titles: ["Открытое досье","Хроника фактов","Без секретов","Мастер допроса","Книга бункера"], desc: "Раскрой {n} параметров", frameAt: 0, frame: "frame-archive" },
-        { stat: "whispers",    tier: "mid",  targets: [10, 15, 20, 25],      titles: ["Информатор","Перехват","Сеть шептунов","Тёмный канал"], desc: "Отправь {n} скрытых сообщений", frameAt: -1, frame: "" },
-        { stat: "moves",       tier: "mid",  targets: [12, 20, 30, 45],      titles: ["Дежурный по контуру","Логистика","Картограф","Хозяин шлюзов"], desc: "Перемести игроков {n} раз", frameAt: -1, frame: "" },
-        { stat: "kicks",       tier: "mid",  targets: [1, 2, 4, 6, 8],         titles: ["За шлюз","Жёсткий отбор","Чистка рядов","Холодный расчёт","Суровый хост"], desc: "Изгони {n} игроков по итогам голосования", frameAt: -1, frame: "" },
-        { stat: "finishes",    tier: "mid",  targets: [6, 8, 12],            titles: ["Шесть смен","Восьмой контур","Дюжина финалов"], desc: "Заверши {n} партий", frameAt: -1, frame: "" },
-        { stat: "deluxe",      tier: "mid",  targets: [1, 2, 3, 4],          titles: ["Испытатель DELUXE","Красная тревога","Капсула-04","Протокол риска"], desc: "Заверши {n} партий в DELUXE", frameAt: 0, frame: "frame-bio" },
-        { stat: "proRuns",     tier: "mid",  targets: [1, 3, 5],             titles: ["PRO-допуск","Аналитик PRO","Мастер событий"], desc: "Заверши {n} партий в PRO", frameAt: -1, frame: "" },
-        { stat: "signals",     tier: "mid",  targets: [5, 8, 12],            titles: ["Голос извне","Эхо дюны","Постоянный эфир"], desc: "Отправь {n} радиосигналов", frameAt: -1, frame: "" },
-        { stat: "survivals",   tier: "mid",  targets: [1, 3, 5],             titles: ["Внутри шлюза","Выживший","Твёрдый контур"], desc: "Дойди до финала без изгнания {n} раз", frameAt: -1, frame: "" },
+        { stat: "reveals",     tier: "mid",  targets: [10, 15, 22, 30, 40],    titles: { ru: ["Открытое досье","Хроника фактов","Без секретов","Мастер допроса","Книга бункера"], it: ["Dossier aperto","Cronaca dei fatti","Senza segreti","Maestro dell'indagine","Libro del bunker"] }, desc: { ru: "Раскрой {n} параметров", it: "Rivela {n} parametri" }, frameAt: 0, frame: "frame-archive" },
+        { stat: "whispers",    tier: "mid",  targets: [10, 15, 20, 25],      titles: { ru: ["Информатор","Перехват","Сеть шептунов","Тёмный канал"], it: ["Informatore","Intercettazione","Rete di sussurri","Canale oscuro"] }, desc: { ru: "Отправь {n} скрытых сообщений", it: "Invia {n} messaggi privati" }, frameAt: -1, frame: "" },
+        { stat: "moves",       tier: "mid",  targets: [12, 20, 30, 45],      titles: { ru: ["Дежурный по контуру","Логистика","Картограф","Хозяин шлюзов"], it: ["Turno di guardia","Logistica","Cartografo","Signore delle chiuse"] }, desc: { ru: "Перемести игроков {n} раз", it: "Sposta i giocatori {n} volte" }, frameAt: -1, frame: "" },
+        { stat: "kicks",       tier: "mid",  targets: [1, 2, 4, 6, 8],         titles: { ru: ["За шлюз","Жёсткий отбор","Чистка рядов","Холодный расчёт","Суровый хост"], it: ["Oltre la chiusa","Selezione dura","Epurazione","Calcolo freddo","Host severo"] }, desc: { ru: "Изгони {n} игроков по итогам голосования", it: "Espelli {n} giocatori tramite voto" }, frameAt: -1, frame: "" },
+        { stat: "finishes",    tier: "mid",  targets: [6, 8, 12],            titles: { ru: ["Шесть смен","Восьмой контур","Дюжина финалов"], it: ["Sei turni","Ottavo circuito","Dozzina di finali"] }, desc: { ru: "Заверши {n} партий", it: "Completa {n} partite" }, frameAt: -1, frame: "" },
+        { stat: "deluxe",      tier: "mid",  targets: [1, 2, 3, 4],          titles: { ru: ["Испытатель DELUXE","Красная тревога","Капсула-04","Протокол риска"], it: ["Collaudatore DELUXE","Allarme rosso","Capsula-04","Protocollo rischio"] }, desc: { ru: "Заверши {n} партий в DELUXE", it: "Completa {n} partite in DELUXE" }, frameAt: 0, frame: "frame-bio" },
+        { stat: "proRuns",     tier: "mid",  targets: [1, 3, 5],             titles: { ru: ["PRO-допуск","Аналитик PRO","Мастер событий"], it: ["Accesso PRO","Analista PRO","Maestro degli eventi"] }, desc: { ru: "Заверши {n} партий в PRO", it: "Completa {n} partite in PRO" }, frameAt: -1, frame: "" },
+        { stat: "signals",     tier: "mid",  targets: [5, 8, 12],            titles: { ru: ["Голос извне","Эхо дюны","Постоянный эфир"], it: ["Voce esterna","Eco delle dune","Etere continuo"] }, desc: { ru: "Отправь {n} радиосигналов", it: "Invia {n} segnali radio" }, frameAt: -1, frame: "" },
+        { stat: "survivals",   tier: "mid",  targets: [1, 3, 5],             titles: { ru: ["Внутри шлюза","Выживший","Твёрдый контур"], it: ["Dentro la chiusa","Sopravvissuto","Circuito saldo"] }, desc: { ru: "Дойди до финала без изгнания {n} раз", it: "Arriva al finale senza espulsioni {n} volte" }, frameAt: -1, frame: "" },
 
-        { stat: "reveals",     tier: "hard", targets: [60, 90, 130, 180, 250], titles: ["Абсолютная прозрачность","Архивариус","Вскрыто всё","Оракул бункера","Бесконечный протокол"], desc: "Раскрой {n} параметров", frameAt: -1, frame: "" },
-        { stat: "whispers",    tier: "hard", targets: [35, 55, 80, 120],     titles: ["Тёмный узел","Теневой совет","Кукловод","Призрак сети"], desc: "Отправь {n} скрытых сообщений", frameAt: -1, frame: "" },
-        { stat: "moves",       tier: "hard", targets: [70, 110, 160, 220],   titles: ["Вечный обход","Архитектор путей","Сверхконтур","Мастер лабиринта"], desc: "Перемести игроков {n} раз", frameAt: -1, frame: "" },
-        { stat: "finishes",    tier: "hard", targets: [18, 25, 35, 50],      titles: ["Ветеран эпохи","Столп бункера","Хроникёр века","Легенда шлюза"], desc: "Заверши {n} партий", frameAt: -1, frame: "" },
-        { stat: "deluxe",      tier: "hard", targets: [6, 10, 15, 25],       titles: ["Архитектор капсулы","Кровавый контур","Король DELUXE","Абсолютный DELUXE"], desc: "Заверши {n} партий в DELUXE", frameAt: 0, frame: "frame-architect" },
-        { stat: "eraWin",      tier: "hard", targets: [1, 3, 5, 10],         titles: ["Новая эра","Рассвет","Земля возвращена","Основатель цивилизации"], desc: "Получи вердикт «Новая эра» {n} раз", frameAt: -1, frame: "" },
-        { stat: "win50",       tier: "hard", targets: [1, 2, 4, 7],          titles: ["50 лет без выхода","Полвека в тишине","Железный срок","Бессмертный контур"], desc: "Выживи в финале на 50 лет {n} раз", frameAt: -1, frame: "" },
-        { stat: "kicks",       tier: "hard", targets: [12, 20, 35],          titles: ["Инквизитор","Последний довод","Непреклонный"], desc: "Изгони {n} игроков", frameAt: -1, frame: "" },
-        { stat: "survivals",   tier: "hard", targets: [8, 15, 25],           titles: ["Неприкасаемый","Талисман бункера","Символ спасения"], desc: "Дойди до финала без изгнания {n} раз", frameAt: -1, frame: "" }
+        { stat: "reveals",     tier: "hard", targets: [60, 90, 130, 180, 250], titles: { ru: ["Абсолютная прозрачность","Архивариус","Вскрыто всё","Оракул бункера","Бесконечный протокол"], it: ["Trasparenza totale","Archivista","Tutto svelato","Oracolo del bunker","Protocollo infinito"] }, desc: { ru: "Раскрой {n} параметров", it: "Rivela {n} parametri" }, frameAt: -1, frame: "" },
+        { stat: "whispers",    tier: "hard", targets: [35, 55, 80, 120],     titles: { ru: ["Тёмный узел","Теневой совет","Кукловод","Призрак сети"], it: ["Nodo oscuro","Consiglio ombra","Burattinaio","Spettro di rete"] }, desc: { ru: "Отправь {n} скрытых сообщений", it: "Invia {n} messaggi privati" }, frameAt: -1, frame: "" },
+        { stat: "moves",       tier: "hard", targets: [70, 110, 160, 220],   titles: { ru: ["Вечный обход","Архитектор путей","Сверхконтур","Мастер лабиринта"], it: ["Ronda eterna","Architetto di rotte","Super-circuito","Maestro del labirinto"] }, desc: { ru: "Перемести игроков {n} раз", it: "Sposta i giocatori {n} volte" }, frameAt: -1, frame: "" },
+        { stat: "finishes",    tier: "hard", targets: [18, 25, 35, 50],      titles: { ru: ["Ветеран эпохи","Столп бункера","Хроникёр века","Легенда шлюза"], it: ["Veterano d'epoca","Pilastro del bunker","Cronista del secolo","Leggenda della chiusa"] }, desc: { ru: "Заверши {n} партий", it: "Completa {n} partite" }, frameAt: -1, frame: "" },
+        { stat: "deluxe",      tier: "hard", targets: [6, 10, 15, 25],       titles: { ru: ["Архитектор капсулы","Кровавый контур","Король DELUXE","Абсолютный DELUXE"], it: ["Architetto capsula","Circuito rosso","Re DELUXE","DELUXE assoluto"] }, desc: { ru: "Заверши {n} партий в DELUXE", it: "Completa {n} partite in DELUXE" }, frameAt: 0, frame: "frame-architect" },
+        { stat: "eraWin",      tier: "hard", targets: [1, 3, 5, 10],         titles: { ru: ["Новая эра","Рассвет","Земля возвращена","Основатель цивилизации"], it: ["Nuova era","Alba","Terra riconquistata","Fondatore di civiltà"] }, desc: { ru: "Получи вердикт «Новая эра» {n} раз", it: "Ottieni il finale «Nuova civiltà» {n} volte" }, frameAt: -1, frame: "" },
+        { stat: "win50",       tier: "hard", targets: [1, 2, 4, 7],          titles: { ru: ["50 лет без выхода","Полвека в тишине","Железный срок","Бессмертный контур"], it: ["50 anni senza uscita","Mezzo secolo nel silenzio","Termine di ferro","Circuito immortale"] }, desc: { ru: "Выживи в финале на 50 лет {n} раз", it: "Sopravvivi al finale da 50 anni {n} volte" }, frameAt: -1, frame: "" },
+        { stat: "kicks",       tier: "hard", targets: [12, 20, 35],          titles: { ru: ["Инквизитор","Последний довод","Непреклонный"], it: ["Inquisitore","Ultima parola","Inflessibile"] }, desc: { ru: "Изгони {n} игроков", it: "Espelli {n} giocatori" }, frameAt: -1, frame: "" },
+        { stat: "survivals",   tier: "hard", targets: [8, 15, 25],           titles: { ru: ["Неприкасаемый","Талисман бункера","Символ спасения"], it: ["Intoccabile","Talismano del bunker","Simbolo di salvezza"] }, desc: { ru: "Дойди до финала без изгнания {n} раз", it: "Arriva al finale senza espulsioni {n} volte" }, frameAt: -1, frame: "" }
       ];
 
       const list = [];
@@ -1176,10 +1183,15 @@
             stat: s.stat,
             target,
             xp,
-            title: s.titles[i] || `${s.stat} #${target}`,
-            desc: s.desc.replace("{n}", String(target)),
-            frame: (s.frameAt === i && s.frame) ? s.frame : "",
-            frameName: (s.frameAt === i && s.frame) ? (ACH_FRAMES.find(f => f.cls === s.frame)?.name || "") : ""
+            title: {
+              ru: s.titles.ru[i] || `${s.stat} #${target}`,
+              it: s.titles.it[i] || `${s.stat} #${target}`
+            },
+            desc: {
+              ru: s.desc.ru.replace("{n}", String(target)),
+              it: s.desc.it.replace("{n}", String(target))
+            },
+            frame: (s.frameAt === i && s.frame) ? s.frame : ""
           });
           idx++;
         });
@@ -1189,6 +1201,15 @@
 
     const ACHIEVEMENTS_100 = buildAchievements100();
     let achFilterTier = "all";
+
+    function getAchTitle(a, lang = null) {
+      const l = lang || currentLang || "ru";
+      return typeof a.title === "string" ? a.title : (a.title?.[l] || a.title?.ru || "");
+    }
+    function getAchDesc(a, lang = null) {
+      const l = lang || currentLang || "ru";
+      return typeof a.desc === "string" ? a.desc : (a.desc?.[l] || a.desc?.ru || "");
+    }
 
     const BunkerAudio = (() => {
       let ctx = null, masterGain = null, ambGain = null, ambStarted = false, enabled = true, mode = "NORMAL", tone = "MIX", pulseTimer = null;
@@ -1347,6 +1368,15 @@
         dbError: "ОШИБКА БД", local: "ЛОКАЛЬНО", menu: "→ Меню", lvlChip: (l) => `УР. ${l}`, gamesCount: (n) => `Партий: ${n}`,
         xpProgress: (cur, max, r) => `${cur} / ${max} XP • ${r}`, ranksTableLbl: "Ранги бункера (0–10000 XP)",
         rankLangBtn: (rl) => rl === "it" ? "Ранг: IT → RU" : "Ранг: RU → IT",
+        achSectionTitle: (u, tot) => `Достижения (${u} / ${tot})`,
+        achFilterAll: (n) => `Все (${n})`,
+        achFilterEasy: (n) => `Лёгкие (${n})`,
+        achFilterMid: (n) => `Норм (${n})`,
+        achFilterHard: (n) => `Сложные (${n})`,
+        achSummary: (e, eT, m, mT, h, hT) => `Лёгкие: ${e}/${eT} • Норм: ${m}/${mT} • Сложные: ${h}/${hT}`,
+        achTierEasy: "ЛЁГКОЕ", achTierMid: "НОРМ", achTierHard: "СЛОЖНОЕ",
+        achFrameBadge: (name) => `🖼 ${name}`,
+        frameActive: "Активна", frameSelect: "Выбрать", frameLocked: "Закрыта",
         profileBtn: "👤 ПРОФИЛЬ И АВАТАР", profileTag: "// ЛИЧНОЕ ДОСЬЕ", profileTitle: "Профиль игрока",
         profileSub: "Имя, фото на аватар, рамки и 100 достижений сохраняются на устройстве.",
         profileNameLbl: "Имя игрока", uploadAvatar: "📷 Загрузить фото", resetAvatar: "Сбросить фото",
@@ -1455,6 +1485,15 @@
         xpProgress: (cur, max, r) => `${cur} / ${max} XP • Grado: ${r}`,
         ranksTableLbl: "Gradi del bunker (0–10.000 XP)",
         rankLangBtn: (rl) => rl === "it" ? "Grado: IT → RU" : "Grado: RU → IT",
+        achSectionTitle: (u, tot) => `Obiettivi (${u} / ${tot})`,
+        achFilterAll: (n) => `Tutti (${n})`,
+        achFilterEasy: (n) => `Facili (${n})`,
+        achFilterMid: (n) => `Medi (${n})`,
+        achFilterHard: (n) => `Difficili (${n})`,
+        achSummary: (e, eT, m, mT, h, hT) => `Facili: ${e}/${eT} • Medi: ${m}/${mT} • Difficili: ${h}/${hT}`,
+        achTierEasy: "FACILE", achTierMid: "MEDIO", achTierHard: "DIFFICILE",
+        achFrameBadge: (name) => `🖼 ${name}`,
+        frameActive: "Attiva", frameSelect: "Seleziona", frameLocked: "Bloccata",
         profileBtn: "👤 PROFILO, CORNICE E AVATAR",
         profileTag: "// DOSSIER PERSONALE",
         profileTitle: "Profilo giocatore",
@@ -1666,7 +1705,7 @@
           funny:   [{ title: "Rivolta dei tostapane", desc: "Gli elettrodomestici si sono ribellati.", cause: "Bug dell'IA domestica.", outside: "Caos totale.", threat: "Briciole ovunque." }],
           mix:     [{ title: "Tempesta solare", desc: "Collasso delle reti elettriche.", cause: "Brillamento estremo.", outside: "Silenzio radio.", threat: "Batterie in esaurimento." }]
         },
-        bunkers: [{ name: "Bunker «Cedro-7»", summary: "Nodo di comunicazione sotterraneo.", capacity: "6–8 posti", autonomy: "15 anni", systems: "Cogeneratione", supplies: "Razioni secche", flaw: "Drenaggio lento", rule: "Votazione a maggioranza." }],
+        bunkers: [{ name: "Bункер «Cedro-7»", summary: "Nodo di comunicazione sotterraneo.", capacity: "6–8 posti", autonomy: "15 anni", systems: "Cogeneratione", supplies: "Razioni secche", flaw: "Drenaggio lento", rule: "Votazione a maggioranza." }],
         deluxeBunker: { name: "Capsula-04 (DELUXE)", summary: "Modulo stretto da 3–4 cuccette.", capacity: "3–4 persone", autonomy: "5–8 anni", systems: "Circuito singolo", supplies: "Razione ridotta", flaw: "Surriscaldamento oltre 4 persone", rule: "L'eccesso va fuori dalla chiusa." },
         facts1: ["Ripara generatori d'emergenza"],
         facts2: ["Scorta di celle al litio"],
@@ -1792,26 +1831,43 @@
     }
 
     function renderAchievementsUI() {
+      const L = t();
       const box = document.getElementById("achievementsView"), picker = document.getElementById("framePickerView"),
             titleEl = document.getElementById("achSectionTitle"), sumEl = document.getElementById("achSummaryView");
       if (!box || !picker) return;
       const p = loadProfile(), unlocked = new Set(p.unlockedAchievements || []), stats = p.achStats || {}, activeFrame = p.activeFrame || "";
-      if (titleEl) titleEl.textContent = `Достижения (${unlocked.size} / ${ACHIEVEMENTS_100.length})`;
+      if (titleEl) titleEl.textContent = L.achSectionTitle(unlocked.size, ACHIEVEMENTS_100.length);
+
+      const filterBtns = document.querySelectorAll(".ach-filter-btn");
+      filterBtns.forEach(btn => {
+        const tier = btn.dataset.tier;
+        if (tier === "all") btn.textContent = L.achFilterAll(ACHIEVEMENTS_100.length);
+        else if (tier === "easy") btn.textContent = L.achFilterEasy(34);
+        else if (tier === "mid") btn.textContent = L.achFilterMid(33);
+        else if (tier === "hard") btn.textContent = L.achFilterHard(33);
+      });
+
       const unlockedFrames = new Set(ACHIEVEMENTS_100.filter(a => a.frame && unlocked.has(a.id)).map(a => a.frame));
       picker.innerHTML = ACH_FRAMES.map(f => {
         const ok = !f.cls || unlockedFrames.has(f.cls);
-        return `<button class="choice ${activeFrame === f.cls ? "active-green" : ""}" ${ok ? "" : "disabled"} onclick="setAvatarFrame('${f.cls}')"><strong>${f.name}</strong><span>${activeFrame === f.cls ? "Активна" : ok ? "Выбрать" : "Закрыта"}</span></button>`;
+        const fName = getFrameName(f.cls);
+        const fStatus = activeFrame === f.cls ? L.frameActive : ok ? L.frameSelect : L.frameLocked;
+        return `<button class="choice ${activeFrame === f.cls ? "active-green" : ""}" ${ok ? "" : "disabled"} onclick="setAvatarFrame('${f.cls}')"><strong>${fName}</strong><span>${fStatus}</span></button>`;
       }).join("");
       const filtered = achFilterTier === "all" ? ACHIEVEMENTS_100 : ACHIEVEMENTS_100.filter(a => a.tier === achFilterTier);
+      const easyTotal = ACHIEVEMENTS_100.filter(a => a.tier === "easy").length;
+      const midTotal  = ACHIEVEMENTS_100.filter(a => a.tier === "mid").length;
+      const hardTotal = ACHIEVEMENTS_100.filter(a => a.tier === "hard").length;
       const easyOk = ACHIEVEMENTS_100.filter(a => a.tier === "easy" && unlocked.has(a.id)).length;
       const midOk  = ACHIEVEMENTS_100.filter(a => a.tier === "mid"  && unlocked.has(a.id)).length;
       const hardOk = ACHIEVEMENTS_100.filter(a => a.tier === "hard" && unlocked.has(a.id)).length;
-      if (sumEl) sumEl.textContent = `Лёгкие: ${easyOk}/34 • Норм: ${midOk}/33 • Сложные: ${hardOk}/33`;
-      const tierMap = { easy: ["ЛЁГКОЕ", "tier-easy"], mid: ["НОРМ", "tier-mid"], hard: ["СЛОЖНОЕ", "tier-hard"] };
+      if (sumEl) sumEl.textContent = L.achSummary(easyOk, easyTotal, midOk, midTotal, hardOk, hardTotal);
+      const tierMap = { easy: [L.achTierEasy, "tier-easy"], mid: [L.achTierMid, "tier-mid"], hard: [L.achTierHard, "tier-hard"] };
       box.innerHTML = filtered.map(a => {
         const cur = Math.min(a.target, Number(stats[a.stat] || 0)), pct = Math.round((cur / a.target) * 100), isOk = unlocked.has(a.id);
         const [tLbl, tCls] = tierMap[a.tier];
-        return `<div class="ach-item ${isOk ? "unlocked" : ""}"><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong>${a.title}</strong><span class="ach-tier ${tCls}">${tLbl}</span>${a.frameName ? `<span class="ach-tier">🖼 ${a.frameName}</span>` : ""}</div><div class="lbl">${a.desc}</div><div class="ach-bar"><i style="width:${pct}%"></i></div></div><div class="ach-meta">+${a.xp} XP<br><span>${isOk ? "✓ " : ""}${cur}/${a.target}</span></div></div>`;
+        const fBadge = a.frame ? `<span class="ach-tier">${L.achFrameBadge(getFrameName(a.frame))}</span>` : "";
+        return `<div class="ach-item ${isOk ? "unlocked" : ""}"><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong>${getAchTitle(a)}</strong><span class="ach-tier ${tCls}">${tLbl}</span>${fBadge}</div><div class="lbl">${getAchDesc(a)}</div><div class="ach-bar"><i style="width:${pct}%"></i></div></div><div class="ach-meta">+${a.xp} XP<br><span>${isOk ? "✓ " : ""}${cur}/${a.target}</span></div></div>`;
       }).join("");
       applyFrameToAvatars();
     }
