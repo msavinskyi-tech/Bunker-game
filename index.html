@@ -90,6 +90,32 @@
       border-color: rgba(234, 179, 8, 0.55) !important;
       background: linear-gradient(180deg, rgba(234, 179, 8, 0.09), var(--card) 65%) !important;
     }
+    .story-room-card {
+      border-color: rgba(234, 179, 8, 0.55) !important;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(234, 179, 8, 0.12), transparent 55%),
+        linear-gradient(180deg, rgba(234, 179, 8, 0.08), var(--card) 60%) !important;
+    }
+    .story-duration-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(234, 179, 8, 0.55);
+      color: var(--amber);
+      background: rgba(234, 179, 8, 0.1);
+      white-space: nowrap;
+    }
+    .story-narrative {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text);
+      margin-top: 8px;
+    }
     .mission-bar {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -544,6 +570,16 @@
 
       <div class="room-code" id="stageRoomCodeView">BNK-0000</div>
 
+      <div class="card story-room-card" id="stageStoryRoom">
+        <div class="whisper-head" style="margin-bottom: 4px;">
+          <span class="lbl" id="t_story_room_lbl">КОМНАТА ИСТОРИИ • ПЕРЕД СТАРТОМ</span>
+          <span class="story-duration-pill" id="stageStoryDuration">⏳ 15 лет</span>
+        </div>
+        <h3 id="stageStoryTitle" style="font-size: 18px; margin-bottom: 4px;">История апокалипсиса</h3>
+        <p class="story-narrative" id="stageStoryNarrative"></p>
+        <div class="dossier-grid" id="stageStoryGrid"></div>
+      </div>
+
       <div class="card" id="stageProtocolCard">
         <div class="lbl" id="stageMetaView">РЕЖИМ • СЛОЖНОСТЬ • ТОН</div>
         <p id="stageDeluxeRule" style="font-size: 12px; color: #fca5a5; margin-top: 6px; display: none;"></p>
@@ -942,6 +978,7 @@
         scenarios: [{
           title: "Долгий распад",
           desc: "Ресурсы истощены; каждый выживший несёт и пользу, и цену.",
+          storyBrief: "Сначала рухнули орбитальные ретрансляторы и подстанции, затем пыльные бури накрыли долины на месяцы. Сирена тревоги заперла шлюз, когда воздух снаружи стал непригодным для долгого дыхания. Внутри убежища хватит коек не всем — вам предстоит пережить {diff} до проверки радиационного фона.",
           cause: "Каскадный сбой энергосетей и климата.",
           outside: "Пыль, тишина, редкие безопасные окна.",
           threat: "Нехватка ролей и трения внутри отсеков."
@@ -974,6 +1011,7 @@
         scenarios: [{
           title: "Lungo declino",
           desc: "Risorse limitate: ogni scheda ha un vantaggio e un costo.",
+          storyBrief: "Prima sono cadute le reti elettriche e le comunicazioni, poi le tempeste di polvere hanno sepolto le strade. La chiusa si è sigillata quando l'aria esterna è diventata tossica: dovrete resistere per {diff} prima di riaprire i sensori.",
           cause: "Collasso a catena di reti e clima.",
           outside: "Polvere, silenzio, brevi finestre transitabili.",
           threat: "Carenza di ruoli e attriti interni."
@@ -1082,7 +1120,9 @@
         f2Title: "Party Game", f2Desc: "От 4 до 12 игроков.", f3Title: "4 тона игры", f3Desc: "Серьёзный, весёлый, микс и Апокалипсис 50/50.",
         accessTag: "// ДОСТУП В БУНКЕР", accessTitle: "Готов войти?", accessSub: "Переживи апокалипсис.",
         createRoomBtn: "⚡ СОЗДАТЬ КОМНАТУ", joinRoomBtn: "👥 ПРИСОЕДИНИТЬСЯ",
-        stageLobbyTag: "// СБОР КОМАНДЫ У ШЛЮЗА", stageLobbyTitle: "Общее лобби", stageLobbySub: "Дождитесь всех игроков. Хост нажмёт «Начать игру».",
+        stageLobbyTag: "// СБОР КОМАНДЫ У ШЛЮЗА", stageLobbyTitle: "Общее лобби", stageLobbySub: "Сначала изучите историю катастрофы, затем нажмите готовность.",
+        storyRoomLbl: "КОМНАТА ИСТОРИИ • ПЕРЕД СТАРТОМ", storyDuration: (diff) => `⏳ Срок: ${diff}`,
+        storyProtocolLbl: "ПРОТОКОЛ",
         stageReadyLbl: "ГОТОВНОСТЬ", stagePlayersTitle: "Участники", startGameBtn: "⚡ НАЧАТЬ ИГРУ", backToLobbyBtn: "В лобби",
         stageHostWaiting: "Ожидание старта от хоста...", stageHostReadyHint: "Можно запускать игру.", stageMinPlayersHint: "Нужно минимум 2 игрока.",
         deluxeRuleBanner: "☣️ DELUXE: капсула 3–4 чел., диверсии, вылазки и задания, 4 шёпота/раунд и x1.5 XP.",
@@ -1145,9 +1185,9 @@
         deluxeSabotages: ["Подменил дозиметр.", "Скрыл ключ от мастерской."],
         genders: ["Мужчина", "Женщина"], yearsList: ["25 лет", "35 лет", "45 лет"], expList: ["3 года", "8 лет"],
         scenarios: {
-          serious: [{ title: "Ядерная зима", desc: "−40°C.", cause: "Конфликт.", outside: "Мороз.", threat: "Радиация." }],
-          funny: [{ title: "Нашествие тостеров", desc: "Бунт техники.", cause: "Баг ИИ.", outside: "Хаос.", threat: "Крошки." }],
-          mix: [{ title: "Солнечный шторм", desc: "Сбой сетей.", cause: "Выброс.", outside: "Тишина.", threat: "Батареи." }],
+          serious: [{ title: "Ядерная зима", desc: "−40°C.", storyBrief: "Серия орбитальных ударов и пепельных штормов погрузила континент в вечную зиму. На поверхности осталось минус сорок, а шлюз закроется на {diff}.", cause: "Конфликт.", outside: "Мороз.", threat: "Радиация." }],
+          funny: [{ title: "Нашествие тостеров", desc: "Бунт техники.", storyBrief: "Умные кухни синхронизировались после обновления прошивки и объявили людям бойкот. Вы укрылись в бункере на {diff}, пока не сядут их аккумуляторы.", cause: "Баг ИИ.", outside: "Хаос.", threat: "Крошки." }],
+          mix: [{ title: "Солнечный шторм", desc: "Сбой сетей.", storyBrief: "Корональный выброс выжег спутники и трансформаторы за считанные минуты. Чтобы переждать пик вспышек и восстановление связи, группе предстоит продержаться {diff}.", cause: "Выброс.", outside: "Тишина.", threat: "Батареи." }],
           apocalypse: APOC_PACK.ru.scenarios
         },
         bunkers: [{ name: "Бункер «Кедр-7»", summary: "Узел связи.", capacity: "6–8", autonomy: "15 лет", flaw: "Дренаж", rule: "Голосование." }],
@@ -1180,7 +1220,9 @@
         f1Title: "Generatore di scenari", f1Desc: "Ogni partita combina catastrofe, bunker e finali.", f2Title: "Party Game", f2Desc: "Da 4 a 12 giocatori.", f3Title: "4 toni di gioco", f3Desc: "Serio, ironico, mix e Apocalisse 50/50.",
         accessTag: "// ACCESSO AL BUNKER", accessTitle: "Pronto a entrare?", accessSub: "Dimostra perché meriti un posto.",
         createRoomBtn: "⚡ CREA STANZA", joinRoomBtn: "👥 UNISCITI CON CODICE",
-        stageLobbyTag: "// RADUNO ALLA CHIUSA", stageLobbyTitle: "Lobby generale", stageLobbySub: "Attendi tutti i partecipanti.",
+        stageLobbyTag: "// RADUNO ALLA CHIUSA", stageLobbyTitle: "Lobby generale", stageLobbySub: "Leggi la storia della catastrofe prima di confermare.",
+        storyRoomLbl: "STANZA STORIA • PRIMA DEL VIA", storyDuration: (diff) => `⏳ Durata: ${diff}`,
+        storyProtocolLbl: "PROTOCOLLO",
         stageReadyLbl: "GIOCATORI PRONTI", stagePlayersTitle: "Partecipanti connessi", startGameBtn: "⚡ AVVIA PARTITA", backToLobbyBtn: "Torna alla lobby",
         stageHostWaiting: "In attesa dell'host...", stageHostReadyHint: "Puoi avviare.", stageMinPlayersHint: "Servono almeno 2 giocatori.",
         deluxeRuleBanner: "☣️ DELUXE: capsula 3–4 posti, sabotaggi, missioni, 4 sussurri e XP x1.5.",
@@ -1241,17 +1283,17 @@
         deluxeSabotages: ["Dosimetro alterato.", "Chiave nascosta."],
         genders: ["Uomo", "Donna"], yearsList: ["25 anni", "35 anni", "45 anni"], expList: ["3 anni", "8 anni"],
         scenarios: {
-          serious: [{ title: "Inverno nucleare", desc: "−40 °C.", cause: "Conflitto.", outside: "Gelo.", threat: "Radiazioni." }],
-          funny: [{ title: "Rivolta tostapane", desc: "Bug IA.", cause: "Bug.", outside: "Caos.", threat: "Briciole." }],
-          mix: [{ title: "Tempesta solare", desc: "Reti giù.", cause: "Brillamento.", outside: "Silenzio.", threat: "Batterie." }],
+          serious: [{ title: "Inverno nucleare", desc: "−40 °C.", storyBrief: "Una catena di detonazioni e tempeste di cenere ha gelato il continente. Fuori ci sono −40 °C e la chiusa resterà sbarrata per {diff}.", cause: "Conflitto.", outside: "Gelo.", threat: "Radiazioni." }],
+          funny: [{ title: "Rivolta tostapane", desc: "Bug IA.", storyBrief: "Gli elettrodomestici connessi hanno avviato uno sciopero globale dopo un aggiornamento. Il bunker resta chiuso per {diff} in attesa del blackout.", cause: "Bug.", outside: "Caos.", threat: "Briciole." }],
+          mix: [{ title: "Tempesta solare", desc: "Reti giù.", storyBrief: "Un brillamento solare ha bruciato satelliti e cabine elettriche. Per attendere il calo delle tempeste serviranno {diff} di isolamento.", cause: "Brillamento.", outside: "Silenzio.", threat: "Batterie." }],
           apocalypse: APOC_PACK.it.scenarios
         },
         bunkers: [{ name: "Bunker «Cedro-7»", summary: "Nodo radio.", capacity: "6–8", autonomy: "15 anni", flaw: "Drenaggio", rule: "Voto." }],
         deluxeBunker: { name: "Capsula-04 (DELUXE)", summary: "3–4 cuccette.", capacity: "3–4", autonomy: "5–8 anni", flaw: "Calore", rule: "Fuori l'eccesso." },
         facts1: ["Ripara generatori"], facts2: ["Celle al litio"], specialCards: ["🛡️ Scudo", "📡 Scanner", "🔄 Bypass", "⚡ Riavvio"],
         tonePools: {
-          serious: { roles: ["Chirurgo", "Ingegnere"], health: ["Idoneo (100%)", "Contusione (78%)"], hobbies: ["Carte"], phobias: ["Claustrofobia"], addictions: ["Nessuna"], bag: ["Kit medico"], roundEvents: SHARED_EVENTS.it, exitEvents: ["Scorte trovate."], radioSignals: ["Tieni chiusa."], backstoryTemplates: [(p) => `${p.role} (${p.exp}).`] },
-          funny: { roles: ["Sommelier ramen"], health: ["Energetico (91%)"], hobbies: ["Tappi"], phobias: ["No Wi-Fi"], addictions: ["Noodles"], bag: ["Forchetta"], roundEvents: SHARED_EVENTS.it, exitEvents: ["Patto procioni."], radioSignals: ["Calma."], backstoryTemplates: [(p) => `${p.role} (${p.exp}).`] }
+          serious: { roles: ["Chirurgo", "Ingegnere"], health: ["Idoneo (100%)", "Contusione (78%)"], hobbies: ["Carte"], phobias: ["Claustrofobia"], addictions: ["Nessuna"], bag: ["Kit medico"], roundEvents: SHARED_EVENTS.ru, exitEvents: ["Scorte trovate."], radioSignals: ["Tieni chiusa."], backstoryTemplates: [(p) => `${p.role} (${p.exp}).`] },
+          funny: { roles: ["Sommelier ramen"], health: ["Energetico (91%)"], hobbies: ["Tappi"], phobias: ["No Wi-Fi"], addictions: ["Noodles"], bag: ["Forchetta"], roundEvents: SHARED_EVENTS.ru, exitEvents: ["Patto procioni."], radioSignals: ["Calma."], backstoryTemplates: [(p) => `${p.role} (${p.exp}).`] }
         },
         roles: ["Chirurgo", "Ingegnere"], health: ["Idoneo (100%)"], hobbies: ["Pesca"], phobias: ["Nessuna"], addictions: ["Nessuna"], bag: ["Kit medico"], exitEvents: ["Scorte trovate."], radioSignals: ["Tieni chiusa."], backstoryTemplates: [(p) => `${p.role}.`]
       }
@@ -1465,7 +1507,7 @@
         ["t_upload_avatar_btn", L.uploadAvatar], ["t_reset_avatar_btn", L.resetAvatar], ["t_back_profile", L.back], ["t_save_profile_btn", L.saveProfile],
         ["t_f1_title", L.f1Title], ["t_f1_desc", L.f1Desc], ["t_f2_title", L.f2Title], ["t_f2_desc", L.f2Desc], ["t_f3_title", L.f3Title], ["t_f3_desc", L.f3Desc],
         ["t_access_tag", L.accessTag], ["t_access_title", L.accessTitle], ["t_access_sub", L.accessSub], ["t_create_room_btn", L.createRoomBtn], ["t_join_room_btn", L.joinRoomBtn],
-        ["t_stage_lobby_tag", L.stageLobbyTag], ["t_stage_lobby_title", L.stageLobbyTitle], ["t_stage_lobby_sub", L.stageLobbySub], ["t_stage_ready_counter_lbl", L.stageReadyLbl],
+        ["t_stage_lobby_tag", L.stageLobbyTag], ["t_stage_lobby_title", L.stageLobbyTitle], ["t_stage_lobby_sub", L.stageLobbySub], ["t_story_room_lbl", L.storyRoomLbl], ["t_stage_ready_counter_lbl", L.stageReadyLbl],
         ["t_stage_players_title", L.stagePlayersTitle], ["stageDeluxeRule", L.deluxeRuleBanner], ["stageApocRule", apocPack().ruleBanner], ["startGameBtn", L.startGameBtn], ["backToLobbyBtn", L.backToLobbyBtn],
         ["t_your_name_create", L.yourName], ["t_mode_lbl", L.modeLbl], ["t_mode_normal", L.modeNormal], ["t_mode_normal_desc", L.modeNormalDesc],
         ["t_mode_pro", L.modePro], ["t_mode_pro_desc", L.modeProDesc], ["t_mode_deluxe", L.modeDeluxe], ["t_mode_deluxe_desc", L.modeDeluxeDesc],
@@ -1690,6 +1732,7 @@
       r.privateChats = r.privateChats || {}; r.whisperCounts = r.whisperCounts || {}; r.readyById = r.readyById || {};
       r.players = Array.isArray(r.players) ? r.players.map((p, i) => ({ id: p?.id || `p-${i}`, name: p?.name || `${L.defaultPlayer} ${i + 1}`, avatarDataUrl: p?.avatarDataUrl || "", activeFrame: p?.activeFrame || "", xp: Number(p?.xp || 0), out: Boolean(p?.out), votes: Number(p?.votes || 0), roomId: p?.roomId || "living", signalUsed: Boolean(p?.signalUsed), keys: p?.keys || {}, traits: buildLocalizedTraits(p?.keys || {}, p?.traits, r.tone) })) : [];
       r.hostId = r.hostId || r.players?.[0]?.id || ""; r.title = scenario?.title || r.title || ""; r.desc = scenario?.desc || r.desc || "";
+      r.storyBrief = (scenario?.storyBrief || r.desc || "").replace("{diff}", String(r.diff || `15 ${L.years}`));
       r.apocalypse = { cause: scenario?.cause || "—", outside: scenario?.outside || "—", threat: scenario?.threat || "—" }; r.bunker = L.bunkers[0];
       return r;
     }
@@ -1718,7 +1761,18 @@
     function renderLobbyStage() {
       if (!room) return; syncDeluxeTheme(room.mode, room.tone); const L = t(), players = room.players || [], readyCount = players.filter(p => isPlayerReady(p)).length, isHost = isCurrentUserHost();
       myReady = Boolean(room.readyById?.[myPlayerId]);
-      document.getElementById("stageRoomCodeView").textContent = room.code; document.getElementById("stageMetaView").textContent = `${room.mode} • ${room.diff} • ${room.tone}`;
+      document.getElementById("stageRoomCodeView").textContent = room.code;
+      document.getElementById("t_story_room_lbl").textContent = L.storyRoomLbl;
+      document.getElementById("stageStoryDuration").textContent = L.storyDuration(room.diff);
+      document.getElementById("stageStoryTitle").textContent = room.title || L.catTitle;
+      document.getElementById("stageStoryNarrative").textContent = room.storyBrief || room.desc || "";
+      const bunkerRule = isDeluxeMode(room.mode) ? L.deluxeBunker.rule : (room.bunker?.rule || "");
+      document.getElementById("stageStoryGrid").innerHTML =
+        `<div class="dossier-box"><span class="lbl">${L.apocCause}</span><p>${room.apocalypse?.cause || "—"}</p></div>` +
+        `<div class="dossier-box"><span class="lbl">${L.apocOutside}</span><p>${room.apocalypse?.outside || "—"}</p></div>` +
+        `<div class="dossier-box"><span class="lbl">${L.apocThreat}</span><p>${room.apocalypse?.threat || "—"}</p></div>` +
+        (bunkerRule ? `<div class="dossier-box"><span class="lbl">${L.storyProtocolLbl}</span><p>${bunkerRule}</p></div>` : "");
+      document.getElementById("stageMetaView").textContent = `${room.mode} • ${room.diff} • ${room.tone}`;
       document.getElementById("stageDeluxeRule").style.display = isDeluxeMode(room.mode) ? "block" : "none";
       document.getElementById("stageApocRule").style.display = isApocalypseTone(room.tone) ? "block" : "none";
       document.getElementById("stageReadyCounter").textContent = `${readyCount} / ${players.length}`;
@@ -1801,7 +1855,7 @@
     function renderScenarioAndBunker() {
       const L = t(), norm = normalizeRoom(room); if (!norm) return; const isDel = isDeluxeMode(norm.mode), bunker = isDel ? L.deluxeBunker : norm.bunker;
       document.getElementById("metaView").textContent = `${norm.mode} • ${norm.diff} • ${norm.tone}`;
-      document.getElementById("catTitle").textContent = norm.title; document.getElementById("catDesc").textContent = norm.desc;
+      document.getElementById("catTitle").textContent = norm.title; document.getElementById("catDesc").textContent = norm.storyBrief || norm.desc;
       document.getElementById("apocalypseDetailsView").innerHTML = `<div class="dossier-box"><span class="lbl">${L.apocCause}</span><p>${norm.apocalypse.cause}</p></div><div class="dossier-box"><span class="lbl">${L.apocOutside}</span><p>${norm.apocalypse.outside}</p></div><div class="dossier-box"><span class="lbl">${L.apocThreat}</span><p>${norm.apocalypse.threat}</p></div>`;
       document.getElementById("bunkerTitle").textContent = bunker.name; document.getElementById("bunkerSummary").textContent = bunker.summary;
       document.getElementById("bunkerMetaView").innerHTML = `<div class="dossier-box"><span class="lbl">${L.bunkerCap}</span><p>${bunker.capacity}</p></div><div class="dossier-box"><span class="lbl">${L.bunkerAuto}</span><p>${bunker.autonomy}</p></div>`;
