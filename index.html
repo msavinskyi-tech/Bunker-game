@@ -5,10 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>BUNKER — Система выживания</title>
   <meta name="theme-color" content="#050706" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="BUNKER" />
   <link id="faviconLink" rel="icon" type="image/png" href="./1774969715003.png" />
   <link id="appleIconLink" rel="apple-touch-icon" href="./1774969715003.png" />
   <style>
@@ -20,461 +16,295 @@
       --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { touch-action: pan-y; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     body {
       background: radial-gradient(circle at 50% 8%, rgba(59, 227, 122, 0.14), transparent 48%), var(--bg);
       color: var(--text); font-family: var(--sans); min-height: 100vh; padding: 16px; padding-bottom: 56px;
-      transition: background 0.25s ease;
     }
     body.deluxe-mode { background: radial-gradient(circle at 50% 8%, rgba(239, 68, 68, 0.22), transparent 52%), #090506; }
     body.apocalypse-tone { background: radial-gradient(circle at 50% 8%, rgba(234, 179, 8, 0.16), transparent 52%), #080705; }
-    .dev-badge {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
-      border: 1px solid rgba(59, 227, 122, 0.55); background: rgba(59, 227, 122, 0.12);
-      color: var(--green); font-family: var(--mono); font-size: 11px; font-weight: 800;
-      letter-spacing: 0.06em; cursor: pointer; box-shadow: 0 0 18px rgba(59, 227, 122, 0.16);
-    }
-    .creator-panel {
-      border-color: rgba(234, 179, 8, 0.65) !important;
-      background: linear-gradient(180deg, rgba(234, 179, 8, 0.09), var(--card) 60%) !important;
-    }
-    .creator-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    @media (max-width: 480px) { .creator-grid { grid-template-columns: 1fr; } }
-    .choice[data-group="mode"][data-val="deluxe"] { grid-column: span 2; border-color: rgba(239, 68, 68, 0.45); background: linear-gradient(180deg, rgba(239, 68, 68, 0.08), var(--panel) 70%); }
-    .choice.active-red { border-color: var(--danger); background: rgba(239, 68, 68, 0.16); box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.38), 0 0 24px rgba(239, 68, 68, 0.22); }
-    #screen-create.deluxe-theme .section-title, #screen-lobby.deluxe-theme .mono-tag, #screen-briefing.deluxe-theme .mono-tag { color: #fca5a5; }
-    #screen-lobby.deluxe-theme .card, #screen-lobby.deluxe-theme .room-code, #screen-briefing.deluxe-theme .card, #screen-briefing.deluxe-theme .room-code, #screen-create.deluxe-theme .choice[data-group="mode"][data-val="deluxe"] { border-color: rgba(239, 68, 68, 0.65); box-shadow: 0 0 24px rgba(239, 68, 68, 0.16); }
-    #screen-lobby.deluxe-theme .room-code, #screen-briefing.deluxe-theme .room-code { color: #fca5a5; background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.65); }
-    #screen-lobby.deluxe-theme .btn-primary, #screen-briefing.deluxe-theme .btn-primary { background: #ef4444; color: #fff; }
-    .deluxe-event-card { border-color: rgba(239, 68, 68, 0.65) !important; background: linear-gradient(180deg, rgba(239, 68, 68, 0.14), var(--card) 65%) !important; }
-    .apoc-card { border-color: rgba(234, 179, 8, 0.55) !important; background: linear-gradient(180deg, rgba(234, 179, 8, 0.09), var(--card) 65%) !important; }
-    .story-room-card { border-color: rgba(234, 179, 8, 0.6) !important; background: radial-gradient(circle at 90% 10%, rgba(234, 179, 8, 0.14), transparent 55%), linear-gradient(180deg, rgba(234, 179, 8, 0.09), var(--card) 60%) !important; }
-    .story-duration-pill { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(234, 179, 8, 0.55); color: var(--amber); background: rgba(234, 179, 8, 0.12); white-space: nowrap; }
-    .story-narrative { font-size: 14px; line-height: 1.65; color: var(--text); margin-top: 10px; }
-    .mission-bar { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
-    .pol-badge { font-family: var(--mono); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
-    .pol-good { color: var(--green); border-color: rgba(59, 227, 122, 0.45); background: rgba(59, 227, 122, 0.1); }
-    .pol-bad { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.1); }
-    button, .choice, .room-tile, .trait-row:not(.readonly-trait), .xp-pill, .pill-btn, .mini-btn, .ach-filter-btn, .dev-badge { touch-action: manipulation; }
     .wrap { max-width: 560px; margin: 0 auto; }
-    .topbar { display: flex; flex-direction: column; align-items: stretch; margin-bottom: 20px; gap: 8px; }
-    .topbar-status-row { display: flex; justify-content: space-between; align-items: center; min-height: 16px; }
-    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
-    .brand-mini { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .xp-pill { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(234, 179, 8, 0.45); background: rgba(234, 179, 8, 0.08); color: var(--amber); white-space: nowrap; cursor: pointer; }
-    .pill-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 10px; font-size: 12px; cursor: pointer; white-space: nowrap; }
-    .pill-btn.lang-btn { font-family: var(--mono); font-weight: 700; border-color: rgba(59, 227, 122, 0.45); color: var(--green); }
+    .topbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .brand-mini { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.12em; }
+    .xp-pill, .pill-btn, .dev-badge { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 7px 11px; border-radius: 10px; cursor: pointer; background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .xp-pill { border-color: rgba(234, 179, 8, 0.45); color: var(--amber); background: rgba(234, 179, 8, 0.08); }
+    .pill-btn.lang-btn { border-color: rgba(59, 227, 122, 0.45); color: var(--green); }
     .pill-btn.amber-btn { border-color: rgba(234, 179, 8, 0.55); color: var(--amber); }
     .pill-btn.danger-btn { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
-    .pill-btn.sound-btn.muted { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
-    .screen { display: none; }
-    .screen.active { display: block; overscroll-behavior-y: contain; }
-    .hero { text-align: center; padding: 20px 8px 24px; }
-    .brand-logo-wrap { position: relative; width: 120px; height: 120px; margin: 0 auto 14px; border-radius: 26px; overflow: hidden; border: 1px solid rgba(234, 179, 8, 0.65); box-shadow: 0 0 28px rgba(234, 179, 8, 0.18), 0 0 38px rgba(59, 227, 122, 0.16); background: radial-gradient(circle at 50% 35%, #18201b, var(--panel)); display: grid; place-items: center; }
-    .brand-logo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; position: relative; z-index: 2; }
-    .brand-logo-fallback { position: absolute; inset: 0; display: grid; place-items: center; font-size: 40px; color: var(--amber); z-index: 1; }
-    .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: rgba(16, 23, 19, 0.9); font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 18px; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
-    .hero h1 { font-size: 52px; font-weight: 900; letter-spacing: 0.08em; color: var(--green); text-shadow: 0 0 28px rgba(59, 227, 122, 0.35); margin-bottom: 14px; }
-    .hero p { color: var(--muted); font-family: var(--mono); font-size: 14px; max-width: 360px; margin: 0 auto 28px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-    .card.event-card { border-color: rgba(234, 179, 8, 0.45); background: linear-gradient(180deg, rgba(234, 179, 8, 0.07), var(--card) 55%); }
-    .card.epilogue-card { border-color: rgba(59, 227, 122, 0.45); background: linear-gradient(180deg, rgba(59, 227, 122, 0.08), var(--card) 55%); }
-    .card.profile-card { border-color: rgba(234, 179, 8, 0.45); background: linear-gradient(180deg, rgba(234, 179, 8, 0.06), var(--card) 60%); }
-    .profile-row { display: flex; align-items: center; gap: 14px; }
-    .avatar-box { position: relative; width: 64px; height: 64px; border-radius: 18px; border: 1px solid rgba(234, 179, 8, 0.55); background: var(--panel); display: grid; place-items: center; overflow: hidden; flex-shrink: 0; font-family: var(--mono); font-weight: 800; font-size: 20px; color: var(--amber); }
-    .avatar-box.lg { width: 96px; height: 96px; border-radius: 24px; font-size: 30px; }
-    .avatar-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .frame-scanner { border-color: #3be37a !important; box-shadow: 0 0 0 2px rgba(59,227,122,.28), 0 0 14px rgba(59,227,122,.25); }
-    .frame-ghost { border-color: #94a3b8 !important; box-shadow: 0 0 0 2px rgba(148,163,184,.28), 0 0 14px rgba(148,163,184,.22); }
-    .frame-blueprint { border-color: #38bdf8 !important; box-shadow: 0 0 0 2px rgba(56,189,248,.28), 0 0 14px rgba(56,189,248,.25); }
-    .frame-beacon { border-color: #eab308 !important; box-shadow: 0 0 0 2px rgba(234,179,8,.32), 0 0 16px rgba(234,179,8,.28); }
-    .frame-relay { border-color: #2dd4bf !important; box-shadow: 0 0 0 2px rgba(45,212,191,.3), 0 0 16px rgba(45,212,191,.26); }
-    .frame-archive { border-color: #a855f7 !important; box-shadow: 0 0 0 2px rgba(168,85,247,.32), 0 0 18px rgba(168,85,247,.28); }
-    .frame-bio { border-color: #ef4444 !important; box-shadow: 0 0 0 2px rgba(239,68,68,.38), 0 0 20px rgba(239,68,68,.35); }
-    .frame-architect { border-color: #f97316 !important; box-shadow: 0 0 0 2px rgba(249,115,22,.42), 0 0 24px rgba(234,179,8,.42); }
-    @property --ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
-    @keyframes spinRainbow { to { --ang: 360deg; } }
-    .frame-rainbow { border: 3px solid transparent !important; background: linear-gradient(var(--panel), var(--panel)) padding-box, conic-gradient(from var(--ang, 0deg), #ff0040, #ff9900, #ffee00, #33ff00, #00e5ff, #6633ff, #ff00cc, #ff0040) border-box !important; animation: spinRainbow 3s linear infinite; }
-    .frame-gold-double { border: 3px double #facc15 !important; outline: 2px solid rgba(250, 204, 21, 0.35); outline-offset: 2px; }
-    .frame-radar { border: 2px dashed #22d3ee !important; }
-    .frame-sunset { border: 3px solid transparent !important; background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, #f43f5e, #fb923c, #facc15) border-box !important; }
-    .frame-ice { border: 2px solid #e0f2fe !important; outline: 2px dotted #38bdf8; outline-offset: 2px; }
-    .frame-toxic { border: 3px ridge #a3e635 !important; }
-    .frame-void { border: 2px solid #c084fc !important; outline: 2px solid rgba(139, 92, 246, 0.45); outline-offset: 3px; }
-    .frame-inferno { border: 3px solid transparent !important; background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(180deg, #fef08a, #f97316, #dc2626) border-box !important; }
-    .frame-holo { border: 2px solid #a5f3fc !important; box-shadow: -3px 0 14px rgba(244, 114, 182, 0.55), 3px 0 14px rgba(34, 211, 238, 0.55); }
-    .avatar-box.frame-round-rainbow, .mini-avatar.frame-round-rainbow { border-radius: 50% !important; border: 3px solid transparent !important; background: linear-gradient(var(--panel), var(--panel)) padding-box, conic-gradient(from var(--ang, 0deg), #ff0040, #ff9900, #ffee00, #33ff00, #00e5ff, #6633ff, #ff00cc, #ff0040) border-box !important; animation: spinRainbow 2.5s linear infinite; }
-    .profile-info { flex: 1; min-width: 0; }
-    .profile-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
-    .profile-name { font-size: 17px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .lvl-chip { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(59, 227, 122, 0.45); color: var(--green); background: rgba(59, 227, 122, 0.08); white-space: nowrap; }
-    .rank-badge { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
-    .rank-chip { font-family: var(--mono); font-size: 10px; font-weight: 800; letter-spacing: 0.05em; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(234, 179, 8, 0.45); color: var(--amber); background: rgba(234, 179, 8, 0.08); white-space: nowrap; }
-    .rank-emoji { font-size: 20px; line-height: 1; flex-shrink: 0; }
-    .xp-bar { width: 100%; height: 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); overflow: hidden; margin: 6px 0; }
-    .xp-bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--green), var(--amber)); transition: width 0.25s ease; }
-    .profile-sub { display: flex; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--muted); flex-wrap: wrap; }
-    .profile-editor-head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
-    .file-hidden { display: none; }
-    .ach-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .ach-filter-btn { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); font-family: var(--mono); font-size: 11px; cursor: pointer; }
-    .ach-filter-btn.active { border-color: var(--green); color: var(--green); background: rgba(59,227,122,.1); }
-    .ach-summary { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 8px; }
-    .ach-list { display: grid; gap: 7px; max-height: 360px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
-    .ach-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); }
-    .ach-item.unlocked { border-color: rgba(59, 227, 122, 0.5); background: rgba(59, 227, 122, 0.06); }
-    .ach-item strong { font-size: 13px; }
-    .ach-bar { width: 100%; height: 5px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); overflow: hidden; margin-top: 6px; }
-    .ach-bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--green), var(--amber)); }
-    .ach-meta { text-align: right; font-family: var(--mono); font-size: 11px; color: var(--amber); flex-shrink: 0; }
-    .ach-meta span { color: var(--muted); font-size: 10px; }
-    .ach-tier { font-family: var(--mono); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
-    .tier-easy { color: var(--green); border-color: rgba(59,227,122,.4); background: rgba(59,227,122,.08); }
-    .tier-mid { color: var(--amber); border-color: rgba(234,179,8,.4); background: rgba(234,179,8,.08); }
-    .tier-hard { color: #fca5a5; border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.1); }
-    .dossier-grid { display: grid; gap: 8px; margin-top: 12px; }
-    .dossier-box { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; overflow-wrap: anywhere; }
-    .dossier-box .lbl { display: block; margin-bottom: 4px; }
-    .dossier-box p { font-size: 13px; line-height: 1.45; color: var(--text); }
-    .bunker-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .feature { display: flex; gap: 14px; align-items: flex-start; }
-    .icon-box { width: 42px; height: 42px; border-radius: 12px; background: rgba(59, 227, 122, 0.1); border: 1px solid rgba(59, 227, 122, 0.25); display: grid; place-items: center; color: var(--green); font-size: 18px; flex-shrink: 0; }
-    .feature h3 { font-size: 16px; margin-bottom: 4px; }
-    .feature p { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.5; }
-    .mono-tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; color: var(--green); text-align: center; margin-bottom: 8px; }
-    .section-title { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; margin: 18px 0 8px; }
-    input, select { width: 100%; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 12px 14px; font-size: 14px; outline: none; }
-    input:focus, select:focus { border-color: var(--green); }
-    .code-input { text-align: center; font-family: var(--mono); font-size: 18px; letter-spacing: 0.18em; text-transform: uppercase; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .dev-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; border-color: rgba(59, 227, 122, 0.55); background: rgba(59, 227, 122, 0.12); color: var(--green); }
+    .creator-panel { border-color: rgba(234, 179, 8, 0.65) !important; background: linear-gradient(180deg, rgba(234, 179, 8, 0.09), var(--card) 60%) !important; }
+    .creator-grid, .grid-2, .bunker-meta, .mission-bar, .map-toolbar, .whisper-form { display: grid; gap: 8px; }
+    .grid-2, .creator-grid, .bunker-meta { grid-template-columns: 1fr 1fr; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .choice { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 8px; text-align: center; cursor: pointer; color: var(--text); overflow-wrap: anywhere; }
-    .choice:disabled { opacity: 0.42; cursor: not-allowed; }
-    .choice.active-green { border-color: var(--green); background: rgba(59, 227, 122, 0.1); }
-    .choice.active-amber { border-color: var(--amber); background: rgba(234, 179, 8, 0.1); }
-    .choice strong { display: block; font-size: 14px; }
-    .choice span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .choice.left { text-align: left; padding: 14px; }
-    .btn { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid transparent; font-weight: 800; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--green); color: var(--green-dark); }
-    .btn-outline { background: rgba(16, 23, 19, 0.85); color: var(--green); border-color: rgba(59, 227, 122, 0.55); }
-    .btn-ghost { background: var(--card); color: var(--muted); border-color: var(--border); }
+    .mission-bar, .map-toolbar, .whisper-form { grid-template-columns: 1fr auto; align-items: center; }
+    @media (max-width: 480px) { .creator-grid, .grid-2 { grid-template-columns: 1fr; } }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .hero { text-align: center; padding: 18px 8px 20px; }
+    .hero h1 { font-size: 50px; font-weight: 900; letter-spacing: 0.08em; color: var(--green); margin: 10px 0; }
+    .mono-tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; color: var(--green); text-align: center; margin-bottom: 8px; }
+    .section-title { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; margin: 16px 0 8px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .card.event-card { border-color: rgba(234, 179, 8, 0.45); }
+    .card.epilogue-card { border-color: rgba(59, 227, 122, 0.45); }
+    .card.profile-card { border-color: rgba(234, 179, 8, 0.45); }
     .stack { display: grid; gap: 10px; margin-top: 14px; }
+    input, select { width: 100%; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 11px 13px; font-size: 14px; outline: none; }
+    .code-input { text-align: center; font-family: var(--mono); font-size: 18px; letter-spacing: 0.18em; text-transform: uppercase; }
+    .choice { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 11px 8px; text-align: center; cursor: pointer; color: var(--text); }
+    .choice.left { text-align: left; padding: 13px; }
+    .choice.active-green { border-color: var(--green); background: rgba(59, 227, 122, 0.12); }
+    .choice.active-amber { border-color: var(--amber); background: rgba(234, 179, 8, 0.12); }
+    .choice.active-red { border-color: var(--danger); background: rgba(239, 68, 68, 0.14); }
+    .choice[data-group="mode"][data-val="deluxe"] { grid-column: span 2; }
+    .btn { width: 100%; padding: 13px 15px; border-radius: 12px; border: 1px solid transparent; font-weight: 800; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+    .btn-primary { background: var(--green); color: var(--green-dark); }
+    .btn-outline { background: transparent; color: var(--green); border-color: rgba(59, 227, 122, 0.55); }
+    .btn-ghost { background: var(--card); color: var(--muted); border-color: var(--border); }
     .room-code { font-family: var(--mono); font-size: 22px; color: var(--green); letter-spacing: 0.16em; text-align: center; padding: 10px; background: var(--panel); border: 1px dashed var(--border); border-radius: 12px; margin-bottom: 10px; }
     .timer { font-family: var(--mono); font-size: 34px; font-weight: 800; text-align: center; color: var(--green); margin: 8px 0 12px; }
-    .map-toolbar { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-bottom: 10px; }
-    .map-legend { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-family: var(--mono); font-size: 10px; }
-    .legend-chip { padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); }
-    .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .room-tile { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
-    .room-tile.st-ok { border-color: rgba(59, 227, 122, 0.45); background: rgba(59, 227, 122, 0.06); }
-    .room-tile.st-repair { border-color: rgba(234, 179, 8, 0.55); background: rgba(234, 179, 8, 0.08); }
-    .room-tile.st-hazard { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.09); }
-    .room-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .room-code-mini { font-family: var(--mono); font-size: 10px; font-weight: 800; color: var(--muted); }
-    .room-name { font-size: 13px; font-weight: 700; }
-    .st-pill { font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
-    .st-ok .st-pill { color: var(--green); } .st-repair .st-pill { color: var(--amber); } .st-hazard .st-pill { color: #fca5a5; }
-    .room-desc { font-size: 11px; color: var(--muted); }
-    .room-occupants { display: flex; flex-wrap: wrap; gap: 4px; }
-    .occ-tag { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 6px; background: rgba(16, 23, 19, 0.9); border: 1px solid var(--border); }
-    .deluxe-blueprint .map-grid { grid-template-columns: repeat(3, 1fr); }
-    .deluxe-blueprint .room-tile .room-desc { display: none; }
-    .player-box { border: 1px solid var(--border); background: rgba(12, 17, 14, 0.65); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-    .player-box.mine-box { border-color: rgba(59, 227, 122, 0.5); }
-    .player-box.out-box { border-color: rgba(239, 68, 68, 0.35); }
-    .player-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
-    .player-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .mini-avatar { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
-    .mine-tag { font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; color: var(--green); border: 1px solid rgba(59, 227, 122, 0.45); }
-    .readonly-tag { font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 999px; color: var(--muted); border: 1px solid var(--border); }
-    .exit-note { margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.09); font-size: 12px; }
-    .trait-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); margin-bottom: 6px; cursor: pointer; font-size: 13px; }
-    .trait-row.readonly-trait { cursor: default; }
-    .trait-row.story { flex-direction: column; align-items: stretch; gap: 5px; }
-    .trait-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; width: 100%; }
-    .trait-vis-badge { font-family: var(--mono); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border); }
-    .trait-vis-badge.open { color: var(--green); } .trait-vis-badge.secret { color: var(--amber); }
-    .trait-row.masked-other .val { font-family: var(--mono); color: var(--muted); }
     .lbl { font-family: var(--mono); font-size: 11px; color: var(--muted); }
-    .val { font-weight: 600; text-align: right; }
-    .vote-line { display: flex; justify-content: space-between; align-items: center; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
-    .log-item { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; margin-bottom: 7px; font-size: 12px; }
-    .badge-ok { color: var(--green); font-family: var(--mono); font-size: 11px; font-weight: 700; }
-    .badge-wait { color: var(--amber); font-family: var(--mono); font-size: 11px; }
-    .badge-out { color: #fca5a5; font-family: var(--mono); font-size: 11px; font-weight: 700; }
-    .mini-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; cursor: pointer; }
+    .profile-row, .profile-editor-head, .whisper-head, .player-head, .player-title, .room-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .profile-row, .profile-editor-head { justify-content: flex-start; }
+    .avatar-box { width: 64px; height: 64px; border-radius: 18px; border: 1px solid rgba(234, 179, 8, 0.55); background: var(--panel); display: grid; place-items: center; overflow: hidden; font-family: var(--mono); font-weight: 800; color: var(--amber); flex-shrink: 0; }
+    .avatar-box.lg { width: 88px; height: 88px; }
+    .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
+    .xp-bar { width: 100%; height: 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); overflow: hidden; margin: 6px 0; }
+    .xp-bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--green), var(--amber)); }
+    .rank-chip, .lvl-chip { font-family: var(--mono); font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(234, 179, 8, 0.45); color: var(--amber); }
+    .lvl-chip { border-color: rgba(59, 227, 122, 0.45); color: var(--green); }
+    .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .room-tile { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px; cursor: pointer; }
+    .room-tile.st-ok { border-color: rgba(59, 227, 122, 0.45); }
+    .room-tile.st-repair { border-color: rgba(234, 179, 8, 0.55); }
+    .room-tile.st-hazard { border-color: rgba(239, 68, 68, 0.55); }
+    .player-box, .dossier-box, .vote-line, .log-item, .ach-item, .whisper-msg, .epilogue-ch { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+    .trait-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--border); margin-top: 6px; cursor: pointer; font-size: 13px; }
+    .trait-row.revealed { border-color: rgba(59, 227, 122, 0.45); }
+    .mini-btn { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; cursor: pointer; }
     .mini-btn.ok { background: var(--green); color: var(--green-dark); border-color: var(--green); }
-    .whisper-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    .whisper-quota { font-family: var(--mono); font-size: 11px; padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(59, 227, 122, 0.4); color: var(--green); }
-    .whisper-thread { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px; max-height: 210px; overflow-y: auto; display: grid; gap: 7px; margin-bottom: 10px; }
-    .whisper-msg { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 12px; }
-    .whisper-msg.mine { border-color: rgba(59, 227, 122, 0.4); }
-    .whisper-meta { display: flex; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-bottom: 3px; }
-    .whisper-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-    .epilogue-score { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(59, 227, 122, 0.45); color: var(--green); }
-    .epilogue-score.doom { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
-    .epilogue-xp { margin-top: 8px; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(234, 179, 8, 0.4); font-family: var(--mono); font-size: 12px; color: var(--amber); }
-    .epilogue-chapters { display: grid; gap: 8px; margin-top: 12px; }
-    .epilogue-ch { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
-    .ranks-table { display: grid; gap: 6px; margin-top: 12px; }
-    .rank-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); font-size: 12px; flex-wrap: wrap; }
-    .rank-row.active-rank { border-color: rgba(234, 179, 8, 0.65); }
+    .whisper-thread { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px; max-height: 190px; overflow-y: auto; margin-bottom: 8px; }
+    .ach-list { display: grid; gap: 7px; max-height: 300px; overflow-y: auto; }
+    .ach-item.unlocked { border-color: rgba(59, 227, 122, 0.5); }
+    .file-hidden { display: none; }
+    .badge-ok { color: var(--green); font-family: var(--mono); font-size: 11px; }
+    .badge-wait { color: var(--amber); font-family: var(--mono); font-size: 11px; }
+    .badge-out { color: #fca5a5; font-family: var(--mono); font-size: 11px; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <div class="wrap">
     <div class="topbar">
-      <div class="topbar-status-row"><span class="brand-mini" id="topStatus">BUNKER // ОФЛАЙН</span></div>
+      <div class="brand-mini" id="topStatus">BUNKER // ОФЛАЙН</div>
       <div class="topbar-actions">
         <button class="xp-pill" id="xpBadge" onclick="openProfileScreen()">УР. 1 • 0 XP</button>
-        <button class="pill-btn sound-btn" id="soundBtn" onclick="toggleSound()">🔊 SFX+AMB</button>
         <button class="pill-btn lang-btn" id="langBtn" onclick="toggleLang()">IT</button>
-        <button class="pill-btn" id="menuBtn" onclick="leaveToLanding()">→ Меню</button>
+        <button class="pill-btn" onclick="leaveToLanding()">→ Меню</button>
       </div>
     </div>
 
-    <!-- 1. ЛЕНДИНГ -->
     <section id="screen-landing" class="screen active">
       <div class="hero">
-        <div class="brand-logo-wrap"><span class="brand-logo-fallback">⛨</span><img src="./1774969715003.png" alt="BUNKER logo" onerror="this.style.display='none'" /></div>
-        <div class="status-pill"><span class="dot"></span> <span id="t_hero_pill">СИСТЕМА ВЫЖИВАНИЯ АКТИВНА</span></div>
-        <div id="devBadgeWrap" style="display:none; margin-bottom: 12px;">
-          <button class="dev-badge" id="devBadgeBtn" type="button" onclick="openDevInfo()">🛠️ DEV • СОЗДАТЕЛЬ BUNKER</button>
+        <div id="devBadgeWrap" style="display:none; margin-bottom:10px;">
+          <button class="dev-badge" id="devBadgeBtn" onclick="openDevInfo()">🛠️ DEV • СОЗДАТЕЛЬ BUNKER</button>
         </div>
         <h1>BUNKER</h1>
-        <p id="t_hero_sub">Апокалипсис начался. В убежище войдут только немногие.</p>
-        <button class="btn btn-primary" id="t_play_btn" onclick="openAccessScreen()">⚡ ИГРАТЬ СЕЙЧАС</button>
+        <p class="lbl" style="margin-bottom:18px;">Апокалипсис начался. В убежище войдут только немногие.</p>
+        <button class="btn btn-primary" onclick="openAccessScreen()">⚡ ИГРАТЬ СЕЙЧАС</button>
       </div>
-
       <div class="card profile-card">
         <div class="profile-row">
           <div class="avatar-box" id="landingAvatarBox">Б</div>
-          <div class="profile-info">
-            <div class="profile-top"><strong class="profile-name" id="landingProfileName">Игрок 1</strong><span class="lvl-chip" id="landingLevelChip">УР. 1</span></div>
-            <div style="margin-bottom: 6px;" id="landingRankWrap"><span class="rank-chip" id="landingRankChip">🧪 Расходный подопытный</span></div>
+          <div style="flex:1; min-width:0;">
+            <div class="profile-head"><strong id="landingProfileName">Игрок 1</strong><span class="lvl-chip" id="landingLevelChip">УР. 1</span></div>
+            <div id="landingRankWrap" style="margin:4px 0;"></div>
             <div class="xp-bar"><i id="landingXpBar" style="width:0%"></i></div>
-            <div class="profile-sub"><span id="landingXpText">0 / 2000 XP</span><span id="landingGamesText">Партий: 0</span></div>
+            <div class="lbl" id="landingXpText">0 / 2000 XP</div>
           </div>
         </div>
-        <div style="margin-top: 12px;"><button class="btn btn-outline" id="t_edit_profile_btn" onclick="openProfileScreen()">👤 ПРОФИЛЬ И АВАТАР</button></div>
+        <div style="margin-top:12px;"><button class="btn btn-outline" onclick="openProfileScreen()">👤 ПРОФИЛЬ И АВАТАР</button></div>
       </div>
-
-      <div class="card feature"><div class="icon-box">🧠</div><div><h3 id="t_f1_title">Генератор сценариев</h3><p id="t_f1_desc">Каждая партия собирает уникальный мир, катастрофу и исходы.</p></div></div>
-      <div class="card feature"><div class="icon-box">👥</div><div><h3 id="t_f2_title">Party Game</h3><p id="t_f2_desc">От 4 до 12 игроков.</p></div></div>
-      <div class="card feature"><div class="icon-box">⚔️</div><div><h3 id="t_f3_title">4 тона игры</h3><p id="t_f3_desc">Серьёзный, весёлый, микс и Апокалипсис 50/50.</p></div></div>
     </section>
 
-    <!-- 1B. ЛИЧНЫЙ ПРОФИЛЬ + ПАНЕЛЬ СОЗДАТЕЛЯ -->
     <section id="screen-profile" class="screen">
-      <div class="hero" style="padding-bottom: 12px;">
-        <div class="mono-tag" id="t_profile_tag">// ЛИЧНОЕ ДОСЬЕ</div>
-        <h2 style="font-size: 30px; margin-bottom: 8px;" id="t_profile_title">Профиль игрока</h2>
-        <p style="margin-bottom: 12px;" id="t_profile_sub">Имя, фото на аватар, рамки и 100 достижений сохраняются на устройстве.</p>
-      </div>
-
+      <div class="hero"><div class="mono-tag">// ЛИЧНОЕ ДОСЬЕ</div><h2>Профиль игрока</h2></div>
       <div class="card profile-card">
         <div class="profile-editor-head">
           <div class="avatar-box lg" id="profileEditorAvatar">Б</div>
-          <div class="profile-info">
-            <div class="profile-top"><span class="lvl-chip" id="profileEditorLevel">УР. 1</span><span class="lbl" id="profileEditorGames">Партий: 0</span></div>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-              <span id="profileEditorRankWrap"><span class="rank-chip" id="profileEditorRank">🧪 Расходный подопытный</span></span>
-              <button class="pill-btn lang-btn" id="rankLangBtn" onclick="toggleRankLang()">Ранг: IT</button>
-            </div>
+          <div style="flex:1;">
+            <div class="profile-head"><span class="lvl-chip" id="profileEditorLevel">УР. 1</span><span class="lbl" id="profileEditorGames">Партий: 0</span></div>
+            <div id="profileEditorRankWrap" style="margin:6px 0;"></div>
             <div class="xp-bar"><i id="profileEditorXpBar" style="width:0%"></i></div>
             <div class="lbl" id="profileEditorXpText">0 / 2000 XP</div>
           </div>
         </div>
         <input id="avatarFileInput" class="file-hidden" type="file" accept="image/*" onchange="handleAvatarFile(event)" />
         <div class="grid-2">
-          <button class="btn btn-outline" id="t_upload_avatar_btn" onclick="document.getElementById('avatarFileInput').click()">📷 Загрузить фото</button>
-          <button class="btn btn-ghost" id="t_reset_avatar_btn" onclick="resetAvatar()">Сбросить фото</button>
+          <button class="btn btn-outline" onclick="document.getElementById('avatarFileInput').click()">📷 Фото</button>
+          <button class="btn btn-ghost" onclick="resetAvatar()">Сброс</button>
         </div>
-        <div class="section-title" id="t_profile_name_lbl">Имя игрока</div>
-        <input id="profileNameInput" type="text" maxlength="32" placeholder="Введите имя..." />
-        <div style="margin-top: 10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <button class="pill-btn amber-btn" id="devUnlockBtn" type="button" onclick="openDevUnlockModal()">🛠️ Вход создателя</button>
+        <div class="section-title">Имя</div>
+        <input id="profileNameInput" type="text" maxlength="32" />
+        <div style="margin-top:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button class="pill-btn amber-btn" onclick="openDevUnlockModal()">🛠️ Вход создателя</button>
           <span class="lbl" id="devStatusLabel"></span>
         </div>
-        <p class="lbl" id="profileStatusMsg" style="margin-top: 10px;"></p>
-
-        <div class="section-title" id="t_ranks_table_lbl">Ранги бункера (0–10000 XP)</div>
+        <p class="lbl" id="profileStatusMsg" style="margin-top:8px;"></p>
         <div class="ranks-table" id="ranksTableView"></div>
       </div>
 
-      <!-- ПАНЕЛЬ УПРАВЛЕНИЯ СОЗДАТЕЛЯ (видна только создателю) -->
       <div class="card creator-panel" id="creatorAdminCard" style="display:none;">
-        <div class="whisper-head">
-          <h3>👑 Панель создателя</h3>
-          <span class="rank-chip">ONLY OWNER</span>
-        </div>
-        <p class="lbl" style="margin-bottom:8px;">Выдача и снятие XP, уровней, рангов и достижений. Для 100% защиты подключи серверный RPC (см. комментарий в коде).</p>
-
-        <div class="section-title" style="margin-top:6px;">Цель (игрок из комнаты или свой ID)</div>
+        <div class="whisper-head"><h3>👑 Панель создателя</h3><span class="rank-chip">ONLY OWNER</span></div>
         <select id="creatorTargetSelect" style="margin-bottom:8px;"></select>
-        <input id="creatorCustomIdInput" type="text" placeholder="Или ID игрока (если не в списке)..." style="margin-bottom:10px;" />
-
+        <input id="creatorCustomIdInput" type="text" placeholder="Или ID игрока..." style="margin-bottom:10px;" />
         <div class="creator-grid">
           <div>
-            <span class="lbl">Задать XP (уровень пересчитается)</span>
-            <input id="creatorSetXpInput" type="number" min="0" max="50000" value="1000" style="margin-top:4px;" />
+            <span class="lbl">Задать XP</span>
+            <input id="creatorSetXpInput" type="number" min="0" value="1000" style="margin-top:4px;" />
             <button class="pill-btn amber-btn" style="width:100%; margin-top:6px;" onclick="creatorApplyXp('set')">Применить XP</button>
           </div>
           <div>
             <span class="lbl">Изменить XP (+ / −)</span>
-            <input id="creatorDeltaXpInput" type="number" min="-10000" max="10000" value="250" style="margin-top:4px;" />
+            <input id="creatorDeltaXpInput" type="number" value="250" style="margin-top:4px;" />
             <button class="pill-btn lang-btn" style="width:100%; margin-top:6px;" onclick="creatorApplyXp('delta')">Добавить / снять XP</button>
           </div>
         </div>
-
         <div class="section-title">Ранг</div>
-        <div class="mission-bar" style="margin-top:0;">
-          <select id="creatorRankSelect"></select>
-          <button class="mini-btn ok" onclick="creatorApplyRank()">Выдать ранг</button>
-        </div>
-
-        <div class="section-title">Достижение (выдать / убрать)</div>
+        <div class="mission-bar"><select id="creatorRankSelect"></select><button class="mini-btn ok" onclick="creatorApplyRank()">Выдать</button></div>
+        <div class="section-title">Достижение</div>
         <select id="creatorAchSelect" style="margin-bottom:8px;"></select>
         <div class="grid-2">
-          <button class="pill-btn lang-btn" onclick="creatorToggleAch(true)">+ Выдать достижение</button>
-          <button class="pill-btn danger-btn" onclick="creatorToggleAch(false)">− Убрать достижение</button>
+          <button class="pill-btn lang-btn" onclick="creatorToggleAch(true)">+ Выдать</button>
+          <button class="pill-btn danger-btn" onclick="creatorToggleAch(false)">− Убрать</button>
         </div>
         <p class="lbl" id="creatorAdminMsg" style="margin-top:8px;"></p>
       </div>
 
-      <div class="section-title" id="achSectionTitle">Достижения (0 / 100)</div>
-      <div class="card">
-        <div class="grid-3" id="framePickerView" style="margin-bottom:10px;"></div>
-        <div class="ach-filters" id="achFiltersView">
-          <button class="ach-filter-btn active" data-tier="all" onclick="setAchFilter('all')">Все (100)</button>
-          <button class="ach-filter-btn" data-tier="easy" onclick="setAchFilter('easy')">Лёгкие (34)</button>
-          <button class="ach-filter-btn" data-tier="mid" onclick="setAchFilter('mid')">Норм (33)</button>
-          <button class="ach-filter-btn" data-tier="hard" onclick="setAchFilter('hard')">Сложные (33)</button>
-        </div>
-        <div class="ach-summary" id="achSummaryView"></div>
-        <div class="ach-list" id="achievementsView"></div>
-      </div>
-
+      <div class="section-title" id="achSectionTitle">Достижения</div>
+      <div class="card"><div class="ach-list" id="achievementsView"></div></div>
       <div class="grid-2">
-        <button class="btn btn-ghost" id="t_back_profile" onclick="go('landing')">Назад</button>
-        <button class="btn btn-primary" id="t_save_profile_btn" onclick="saveProfileFromForm()">СОХРАНИТЬ</button>
+        <button class="btn btn-ghost" onclick="go('landing')">Назад</button>
+        <button class="btn btn-primary" onclick="saveProfileFromForm()">Сохранить</button>
       </div>
     </section>
 
-    <!-- Остальные экраны сохранены из твоей версии -->
     <section id="screen-access" class="screen">
-      <div class="hero" style="padding-bottom: 12px;"><div class="mono-tag" id="t_access_tag">// ДОСТУП В БУНКЕР</div><h2 style="font-size: 30px; margin-bottom: 8px;" id="t_access_title">Готов войти?</h2><p id="t_access_sub">Переживи апокалипсис.</p></div>
-      <div class="stack"><button class="btn btn-primary" id="t_create_room_btn" onclick="go('create')">⚡ СОЗДАТЬ КОМНАТУ</button><button class="btn btn-outline" id="t_join_room_btn" onclick="go('join')">👥 ПРИСОЕДИНИТЬСЯ</button></div>
+      <div class="hero"><div class="mono-tag">// ДОСТУП В БУНКЕР</div><h2>Готов войти?</h2></div>
+      <div class="stack">
+        <button class="btn btn-primary" onclick="go('create')">⚡ Создать комнату</button>
+        <button class="btn btn-outline" onclick="go('join')">👥 Присоединиться</button>
+      </div>
     </section>
 
     <section id="screen-create" class="screen">
-      <div class="section-title" id="t_your_name_create">Твоё имя</div>
+      <div class="section-title">Твоё имя</div>
       <input id="hostName" type="text" value="Игрок 1" />
-      <div class="section-title" id="t_mode_lbl">Режим игры</div>
+      <div class="section-title">Режим</div>
       <div class="grid-2">
-        <div class="choice left active-green" data-group="mode" data-val="normal" onclick="pickMode(this)"><strong id="t_mode_normal">⚡ НОРМАЛЬНЫЙ</strong><span id="t_mode_normal_desc">Анкета, история и карта.</span></div>
-        <div class="choice left" data-group="mode" data-val="pro" onclick="pickMode(this)"><strong id="t_mode_pro">👑 PRO</strong><span id="t_mode_pro_desc">Факты и события.</span></div>
-        <div class="choice left" data-group="mode" data-val="deluxe" onclick="pickMode(this)"><strong id="t_mode_deluxe">☣️ DELUXE</strong><span id="t_mode_deluxe_desc">Капсула 3–4 чел., x1.5 XP.</span></div>
+        <div class="choice left active-green" data-group="mode" data-val="normal" onclick="pickMode(this)"><strong>⚡ NORMAL</strong><span>Базовый режим</span></div>
+        <div class="choice left" data-group="mode" data-val="pro" onclick="pickMode(this)"><strong>👑 PRO</strong><span>События и факты</span></div>
+        <div class="choice left" data-group="mode" data-val="deluxe" onclick="pickMode(this)"><strong>☣️ DELUXE</strong><span>x1.5 XP</span></div>
       </div>
-      <div class="section-title" id="t_diff_lbl">Сложность</div>
+      <div class="section-title">Сложность</div>
       <div class="grid-2">
-        <div class="choice" data-group="diff" data-val="5" onclick="pickOpt(this,'active-amber')"><strong id="t_diff_5">Лёгкий</strong><span id="t_years_5">5 лет</span></div>
-        <div class="choice active-amber" data-group="diff" data-val="15" onclick="pickOpt(this,'active-amber')"><strong id="t_diff_15">Средний</strong><span id="t_years_15">15 лет</span></div>
-        <div class="choice" data-group="diff" data-val="30" onclick="pickOpt(this,'active-amber')"><strong id="t_diff_30">Сложный</strong><span id="t_years_30">30 лет</span></div>
-        <div class="choice" data-group="diff" data-val="50" onclick="pickOpt(this,'active-amber')"><strong id="t_diff_50">Невозможный</strong><span id="t_years_50">50 лет</span></div>
+        <div class="choice" data-group="diff" data-val="5" onclick="pickOpt(this,'active-amber')"><strong>Лёгкий</strong><span>5 лет</span></div>
+        <div class="choice active-amber" data-group="diff" data-val="15" onclick="pickOpt(this,'active-amber')"><strong>Средний</strong><span>15 лет</span></div>
+        <div class="choice" data-group="diff" data-val="30" onclick="pickOpt(this,'active-amber')"><strong>Сложный</strong><span>30 лет</span></div>
+        <div class="choice" data-group="diff" data-val="50" onclick="pickOpt(this,'active-amber')"><strong>Невозможный</strong><span>50 лет</span></div>
       </div>
-      <div class="section-title" id="t_tone_lbl">Тон</div>
+      <div class="section-title">Тон</div>
       <div class="grid-2">
-        <div class="choice" data-group="tone" data-val="serious" onclick="pickTone(this,'active-green')"><strong id="t_tone_serious">💀 Серьёзный</strong><span id="t_tone_serious_desc">Напряжение</span></div>
-        <div class="choice" data-group="tone" data-val="funny" onclick="pickTone(this,'active-green')"><strong id="t_tone_funny">😄 Весёлый</strong><span id="t_tone_funny_desc">Абсурд</span></div>
-        <div class="choice active-green" data-group="tone" data-val="mix" onclick="pickTone(this,'active-green')"><strong id="t_tone_mix">✨ Микс</strong><span id="t_tone_mix_desc">База + юмор</span></div>
-        <div class="choice" data-group="tone" data-val="apocalypse" onclick="pickTone(this,'active-amber')"><strong id="t_tone_apocalypse">☢️ Апокалипсис</strong><span id="t_tone_apocalypse_desc">50/50 реализм</span></div>
+        <div class="choice" data-group="tone" data-val="serious" onclick="pickTone(this,'active-green')"><strong>💀 Серьёзный</strong></div>
+        <div class="choice" data-group="tone" data-val="funny" onclick="pickTone(this,'active-green')"><strong>😄 Весёлый</strong></div>
+        <div class="choice active-green" data-group="tone" data-val="mix" onclick="pickTone(this,'active-green')"><strong>✨ Микс</strong></div>
+        <div class="choice" data-group="tone" data-val="apocalypse" onclick="pickTone(this,'active-amber')"><strong>☢️ Апокалипсис</strong></div>
       </div>
-      <div class="section-title" id="t_time_lbl">Время обсуждения</div>
+      <div class="section-title">Время обсуждения</div>
       <div class="grid-5">
-        <div class="choice" data-group="time" data-val="5" onclick="pickOpt(this,'active-green')"><strong>5</strong><span class="t_min">мин</span></div>
-        <div class="choice" data-group="time" data-val="7" onclick="pickOpt(this,'active-green')"><strong>7</strong><span class="t_min">мин</span></div>
-        <div class="choice active-green" data-group="time" data-val="10" onclick="pickOpt(this,'active-green')"><strong>10</strong><span class="t_min">мин</span></div>
-        <div class="choice" data-group="time" data-val="15" onclick="pickOpt(this,'active-green')"><strong>15</strong><span class="t_min">мин</span></div>
-        <div class="choice" data-group="time" data-val="20" onclick="pickOpt(this,'active-green')"><strong>20</strong><span class="t_min">мин</span></div>
+        <div class="choice" data-group="time" data-val="5" onclick="pickOpt(this,'active-green')"><strong>5</strong></div>
+        <div class="choice" data-group="time" data-val="7" onclick="pickOpt(this,'active-green')"><strong>7</strong></div>
+        <div class="choice active-green" data-group="time" data-val="10" onclick="pickOpt(this,'active-green')"><strong>10</strong></div>
+        <div class="choice" data-group="time" data-val="15" onclick="pickOpt(this,'active-green')"><strong>15</strong></div>
+        <div class="choice" data-group="time" data-val="20" onclick="pickOpt(this,'active-green')"><strong>20</strong></div>
       </div>
-      <div class="grid-2" style="margin-top:18px;">
-        <button class="btn btn-ghost" id="t_back_create" onclick="go('access')">Назад</button>
-        <button class="btn btn-primary" id="t_create_submit" onclick="createRoom()">СОЗДАТЬ</button>
+      <div class="grid-2" style="margin-top:16px;">
+        <button class="btn btn-ghost" onclick="go('access')">Назад</button>
+        <button class="btn btn-primary" onclick="createRoom()">Создать</button>
       </div>
     </section>
 
     <section id="screen-join" class="screen">
-      <div class="hero" style="padding-bottom:12px;"><div class="mono-tag" id="t_join_tag">// ДОСТУП В БУНКЕР</div><h2 id="t_join_title">Готов войти?</h2><p id="t_join_sub">Переживи апокалипсис.</p></div>
+      <div class="hero"><div class="mono-tag">// ВХОД В КОМНАТУ</div><h2>Присоединиться</h2></div>
       <div class="card">
-        <div class="section-title" style="margin-top:0;" id="t_your_name_join">Твоё имя</div>
-        <input id="joinName" type="text" style="margin-bottom:14px;" />
-        <div class="section-title" style="margin-top:0;" id="t_code_lbl">Код комнаты</div>
+        <div class="section-title" style="margin-top:0;">Твоё имя</div>
+        <input id="joinName" type="text" style="margin-bottom:12px;" />
+        <div class="section-title" style="margin-top:0;">Код комнаты</div>
         <input id="joinCode" class="code-input" type="text" placeholder="BNK-XXXX" maxlength="8" />
       </div>
-      <div class="grid-2"><button class="btn btn-ghost" id="t_back_join" onclick="go('access')">Назад</button><button class="btn btn-primary" id="t_join_submit" onclick="joinRoom()">ВОЙТИ</button></div>
+      <div class="grid-2">
+        <button class="btn btn-ghost" onclick="go('access')">Назад</button>
+        <button class="btn btn-primary" onclick="joinRoom()">Войти</button>
+      </div>
     </section>
 
     <section id="screen-lobby" class="screen">
-      <div class="hero" style="padding-bottom:10px;"><div class="mono-tag" id="t_stage_lobby_tag">// СБОР КОМАНДЫ</div><h2 id="t_stage_lobby_title">Общее лобби</h2><p id="t_stage_lobby_sub">Дождитесь всех игроков.</p></div>
+      <div class="hero"><div class="mono-tag">// СБОР КОМАНДЫ</div><h2>Общее лобби</h2></div>
       <div class="room-code" id="stageRoomCodeView">BNK-0000</div>
-      <div class="card"><div class="lbl" id="stageMetaView"></div><p id="stageDeluxeRule" style="display:none;color:#fca5a5;font-size:12px;margin-top:6px;"></p><p id="stageApocRule" style="display:none;color:var(--amber);font-size:12px;margin-top:6px;"></p><div class="dossier-grid" style="margin-top:8px;"><div class="dossier-box"><span class="lbl" id="t_stage_ready_counter_lbl">ГОТОВНОСТЬ</span><p id="stageReadyCounter">0 / 0</p></div></div></div>
-      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 id="t_stage_players_title">Участники</h3><button class="pill-btn" id="stageReadyBtn" onclick="toggleReady()">Готов</button></div><div id="stageLobbyView"></div></div>
-      <div class="grid-2" style="margin-bottom:10px;"><button class="btn btn-outline" id="stageCopyInviteBtn" onclick="copyInviteLink()">Скопировать ссылку</button><button class="btn btn-ghost" id="stageAddBotBtn" onclick="addLocalPlayer()" style="display:none;">+ Игрок</button></div>
-      <button class="btn btn-primary" id="startGameBtn" onclick="startGameFromLobby()">⚡ НАЧАТЬ ИГРУ</button>
-      <p class="lbl" id="stageHostHint" style="text-align:center;margin-top:10px;"></p>
+      <div class="card">
+        <div class="lbl" id="stageMetaView"></div>
+        <div class="lbl" id="stageReadyCounter" style="margin-top:8px;">0 / 0</div>
+      </div>
+      <div class="card">
+        <div class="whisper-head"><h3>Участники</h3><button class="pill-btn" id="stageReadyBtn" onclick="toggleReady()">Готов</button></div>
+        <div id="stageLobbyView"></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button class="btn btn-outline" onclick="copyInviteLink()">Копировать ссылку</button>
+        <button class="btn btn-ghost" onclick="addLocalPlayer()">+ Игрок</button>
+      </div>
+      <button class="btn btn-primary" id="startGameBtn" onclick="startGameFromLobby()">⚡ Начать игру</button>
     </section>
 
     <section id="screen-briefing" class="screen">
-      <div class="hero" style="padding-bottom:10px;"><div class="mono-tag" id="t_brief_tag">// ХРОНИКА КАТАСТРОФЫ</div><h2 id="briefingTitle">Апокалипсис</h2><p id="t_brief_sub">Изоляция.</p></div>
+      <div class="hero"><div class="mono-tag">// ХРОНИКА КАТАСТРОФЫ</div><h2 id="briefingTitle">Катастрофа</h2></div>
       <div class="room-code" id="briefRoomCodeView">BNK-0000</div>
-      <div class="card story-room-card"><div class="whisper-head"><span class="lbl" id="t_brief_story_lbl">ПОДРОБНАЯ ИСТОРИЯ</span><span class="story-duration-pill" id="briefDurationBadge">⏳ 15 лет</span></div><p class="story-narrative" id="briefStoryText"></p><div class="dossier-grid" id="briefDetailsGrid"></div></div>
-      <div class="card"><div class="lbl" id="t_brief_timer_lbl">ТАЙМЕР</div><div class="timer" id="briefTimerView">00:25</div><p class="lbl" id="briefHostHint" style="text-align:center;"></p></div>
-      <button class="btn btn-primary" id="enterBunkerBtn" onclick="proceedFromBriefing()">🚪 ВОЙТИ В БУНКЕР</button>
+      <div class="card"><p id="briefStoryText" style="font-size:14px;line-height:1.6;"></p><div class="timer" id="briefTimerView">00:20</div></div>
+      <button class="btn btn-primary" onclick="proceedFromBriefing()">🚪 Войти в бункер</button>
     </section>
 
     <section id="screen-game" class="screen">
       <div class="room-code" id="roomCodeView">BNK-0000</div>
-      <div style="display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap;">
-        <button class="pill-btn" onclick="copyInviteLink()" id="copyInviteBtn">Скопировать ссылку</button>
-        <button class="pill-btn amber-btn" onclick="openBriefingScreen()" id="openBriefingBtn">📜 История</button>
-        <button class="pill-btn" onclick="returnRoomToLobby()" id="backToLobbyBtn" style="display:none;">В лобби</button>
-        <button class="pill-btn amber-btn" onclick="finishAndComputeEpilogue()" id="finishGameBtn">Завершить и расчёт</button>
+      <div style="display:flex;gap:8px;justify-content:center;margin-bottom:12px;flex-wrap:wrap;">
+        <button class="pill-btn" onclick="copyInviteLink()">Ссылка</button>
+        <button class="pill-btn amber-btn" onclick="openBriefingScreen()">История</button>
+        <button class="pill-btn amber-btn" onclick="finishAndComputeEpilogue()">Завершить</button>
       </div>
-      <div class="card event-card" id="roundEventCard">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span class="lbl" id="roundBadge">РАУНД 1</span><button class="pill-btn amber-btn" id="rerollEventBtn" onclick="rerollRoundEvent()">Новое событие</button></div>
+      <div class="card event-card">
+        <div class="lbl" id="roundBadge">РАУНД 1</div>
         <h3 id="roundEventTitle" style="margin:6px 0 4px;">Событие</h3>
-        <p id="roundEventDesc" style="font-size:13px;color:var(--muted);"></p>
-        <div class="mission-bar"><select id="missionPlayerSelect"></select><button class="mini-btn ok" id="sendMissionBtn" onclick="sendPlayerOnMission()">На задание</button></div>
-        <p id="missionStatusMsg" class="lbl" style="margin-top:6px;"></p>
+        <p id="roundEventDesc" class="lbl"></p>
+        <div class="mission-bar" style="margin-top:10px;"><select id="missionPlayerSelect"></select><button class="mini-btn ok" onclick="sendPlayerOnMission()">На задание</button></div>
+        <p class="lbl" id="missionStatusMsg" style="margin-top:6px;"></p>
       </div>
       <div class="card">
-        <div class="whisper-head"><h3 id="t_whisper_title">Скрытый чат</h3><span class="whisper-quota" id="whisperQuotaBadge">2 / 2</span></div>
-        <div style="margin-bottom:10px;"><select id="whisperPeerSelect" onchange="onWhisperPeerChange()"></select></div>
+        <div class="whisper-head"><h3>Скрытый чат</h3><span class="lbl" id="whisperQuotaBadge">2 / 2</span></div>
+        <select id="whisperPeerSelect" onchange="onWhisperPeerChange()" style="margin-bottom:8px;"></select>
         <div class="whisper-thread" id="whisperThreadView"></div>
-        <div class="whisper-form"><input id="whisperInput" type="text" maxlength="240" onkeydown="if(event.key==='Enter')sendWhisper()" /><button class="mini-btn ok" id="whisperSendBtn" onclick="sendWhisper()">Отправить</button></div>
-        <p class="lbl" id="whisperStatusMsg" style="margin-top:8px;"></p>
+        <div class="whisper-form"><input id="whisperInput" type="text" maxlength="240" /><button class="mini-btn ok" onclick="sendWhisper()">Отправить</button></div>
       </div>
-      <div class="card" id="bunkerMapCard">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3 id="t_map_title">Карта бункера</h3><span class="lbl" id="t_map_hint">Клик</span></div>
-        <div class="map-legend"><span class="legend-chip" style="color:var(--green);" id="t_leg_ok">● Безопасно</span><span class="legend-chip" style="color:var(--amber);" id="t_leg_repair">● Ремонт</span><span class="legend-chip" style="color:#fca5a5;" id="t_leg_hazard">● Опасно</span></div>
-        <div class="map-toolbar"><select id="mapPlayerSelect"></select><button class="pill-btn" id="cycleStatusModeBtn" onclick="toggleMapClickMode()">Режим: Переезд</button></div>
+      <div class="card">
+        <div class="whisper-head"><h3>Карта бункера</h3><button class="pill-btn" id="cycleStatusModeBtn" onclick="toggleMapClickMode()">Режим: Переезд</button></div>
+        <div class="map-toolbar" style="margin-bottom:8px;"><select id="mapPlayerSelect"></select></div>
         <div class="map-grid" id="bunkerMapView"></div>
       </div>
-      <div class="card"><div class="lbl" id="metaView"></div><h3 id="catTitle"></h3><p id="catDesc" style="font-size:13px;color:var(--muted);"></p><div class="dossier-grid" id="apocalypseDetailsView"></div></div>
-      <div class="card"><div class="lbl" id="t_bunker_dossier">ДОСЬЕ</div><h3 id="bunkerTitle"></h3><p id="bunkerSummary" style="font-size:13px;color:var(--muted);"></p><div class="bunker-meta" id="bunkerMetaView"></div><div class="dossier-grid" id="bunkerDetailsView"></div></div>
-      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 id="t_lobby_title">Лобби</h3><button class="pill-btn" id="readyBtn" onclick="toggleReady()">Готов</button></div><div id="lobbyView"></div></div>
-      <div class="card"><div class="lbl" id="t_timer_lbl">ТАЙМЕР</div><div class="timer" id="timerView">10:00</div><div class="grid-2"><button class="btn btn-outline" onclick="toggleTimer()" id="timerToggleBtn">Старт</button><button class="btn btn-ghost" onclick="resetRoomTimer()" id="timerResetBtn">Сброс</button></div></div>
-      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 id="t_cards_title">Анкеты</h3><button class="pill-btn" id="addPlayerBtn" onclick="addLocalPlayer()">+ Игрок</button></div><div class="lbl" style="margin-bottom:10px;" id="t_cards_hint"></div><div id="cardsView"></div></div>
-      <div class="card" id="exiledCard"><h3 style="margin-bottom:10px;" id="t_exiled_title">Выбывшие</h3><div id="exiledView"></div></div>
-      <div class="card"><h3 style="margin-bottom:10px;" id="t_vote_title">Голосование</h3><div id="voteView"></div><div class="grid-2" id="voteActionsGrid" style="margin-top:8px;"><button class="btn btn-primary" id="kickBtn" onclick="kickLeader()">Выгнать лидера</button><button class="btn btn-ghost" id="undoKickBtn" onclick="undoLastKick()" style="display:none;">Откат</button></div><p id="kickMsg" class="brand-mini" style="text-align:center;margin-top:10px;"></p></div>
-      <div class="card epilogue-card" id="epilogueCard" style="display:none;"><div class="whisper-head"><h3 id="t_epilogue_title">Эпилог</h3><span class="epilogue-score" id="epilogueScoreBadge">0%</span></div><div class="lbl" id="epilogueMeta"></div><div class="epilogue-xp" id="epilogueXpBox" style="display:none;"></div><h4 id="epilogueVerdictTitle" style="margin:6px 0;"></h4><p id="epilogueSummary" style="font-size:13px;color:var(--muted);"></p><div class="epilogue-chapters" id="epilogueChaptersView"></div><div class="grid-2" style="margin-top:12px;"><button class="pill-btn amber-btn" id="rerollEpilogueBtn" onclick="finishAndComputeEpilogue(true)" style="display:none;">Новый эпилог</button><button class="pill-btn" id="clearEpilogueBtn" onclick="clearEpilogue()">Скрыть финал</button></div></div>
-      <div class="card"><h3 style="margin-bottom:10px;" id="t_log_title">Журнал</h3><div id="logView"></div></div>
+      <div class="card"><div class="lbl" id="metaView"></div><h3 id="catTitle"></h3><p id="catDesc" class="lbl"></p></div>
+      <div class="card"><div class="timer" id="timerView">10:00</div><div class="grid-2"><button class="btn btn-outline" onclick="toggleTimer()" id="timerToggleBtn">Старт</button><button class="btn btn-ghost" onclick="resetRoomTimer()">Сброс</button></div></div>
+      <div class="card"><div class="whisper-head"><h3>Анкеты</h3><button class="pill-btn" onclick="addLocalPlayer()">+ Игрок</button></div><div id="cardsView"></div></div>
+      <div class="card"><h3>Голосование</h3><div id="voteView"></div><div class="grid-2"><button class="btn btn-primary" onclick="kickLeader()">Выгнать лидера</button><button class="btn btn-ghost" id="undoKickBtn" onclick="undoLastKick()" style="display:none;">Откат</button></div><p class="lbl" id="kickMsg" style="margin-top:8px;"></p></div>
+      <div class="card epilogue-card" id="epilogueCard" style="display:none;"><h3 id="epilogueVerdictTitle"></h3><p id="epilogueSummary" class="lbl" style="margin-top:6px;"></p></div>
+      <div class="card"><h3>Журнал</h3><div id="logView"></div></div>
     </section>
   </div>
 
@@ -484,389 +314,445 @@
     const TABLE_NAME = "Rooms";
     const SESSION_KEY = "bunkerSession_v1";
     const PROFILE_KEY = "bunkerProfile_v1";
-    const LANG_KEY = "bunkerLang_v1";
-    const RANK_LANG_KEY = "bunkerRankLang_v1";
-    const SOUND_KEY = "bunkerSound_v1";
     const DEV_OWNER_KEY = "bunkerDevUnlocked_v1";
-    // SHA-256 от твоего секрета (в коде нет открытого PIN и списка ников)
     const DEV_OWNER_HASH = "REPLACE_WITH_YOUR_SHA256_HEX_HASH";
-    const APP_ICON_FILE = "./1774969715003.png";
     const XP_PER_LEVEL = 250;
 
-    async function sha256Hex(str) {
+    const RANKS = [
+      { minXp: 0, maxXp: 2000, ru: "Расходный подопытный", it: "Cavia sacrificabile", color: "#7c9485", emoji: "🧪" },
+      { minXp: 2001, maxXp: 4000, ru: "Радиоактивный отход", it: "Rifiuto radioattivo", color: "#3be37a", emoji: "☢️" },
+      { minXp: 4001, maxXp: 6000, ru: "Ветеран бункера", it: "Veterano del bunker", color: "#38bdf8", emoji: "🎖️" },
+      { minXp: 6001, maxXp: 8000, ru: "Призрак дюн", it: "Spettro delle dune", color: "#eab308", emoji: "👻" },
+      { minXp: 8001, maxXp: 10000, ru: "Архитектор апокалипсиса", it: "Architetto dell'apocalisse", color: "#f43f5e", emoji: "🔥" }
+    ];
+    const ACHIEVEMENTS = [
+      { id: "ach_01", title: "Первый вскрытый факт", desc: "Раскрой черту игрока", xp: 50 },
+      { id: "ach_02", title: "Шёпот у шлюза", desc: "Отправь скрытое сообщение", xp: 50 },
+      { id: "ach_03", title: "Шаг в отсек", desc: "Перемести игрока по карте", xp: 75 },
+      { id: "ach_04", title: "Жёсткий отбор", desc: "Изгони игрока голосованием", xp: 120 },
+      { id: "ach_05", title: "Дожить до отчёта", desc: "Заверши партию", xp: 150 }
+    ];
+    const ROOMS_MAP = [
+      { id: "living", code: "R-01", name: "Жилой блок", desc: "Койки и воздух" },
+      { id: "med", code: "R-02", name: "Медблок", desc: "Аптечки и изолятор" },
+      { id: "hydro", code: "R-03", name: "Гидропоника", desc: "Вода и фермы" },
+      { id: "reactor", code: "R-04", name: "Реактор", desc: "Энергия бункера" }
+    ];
+    const EVENTS = [
+      { title: "Сбой фильтрации", desc: "Нужен один доброволец в реактор." },
+      { title: "Стук в шлюз", desc: "Датчики фиксируют движение снаружи." },
+      { title: "Утечка воды", desc: "Гидропоника требует срочного осмотра." }
+    ];
+
+    const sb = (window.supabase && SUPABASE_ANON_KEY) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    let currentLang = "ru", room = null, myPlayerId = "", myIsHost = false, myReady = false, mapClickMode = "move", selectedWhisperPeerId = "", draftAvatar = "", iv = null, secLeft = 600, pollTimer = null, roomChannel = null;
+    const cfg = { mode: "normal", diff: "15", tone: "mix", time: "10" };
+
+    const sha256Hex = async (str) => {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(str || "")));
       return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-    function isCreatorUser() {
-      try { return localStorage.getItem(DEV_OWNER_KEY) === "1"; } catch { return false; }
-    }
-    function renderDevBadge() {
-      const wrap = document.getElementById("devBadgeWrap");
-      const btn = document.getElementById("devBadgeBtn");
-      const status = document.getElementById("devStatusLabel");
-      const adminCard = document.getElementById("creatorAdminCard");
-      const active = isCreatorUser();
-      if (wrap) wrap.style.display = active ? "block" : "none";
-      if (btn) btn.textContent = currentLang === "it" ? "🛠️ DEV • CREATORE BUNKER" : "🛠️ DEV • СОЗДАТЕЛЬ BUNKER";
-      if (status) status.textContent = active ? (currentLang === "it" ? "Stato: attivo" : "Статус: активен") : (currentLang === "it" ? "Stato: non attivo" : "Статус: не активен");
-      if (adminCard) {
-        adminCard.style.display = active ? "block" : "none";
-        if (active) populateCreatorControls();
-      }
-    }
-    function openDevInfo() {
-      BunkerAudio.sfx.click();
-      alert(currentLang === "it" ? "Modalità creatore attiva. Gestione progressi nel Profilo." : "Режим создателя активен. Управление уровнями, рангами и достижениями — в Профиле.");
-    }
-    async function openDevUnlockModal() {
-      BunkerAudio.sfx.click();
-      if (isCreatorUser()) {
-        if (confirm(currentLang === "it" ? "Disattivare la modalità creatore?" : "Отключить режим создателя на этом устройстве?")) {
-          try { localStorage.removeItem(DEV_OWNER_KEY); } catch {}
-          renderDevBadge();
-        }
-        return;
-      }
-      const secret = prompt(currentLang === "it" ? "Inserisci la chiave creatore:" : "Введите ключ создателя:");
-      if (secret === null) return;
-      const digest = await sha256Hex(secret.trim());
-      if (DEV_OWNER_HASH !== "REPLACE_WITH_YOUR_SHA256_HEX_HASH" && digest === DEV_OWNER_HASH) {
-        try { localStorage.setItem(DEV_OWNER_KEY, "1"); } catch {}
-        BunkerAudio.sfx.reveal();
-        renderDevBadge();
-      } else {
-        alert(currentLang === "it" ? "Chiave non valida или хэш не задан." : "Неверный ключ (или не задан DEV_OWNER_HASH).");
-      }
-    }
-
-    const ACH_FRAMES = [
-      { cls: "", name: { ru: "Без рамки", it: "Nessuna" }, tier: "easy" },
-      { cls: "frame-scanner", name: { ru: "Сканер", it: "Scanner" }, tier: "easy" },
-      { cls: "frame-ghost", name: { ru: "Призрак", it: "Fantasma" }, tier: "easy" },
-      { cls: "frame-blueprint", name: { ru: "Чертёж", it: "Progetto" }, tier: "easy" },
-      { cls: "frame-radar", name: { ru: "Радар", it: "Radar" }, tier: "easy" },
-      { cls: "frame-ice", name: { ru: "Лёд", it: "Ghiaccio" }, tier: "easy" },
-      { cls: "frame-toxic", name: { ru: "Токсик", it: "Tossico" }, tier: "easy" },
-      { cls: "frame-beacon", name: { ru: "Маяк", it: "Faro" }, tier: "mid" },
-      { cls: "frame-relay", name: { ru: "Ретранслятор", it: "Ripetitore" }, tier: "mid" },
-      { cls: "frame-archive", name: { ru: "Архив", it: "Archivio" }, tier: "mid" },
-      { cls: "frame-sunset", name: { ru: "Закат", it: "Tramonto" }, tier: "mid" },
-      { cls: "frame-holo", name: { ru: "Голограмма", it: "Ologramma" }, tier: "mid" },
-      { cls: "frame-gold-double", name: { ru: "Золото", it: "Oro" }, tier: "mid" },
-      { cls: "frame-bio", name: { ru: "Биоугроза", it: "Bio" }, tier: "hard" },
-      { cls: "frame-architect", name: { ru: "Архитектор", it: "Architetto" }, tier: "hard" },
-      { cls: "frame-void", name: { ru: "Бездна", it: "Abisso" }, tier: "hard" },
-      { cls: "frame-inferno", name: { ru: "Инферно", it: "Inferno" }, tier: "hard" },
-      { cls: "frame-rainbow", name: { ru: "Радуга", it: "Arcobaleno" }, tier: "hard" },
-      { cls: "frame-round-rainbow", name: { ru: "Круг-Радуга", it: "Cerchio" }, tier: "hard" }
-    ];
-    const ALL_FRAME_CLASSES = ACH_FRAMES.map(f => f.cls).filter(Boolean);
-    function getFrameName(frameCls) { const found = ACH_FRAMES.find(f => f.cls === frameCls); return found ? (found.name[currentLang] || found.name.ru) : ""; }
-
-    function buildAchievements100() {
-      const specs = [
-        { stat: "reveals", tier: "easy", targets: [1,2,3,4,5,6], titles: { ru: ["Первый вскрытый факт","Любопытный шлюз","Второй слой","Вскрытие карт","Честный разговор","Пять открытий"], it: ["Fatto 1","Chiusa 2","Strato 3","Carte 4","Confronto 5","Aperture 6"] }, desc: { ru: "Раскрой {n} параметров", it: "Rivela {n} parametri" }, frameAt: 0, frame: "frame-scanner" },
-        { stat: "whispers", tier: "easy", targets: [1,2,3,5,7], titles: { ru: ["Шёпот у шлюза","Два голоса","Тройной шептун","Свои люди","Тайный кружок"], it: ["Sussurro 1","Voci 2","Triplo 3","Noi 4","Circolo 5"] }, desc: { ru: "Отправь {n} скрытых сообщений", it: "Invia {n} messaggi" }, frameAt: 0, frame: "frame-ghost" },
-        { stat: "moves", tier: "easy", targets: [1,2,3,5,7], titles: { ru: ["Шаг в отсек","Разведка этажей","Маршрут готов","Ходок по трубам","Знаток коридоров"], it: ["Passo 1","Piani 2","Rotta 3","Tubi 4","Corridoi 5"] }, desc: { ru: "Перемести игроков {n} раз", it: "Sposta {n} volte" }, frameAt: 0, frame: "frame-blueprint" },
-        { stat: "signals", tier: "easy", targets: [1,2,3], titles: { ru: ["Первый эфир","Связь с пустошью","Тройной маяк"], it: ["Etere 1","Landa 2","Faro 3"] }, desc: { ru: "Отправь {n} радиосигналов", it: "Invia {n} segnali" }, frameAt: 0, frame: "frame-beacon" },
-        { stat: "finishes", tier: "easy", targets: [1,2,3,4], titles: { ru: ["Дожить до отчёта","Второй цикл","Три финала","Четыре исхода"], it: ["Ciclo 1","Ciclo 2","Finale 3","Esiti 4"] }, desc: { ru: "Заверши {n} партий", it: "Completa {n} partite" }, frameAt: 0, frame: "frame-relay" },
-        { stat: "statusEdits", tier: "easy", targets: [1,2,3,5], titles: { ru: ["Сигнал тревоги","Смена статуса","Осмотр контура","Контроль отсеков"], it: ["Allarme 1","Stato 2","Circuito 3","Settori 4"] }, desc: { ru: "Измени статус отсеков {n} раз", it: "Cambia stato {n} volte" }, frameAt: 0, frame: "frame-radar" },
-        { stat: "votesCast", tier: "easy", targets: [1,2,3,5,6], titles: { ru: ["Первый голос","Судья раунда","Вес слова","Трибунал","Голос большинства"], it: ["Voto 1","Giudice 2","Peso 3","Tribunale 4","Maggioranza 5"] }, desc: { ru: "Начисли голоса {n} раз", it: "Vota {n} volte" }, frameAt: 0, frame: "frame-ice" },
-        { stat: "reveals", tier: "mid", targets: [10,15,22,30,40], titles: { ru: ["Открытое досье","Хроника фактов","Без секретов","Мастер допроса","Книга бункера"], it: ["Dossier","Cronaca","Senza segreti","Indagine","Libro"] }, desc: { ru: "Раскрой {n} параметров", it: "Rivela {n}" }, frameAt: 0, frame: "frame-archive" },
-        { stat: "whispers", tier: "mid", targets: [10,15,20,25], titles: { ru: ["Информатор","Перехват","Сеть шептунов","Тёмный канал"], it: ["Info","Intercetta","Rete","Canale"] }, desc: { ru: "Отправь {n} шёпотов", it: "Invia {n}" }, frameAt: 0, frame: "frame-sunset" },
-        { stat: "moves", tier: "mid", targets: [12,20,30,45], titles: { ru: ["Дежурный","Логистика","Картограф","Хозяин шлюзов"], it: ["Guardia","Logistica","Cartografo","Chiuse"] }, desc: { ru: "Перемести {n} раз", it: "Sposta {n}" }, frameAt: 0, frame: "frame-holo" },
-        { stat: "kicks", tier: "mid", targets: [1,2,4,6,8], titles: { ru: ["За шлюз","Жёсткий отбор","Чистка рядов","Холодный расчёт","Суровый хост"], it: ["Chiusa","Selezione","Epurazione","Calcolo","Host"] }, desc: { ru: "Изгони {n} игроков", it: "Espelli {n}" }, frameAt: 0, frame: "frame-gold-double" },
-        { stat: "finishes", tier: "mid", targets: [6,8,12], titles: { ru: ["Шесть смен","Восьмой контур","Дюжина финалов"], it: ["Sei","Otto","Dozzina"] }, desc: { ru: "Заверши {n} партий", it: "Completa {n}" }, frameAt: 0, frame: "frame-toxic" },
-        { stat: "deluxe", tier: "mid", targets: [1,2,3,4], titles: { ru: ["Испытатель DELUXE","Красная тревога","Капсула-04","Выбор риска"], it: ["DELUXE 1","Rosso 2","Capsula 3","Rischio 4"] }, desc: { ru: "Заверши {n} в DELUXE", it: "DELUXE {n}" }, frameAt: 0, frame: "frame-bio" },
-        { stat: "proRuns", tier: "mid", targets: [1,3,5], titles: { ru: ["PRO-допуск","Аналитик PRO","Мастер событий"], it: ["PRO 1","PRO 2","PRO 3"] }, desc: { ru: "Заверши {n} в PRO", it: "PRO {n}" }, frameAt: -1, frame: "" },
-        { stat: "signals", tier: "mid", targets: [5,8,12], titles: { ru: ["Голос извне","Эхо дюны","Постоянный эфир"], it: ["Voce","Eco","Etere"] }, desc: { ru: "{n} сигналов", it: "{n} segnali" }, frameAt: -1, frame: "" },
-        { stat: "survivals", tier: "mid", targets: [1,3,5], titles: { ru: ["Внутри шлюза","Выживший","Твёрдый контур"], it: ["Dentro","Sopravvissuto","Saldo"] }, desc: { ru: "Финал без изгнания {n} раз", it: "Finale {n}" }, frameAt: -1, frame: "" },
-        { stat: "reveals", tier: "hard", targets: [60,90,130,180,250], titles: { ru: ["Прозрачность","Архивариус","Вскрыто всё","Оракул","Дневник"], it: ["Trasparenza","Archivista","Tutto","Oracolo","Diario"] }, desc: { ru: "Раскрой {n}", it: "Rivela {n}" }, frameAt: -1, frame: "" },
-        { stat: "whispers", tier: "hard", targets: [35,55,80,120], titles: { ru: ["Тёмный узел","Совет","Кукловод","Призрак"], it: ["Nodo","Consiglio","Burattinaio","Spettro"] }, desc: { ru: "Шёпотов {n}", it: "Messaggi {n}" }, frameAt: 0, frame: "frame-void" },
-        { stat: "moves", tier: "hard", targets: [70,110,160,220], titles: { ru: ["Обход","Архитектор","Сверхконтур","Лабиринт"], it: ["Ronda","Architetto","Circuito","Labirinto"] }, desc: { ru: "Ходов {n}", it: "Mosse {n}" }, frameAt: -1, frame: "" },
-        { stat: "finishes", tier: "hard", targets: [18,25,35,50], titles: { ru: ["Ветеран","Столп","Хроникёр","Легенда"], it: ["Veterano","Pilastro","Cronista","Leggenda"] }, desc: { ru: "Партий {n}", it: "Partite {n}" }, frameAt: 0, frame: "frame-inferno" },
-        { stat: "deluxe", tier: "hard", targets: [6,10,15,25], titles: { ru: ["Архитектор капсулы","Красный контур","Король DELUXE","Абсолют"], it: ["Capsula","Rosso","Re","Assoluto"] }, desc: { ru: "DELUXE {n}", it: "DELUXE {n}" }, frameAt: 0, frame: "frame-architect" },
-        { stat: "eraWin", tier: "hard", targets: [1,3,5,10], titles: { ru: ["Новая эра","Рассвет","Земля","Основатель"], it: ["Era","Alba","Terra","Fondatore"] }, desc: { ru: "Новая эра {n}", it: "Era {n}" }, frameAt: 0, frame: "frame-rainbow" },
-        { stat: "win50", tier: "hard", targets: [1,2,4,7], titles: { ru: ["50 лет","Полвека","Срок","Контур"], it: ["50 anni","Secolo","Termine","Circuito"] }, desc: { ru: "50 лет {n}", it: "50 anni {n}" }, frameAt: 0, frame: "frame-round-rainbow" },
-        { stat: "kicks", tier: "hard", targets: [12,20,35], titles: { ru: ["Инквизитор","Довод","Непреклонный"], it: ["Inquisitore","Parola","Inflessibile"] }, desc: { ru: "Изгнаний {n}", it: "Espulsioni {n}" }, frameAt: -1, frame: "" },
-        { stat: "survivals", tier: "hard", targets: [8,15,25], titles: { ru: ["Неприкасаемый","Талисман","Символ"], it: ["Intoccabile","Talismano","Simbolo"] }, desc: { ru: "Выживаний {n}", it: "Sopravvivenze {n}" }, frameAt: -1, frame: "" }
-      ];
-      const list = []; let idx = 1;
-      for (const s of specs) s.targets.forEach((target, i) => {
-        const xp = (s.tier === "easy" ? 35 : s.tier === "mid" ? 115 : 270) + i * 20;
-        list.push({ id: `ach_${String(idx).padStart(3,"0")}_${s.stat}_${target}`, tier: s.tier, stat: s.stat, target, xp, title: { ru: s.titles.ru[i] || `#${idx}`, it: s.titles.it[i] || `#${idx}` }, desc: { ru: s.desc.ru.replace("{n}", String(target)), it: s.desc.it.replace("{n}", String(target)) }, frame: (s.frameAt === i && s.frame) ? s.frame : "" });
-        idx++;
-      });
-      return list.slice(0, 100);
-    }
-    const ACHIEVEMENTS_100 = buildAchievements100();
-    let achFilterTier = "all";
-    const getAchTitle = (a) => a.title?.[currentLang] || a.title?.ru || "";
-    const getAchDesc = (a) => a.desc?.[currentLang] || a.desc?.ru || "";
-
-    const RANKS = [
-      { minXp: 0, maxXp: 2000, it: "Cavia sacrificabile", ru: "Расходный подопытный", color: "#7c9485", emoji: "🧪" },
-      { minXp: 2001, maxXp: 4000, it: "Rifiuto radioattivo", ru: "Радиоактивный отход", color: "#3be37a", emoji: "☢️" },
-      { minXp: 4001, maxXp: 6000, it: "Veterano del bunker", ru: "Ветеран бункера", color: "#38bdf8", emoji: "🎖️" },
-      { minXp: 6001, maxXp: 8000, it: "Spettro delle dune", ru: "Призрак дюн", color: "#eab308", emoji: "👻" },
-      { minXp: 8001, maxXp: 10000, it: "Architetto dell'apocalisse", ru: "Архитектор апокалипсиса", color: "#f43f5e", emoji: "🔥" }
-    ];
-
-    let currentLang = (localStorage.getItem(LANG_KEY) === "it") ? "it" : "ru";
-    let rankLang = (localStorage.getItem(RANK_LANG_KEY) === "it") ? "it" : currentLang;
+    };
+    const isCreatorUser = () => { try { return localStorage.getItem(DEV_OWNER_KEY) === "1"; } catch { return false; } };
     const xpToLevel = (xp) => Math.max(1, Math.floor(Math.max(0, Number(xp || 0)) / XP_PER_LEVEL) + 1);
-    function getRankInfo(xp) {
-      const cleanXp = Math.max(0, Number(xp || 0));
-      let idx = 0; for (let i = 0; i < RANKS.length; i++) if (cleanXp >= RANKS[i].minXp) idx = i;
-      const cur = RANKS[idx], pct = Math.max(0, Math.min(100, Math.round(((cleanXp - cur.minXp) / Math.max(1, cur.maxXp - cur.minXp)) * 100)));
-      return { index: idx, current: cur, title: rankLang === "ru" ? cur.ru : cur.it, pct, color: cur.color, emoji: cur.emoji };
-    }
-    const renderRankBadgeHtml = (rk, label, size = "sm") => `<span class="rank-badge"><span class="rank-chip" style="border-color:${rk.color};color:${rk.color};font-size:${size==="lg"?"13px":"10px"};">${rk.emoji} ${label ?? rk.title}</span></span>`;
-    function toggleRankLang() { rankLang = rankLang === "it" ? "ru" : "it"; try { localStorage.setItem(RANK_LANG_KEY, rankLang); } catch {} renderProfileUI(); }
-
-    const BunkerAudio = (() => {
-      let enabled = localStorage.getItem(SOUND_KEY) !== "0", ctx = null, masterGain = null, ambGain = null, ambStarted = false;
-      function ensure() {
-        if (!enabled) return null;
-        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-        if (!ctx) { ctx = new AC(); masterGain = ctx.createGain(); masterGain.gain.value = 0.2; masterGain.connect(ctx.destination); ambGain = ctx.createGain(); ambGain.gain.value = 0.0001; ambGain.connect(masterGain); }
-        return ctx;
-      }
-      function burst(freq, dur, vol, type = "sine", slide = null) {
-        const c = ensure(); if (!c) return;
-        if (c.state === "suspended") c.resume().catch(() => {});
-        const now = c.currentTime, o = c.createOscillator(), g = c.createGain();
-        o.type = type; o.frequency.setValueAtTime(freq, now);
-        if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, slide), now + dur);
-        g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(vol, now + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        o.connect(g); g.connect(masterGain); o.start(now); o.stop(now + dur + 0.02);
-      }
-      return {
-        loadEnabled: () => enabled,
-        installUnlockListeners: () => document.addEventListener("pointerdown", () => { ensure()?.resume().catch(() => {}); }, { passive: true }),
-        tryAutoStart: () => {},
-        setContext: () => {},
-        setEnabled: (v) => { enabled = Boolean(v); try { localStorage.setItem(SOUND_KEY, enabled ? "1" : "0"); } catch {} },
-        isEnabled: () => enabled,
-        sfx: {
-          click: () => burst(680, 0.045, 0.08, "triangle", 480),
-          reveal: () => burst(540, 0.09, 0.1, "triangle", 860),
-          whisper: () => burst(880, 0.07, 0.08, "sine", 1180),
-          move: () => burst(260, 0.09, 0.09, "triangle", 390),
-          alert: () => burst(310, 0.16, 0.14, "sawtooth", 160),
-          kick: () => burst(130, 0.3, 0.2, "sawtooth", 40),
-          tick: () => burst(920, 0.035, 0.06, "square"),
-          epilogue: () => burst(392, 0.4, 0.1, "triangle")
-        }
-      };
-    })();
-
-    function createSupabaseClient() {
-      if (!window.supabase || !SUPABASE_ANON_KEY) return null;
-      try { return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch { return null; }
-    }
-    const sb = createSupabaseClient();
-
-    let room = null, roomChannel = null, lobbyChannel = null, pollTimer = null, briefTimerId = null, briefSecLeft = 25, iv = null, secLeft = 600;
-    let myName = "Игрок", myPlayerId = "", myIsHost = false, myReady = false, lobbyMembers = [], mapClickMode = "move", selectedWhisperPeerId = "", draftAvatarDataUrl = "", draftFrameClass = "";
-    const cfg = { mode: "normal", diff: "15", tone: "mix", time: "10" };
+    const getRankInfo = (xp) => {
+      const x = Math.max(0, Number(xp || 0));
+      let idx = 0; for (let i = 0; i < RANKS.length; i++) if (x >= RANKS[i].minXp) idx = i;
+      const cur = RANKS[idx];
+      return { index: idx, current: cur, title: currentLang === "it" ? cur.it : cur.ru, pct: Math.min(100, Math.round(((x - cur.minXp) / Math.max(1, cur.maxXp - cur.minXp)) * 100)) };
+    };
 
     function loadProfile() {
       try {
         const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
-        if (p && typeof p === "object") {
-          return {
-            name: String(p.name || "Игрок 1").trim().slice(0, 32) || "Игрок 1",
-            avatarDataUrl: p.avatarDataUrl || "",
-            activeFrame: p.activeFrame || "",
-            xp: Math.max(0, Number(p.xp || 0)),
-            gamesPlayed: Math.max(0, Number(p.gamesPlayed || 0)),
-            claimedRuns: p.claimedRuns || {},
-            achStats: p.achStats || {},
-            unlockedAchievements: Array.isArray(p.unlockedAchievements) ? p.unlockedAchievements : []
-          };
-        }
+        if (p) return { name: p.name || "Игрок 1", avatarDataUrl: p.avatarDataUrl || "", xp: Number(p.xp || 0), gamesPlayed: Number(p.gamesPlayed || 0), unlockedAchievements: Array.isArray(p.unlockedAchievements) ? p.unlockedAchievements : [] };
       } catch {}
-      return { name: "Игрок 1", avatarDataUrl: "", activeFrame: "", xp: 0, gamesPlayed: 0, claimedRuns: {}, achStats: {}, unlockedAchievements: [] };
+      return { name: "Игрок 1", avatarDataUrl: "", xp: 0, gamesPlayed: 0, unlockedAchievements: [] };
     }
-    function saveProfile(p) { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); return true; } catch { return false; } }
-    function getInitials(name) { const p = String(name || "?").trim().split(/\s+/); return ((p[0]?.[0] || "") + (p[1]?.[0] || "")).toUpperCase() || "?"; }
-    function setAvatarBox(el, av, name, frame = "") {
-      if (!el) return; el.classList.remove(...ALL_FRAME_CLASSES); if (frame) el.classList.add(frame);
-      if (av) { const img = document.createElement("img"); img.src = av; el.replaceChildren(img); } else el.textContent = getInitials(name);
-    }
-
-    // --- ЛОГИКА ПАНЕЛИ СОЗДАТЕЛЯ ---
-    function populateCreatorControls() {
-      const sel = document.getElementById("creatorTargetSelect");
-      const rankSel = document.getElementById("creatorRankSelect");
-      const achSel = document.getElementById("creatorAchSelect");
-      const p = loadProfile();
-      if (sel) {
-        const opts = [`<option value="${myPlayerId || "self"}">Я (${p.name})</option>`];
-        for (const pl of (room?.players || [])) {
-          if (pl.id !== myPlayerId) opts.push(`<option value="${pl.id}">${pl.name} (${pl.id})</option>`);
-        }
-        sel.innerHTML = opts.join("");
-      }
-      if (rankSel) {
-        rankSel.innerHTML = RANKS.map((r, i) => `<option value="${i}">${r.emoji} ${r.ru} (${r.minXp} XP)</option>`).join("");
-      }
-      if (achSel) {
-        achSel.innerHTML = ACHIEVEMENTS_100.map(a => `<option value="${a.id}">${a.id} — ${getAchTitle(a)} (+${a.xp} XP)</option>`).join("");
-      }
-    }
-    function getCreatorTargetId() {
-      if (!isCreatorUser()) return null;
-      const custom = (document.getElementById("creatorCustomIdInput")?.value || "").trim();
-      return custom || document.getElementById("creatorTargetSelect")?.value || myPlayerId || "self";
-    }
-    async function syncCreatorChangeToRoom(targetId, patch) {
-      if (!room) return;
-      room.creatorOverrides = room.creatorOverrides || {};
-      const cur = room.creatorOverrides[targetId] || {};
-      room.creatorOverrides[targetId] = { ...cur, ...patch, updatedAt: Date.now() };
-      const pl = (room.players || []).find(x => x.id === targetId);
-      if (pl && typeof patch.xp === "number") pl.xp = patch.xp;
-      await saveRoom(room);
-      // Опциональный вызов серверного RPC/Edge Function (если настроишь в Supabase)
-      if (sb && sb.functions?.invoke) {
-        try { await sb.functions.invoke("creator-progress", { body: { roomCode: room.code, targetPlayerId: targetId, ...patch } }); } catch {}
-      }
-    }
-    async function creatorApplyXp(mode) {
-      if (!isCreatorUser()) return;
-      const targetId = getCreatorTargetId();
-      const msg = document.getElementById("creatorAdminMsg");
-      const p = loadProfile();
-      const isSelf = targetId === myPlayerId || targetId === "self";
-      const curXp = isSelf ? p.xp : Number(room?.creatorOverrides?.[targetId]?.xp ?? room?.players?.find(x => x.id === targetId)?.xp ?? 0);
-      const nextXp = mode === "set"
-        ? Math.max(0, Number(document.getElementById("creatorSetXpInput")?.value || 0))
-        : Math.max(0, curXp + Number(document.getElementById("creatorDeltaXpInput")?.value || 0));
-
-      if (isSelf) { p.xp = nextXp; saveProfile(p); }
-      await syncCreatorChangeToRoom(targetId, { xp: nextXp });
-      BunkerAudio.sfx.reveal();
-      renderProfileUI();
-      if (msg) msg.textContent = `XP для ${targetId}: ${nextXp} (Ур. ${xpToLevel(nextXp)})`;
-    }
-    async function creatorApplyRank() {
-      if (!isCreatorUser()) return;
-      const targetId = getCreatorTargetId();
-      const idx = Math.max(0, Math.min(RANKS.length - 1, Number(document.getElementById("creatorRankSelect")?.value || 0)));
-      const rk = RANKS[idx];
-      const nextXp = rk.minXp;
-      const isSelf = targetId === myPlayerId || targetId === "self";
-      if (isSelf) { const p = loadProfile(); p.xp = nextXp; saveProfile(p); }
-      await syncCreatorChangeToRoom(targetId, { xp: nextXp, rankIndex: idx });
-      BunkerAudio.sfx.reveal();
-      renderProfileUI();
-      const msg = document.getElementById("creatorAdminMsg");
-      if (msg) msg.textContent = `Ранг «${rk.ru}» выдан (${targetId})`;
-    }
-    async function creatorToggleAch(grant) {
-      if (!isCreatorUser()) return;
-      const targetId = getCreatorTargetId();
-      const achId = document.getElementById("creatorAchSelect")?.value;
-      const ach = ACHIEVEMENTS_100.find(a => a.id === achId);
-      if (!ach) return;
-      const isSelf = targetId === myPlayerId || targetId === "self";
-      if (isSelf) {
-        const p = loadProfile();
-        p.unlockedAchievements = Array.isArray(p.unlockedAchievements) ? p.unlockedAchievements : [];
-        const has = p.unlockedAchievements.includes(ach.id);
-        if (grant && !has) { p.unlockedAchievements.push(ach.id); p.xp += ach.xp; if (ach.frame) p.activeFrame = ach.frame; }
-        if (!grant && has) { p.unlockedAchievements = p.unlockedAchievements.filter(x => x !== ach.id); p.xp = Math.max(0, p.xp - ach.xp); if (p.activeFrame === ach.frame) p.activeFrame = ""; }
-        saveProfile(p);
-      }
-      await syncCreatorChangeToRoom(targetId, { achievementId: ach.id, grant });
-      BunkerAudio.sfx.reveal();
-      renderProfileUI();
-      const msg = document.getElementById("creatorAdminMsg");
-      if (msg) msg.textContent = `${grant ? "Выдано" : "Снято"}: ${getAchTitle(ach)} → ${targetId}`;
-    }
-
-    function setAvatarFrame(cls) {
-      const p = loadProfile();
-      const unlocked = new Set(ACHIEVEMENTS_100.filter(a => a.frame && (p.unlockedAchievements || []).includes(a.id)).map(a => a.frame));
-      if (cls && !unlocked.has(cls) && !isCreatorUser()) return;
-      p.activeFrame = cls || ""; draftFrameClass = cls || ""; saveProfile(p); renderProfileUI();
-    }
-    function recordAchStat(statKey, delta = 1) {
-      const p = loadProfile(); p.achStats[statKey] = Math.max(0, Number(p.achStats[statKey] || 0) + delta);
-      for (const a of ACHIEVEMENTS_100) {
-        if (p.unlockedAchievements.includes(a.id)) continue;
-        if (Number(p.achStats[a.stat] || 0) >= a.target) { p.unlockedAchievements.push(a.id); p.xp += a.xp; if (a.frame && !p.activeFrame) p.activeFrame = a.frame; }
-      }
-      saveProfile(p); renderProfileUI();
-    }
-    function setAchFilter(tier) { achFilterTier = tier; document.querySelectorAll(".ach-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.tier === tier)); renderAchievementsUI(); }
-    function renderAchievementsUI() {
-      const box = document.getElementById("achievementsView"), picker = document.getElementById("framePickerView"), titleEl = document.getElementById("achSectionTitle");
-      if (!box || !picker) return;
-      const p = loadProfile(), unlocked = new Set(p.unlockedAchievements || []);
-      if (titleEl) titleEl.textContent = `Достижения (${unlocked.size} / ${ACHIEVEMENTS_100.length})`;
-      const unlockedFrames = new Set(ACHIEVEMENTS_100.filter(a => a.frame && unlocked.has(a.id)).map(a => a.frame));
-      picker.innerHTML = ACH_FRAMES.map(f => {
-        const ok = !f.cls || unlockedFrames.has(f.cls) || isCreatorUser();
-        return `<button class="choice ${p.activeFrame === f.cls ? "active-green" : ""}" ${ok ? "" : "disabled"} onclick="setAvatarFrame('${f.cls}')"><strong>${getFrameName(f.cls)}</strong><span>${p.activeFrame === f.cls ? "Активна" : ok ? "Выбрать" : "Закрыта"}</span></button>`;
-      }).join("");
-      const filtered = achFilterTier === "all" ? ACHIEVEMENTS_100 : ACHIEVEMENTS_100.filter(a => a.tier === achFilterTier);
-      box.innerHTML = filtered.slice(0, 40).map(a => {
-        const isOk = unlocked.has(a.id);
-        return `<div class="ach-item ${isOk ? "unlocked" : ""}"><div><strong>${getAchTitle(a)}</strong><div class="lbl">${getAchDesc(a)}</div></div><div class="ach-meta">+${a.xp} XP<br><span>${isOk ? "✓ Открыто" : "Закрыто"}</span></div></div>`;
-      }).join("");
-    }
-    function renderRanksTable(xp) {
-      const box = document.getElementById("ranksTableView"); if (!box) return;
-      const rk = getRankInfo(xp);
-      box.innerHTML = RANKS.map((r, i) => `<div class="rank-row ${i === rk.index ? "active-rank" : ""}"><div class="player-title"><span>${r.emoji}</span><strong style="color:${r.color};">${rankLang === "ru" ? r.ru : r.it}</strong></div><span class="lbl">${r.minXp}–${r.maxXp} XP</span></div>`).join("");
-    }
-    function renderProfileUI() {
-      const p = loadProfile(), lvl = xpToLevel(p.xp), rk = getRankInfo(p.xp);
-      document.getElementById("xpBadge").textContent = `УР. ${lvl} • ${rk.emoji} ${rk.title}`;
-      setAvatarBox(document.getElementById("landingAvatarBox"), p.avatarDataUrl, p.name, p.activeFrame);
-      document.getElementById("landingProfileName").textContent = p.name;
-      document.getElementById("landingLevelChip").textContent = `УР. ${lvl}`;
-      document.getElementById("landingRankWrap").innerHTML = renderRankBadgeHtml(rk, rk.title, "sm");
-      document.getElementById("landingXpBar").style.width = `${rk.pct}%`;
-      document.getElementById("landingXpText").textContent = `${p.xp} / ${rk.current.maxXp} XP • ${rk.title}`;
-      document.getElementById("landingGamesText").textContent = `Партий: ${p.gamesPlayed}`;
-      setAvatarBox(document.getElementById("profileEditorAvatar"), draftAvatarDataUrl || p.avatarDataUrl, p.name, draftFrameClass || p.activeFrame);
-      document.getElementById("profileEditorLevel").textContent = `УР. ${lvl}`;
-      document.getElementById("profileEditorRankWrap").innerHTML = renderRankBadgeHtml(rk, rk.title, "lg");
-      document.getElementById("profileEditorGames").textContent = `Партий: ${p.gamesPlayed}`;
-      document.getElementById("profileEditorXpBar").style.width = `${rk.pct}%`;
-      document.getElementById("profileEditorXpText").textContent = `${p.xp} / ${rk.current.maxXp} XP`;
-      renderRanksTable(p.xp); renderAchievementsUI(); renderDevBadge();
-    }
-    function openProfileScreen() { const p = loadProfile(); draftAvatarDataUrl = p.avatarDataUrl; draftFrameClass = p.activeFrame; document.getElementById("profileNameInput").value = p.name; renderProfileUI(); go("profile"); }
-    function openAccessScreen() { const p = loadProfile(); const hi = document.getElementById("hostName"); if (hi && hi.value === "Игрок 1") hi.value = p.name; go("access"); }
-    function handleAvatarFile(e) { const f = e?.target?.files?.[0]; if (!f || !f.type.startsWith("image/")) return; const r = new FileReader(); r.onload = () => { draftAvatarDataUrl = String(r.result || ""); renderProfileUI(); }; r.readAsDataURL(f); }
-    function resetAvatar() { draftAvatarDataUrl = ""; renderProfileUI(); }
-    function saveProfileFromForm() { const p = loadProfile(); p.name = (document.getElementById("profileNameInput").value || "Игрок 1").trim().slice(0,32) || "Игрок 1"; p.avatarDataUrl = draftAvatarDataUrl; p.activeFrame = draftFrameClass || p.activeFrame; saveProfile(p); document.getElementById("profileStatusMsg").textContent = "Профиль сохранён."; renderProfileUI(); }
-    function toggleLang() { currentLang = currentLang === "ru" ? "it" : "ru"; rankLang = currentLang; localStorage.setItem(LANG_KEY, currentLang); document.getElementById("langBtn").textContent = currentLang === "ru" ? "IT" : "RU"; renderProfileUI(); }
-    function toggleSound() { BunkerAudio.setEnabled(!BunkerAudio.isEnabled()); document.getElementById("soundBtn").textContent = BunkerAudio.isEnabled() ? "🔊 SFX+AMB" : "🔇 OFF"; }
+    function saveProfile(p) { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch {} }
     function go(id) { document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); document.getElementById("screen-" + id)?.classList.add("active"); }
-    function leaveToLanding() { room = null; go("landing"); }
+    function leaveToLanding() { stopSync(); room = null; go("landing"); }
+    function toggleLang() { currentLang = currentLang === "ru" ? "it" : "ru"; document.getElementById("langBtn").textContent = currentLang === "ru" ? "IT" : "RU"; renderProfileUI(); if (room) renderCurrentPhase(); }
     function pickOpt(el, cls) { const g = el.dataset.group; document.querySelectorAll(`[data-group="${g}"]`).forEach(x => x.classList.remove("active-green","active-amber","active-red")); el.classList.add(cls); cfg[g] = el.dataset.val; }
     function pickMode(el) { pickOpt(el, el.dataset.val === "deluxe" ? "active-red" : "active-green"); }
     function pickTone(el, cls) { pickOpt(el, cls); }
-    async function saveRoom(r) { room = r; try { localStorage.setItem("bunkerRoom_" + r.code, JSON.stringify(r)); } catch {} if (sb) { try { await sb.from(TABLE_NAME).upsert({ code: r.code, state: r, updated_at: new Date().toISOString() }, { onConflict: "code" }); } catch {} } }
-    async function createRoom() {
-      const p = loadProfile(), host = (document.getElementById("hostName").value || p.name).trim(), code = "BNK-" + Math.floor(1000 + Math.random() * 9000);
-      myPlayerId = Math.random().toString(36).slice(2, 7); myIsHost = true;
-      const r = { code, phase: "lobby", hostId: myPlayerId, mode: cfg.mode.toUpperCase(), diff: `${cfg.diff} лет`, tone: cfg.tone.toUpperCase(), minutes: Number(cfg.time), round: 1, players: [{ id: myPlayerId, name: host, xp: p.xp, out: false, votes: 0, roomId: "living", traits: [] }], eventsLog: [], creatorOverrides: {} };
-      await saveRoom(r); document.getElementById("stageRoomCodeView").textContent = code; document.getElementById("stageMetaView").textContent = `${r.mode} • ${r.diff} • ${r.tone}`; go("lobby");
-    }
-    async function joinRoom() { alert("Подключи код комнаты из лобби."); }
-    function renderTimer() { document.getElementById("timerView").textContent = `${String(Math.floor(secLeft/60)).padStart(2,"0")}:${String(secLeft%60).padStart(2,"0")}`; }
-    function toggleTimer() { if (iv) { clearInterval(iv); iv = null; return; } iv = setInterval(() => { if (secLeft > 0) { secLeft--; renderTimer(); } }, 1000); }
-    function resetRoomTimer() { clearInterval(iv); iv = null; secLeft = 600; renderTimer(); }
-    function finishAndComputeEpilogue() { const p = loadProfile(); p.xp += 100; p.gamesPlayed += 1; saveProfile(p); renderProfileUI(); alert("+100 XP за завершение партии!"); }
 
-    renderProfileUI();
+    function openProfileScreen() { const p = loadProfile(); draftAvatar = p.avatarDataUrl; document.getElementById("profileNameInput").value = p.name; renderProfileUI(); go("profile"); }
+    function openAccessScreen() { const p = loadProfile(); document.getElementById("hostName").value = p.name; document.getElementById("joinName").value = p.name; go("access"); }
+    function handleAvatarFile(e) { const f = e?.target?.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { draftAvatar = String(r.result || ""); renderProfileUI(); }; r.readAsDataURL(f); }
+    function resetAvatar() { draftAvatar = ""; renderProfileUI(); }
+    function saveProfileFromForm() { const p = loadProfile(); p.name = (document.getElementById("profileNameInput").value || "Игрок 1").trim(); p.avatarDataUrl = draftAvatar; saveProfile(p); document.getElementById("profileStatusMsg").textContent = "Сохранено."; renderProfileUI(); }
+
+    function openDevInfo() { alert("Режим создателя активен."); }
+    async function openDevUnlockModal() {
+      if (isCreatorUser()) { if (confirm("Отключить режим создателя?")) { localStorage.removeItem(DEV_OWNER_KEY); renderDevBadge(); } return; }
+      const secret = prompt("Введите ключ создателя:");
+      if (secret === null) return;
+      const h = await sha256Hex(secret.trim());
+      if (DEV_OWNER_HASH !== "REPLACE_WITH_YOUR_SHA256_HEX_HASH" && h === DEV_OWNER_HASH) { localStorage.setItem(DEV_OWNER_KEY, "1"); renderDevBadge(); }
+      else alert("Неверный ключ.");
+    }
+    function renderDevBadge() {
+      const active = isCreatorUser();
+      document.getElementById("devBadgeWrap").style.display = active ? "block" : "none";
+      document.getElementById("creatorAdminCard").style.display = active ? "block" : "none";
+      document.getElementById("devStatusLabel").textContent = active ? "Статус: активен" : "Статус: выкл";
+      if (active) populateCreatorControls();
+    }
+    function populateCreatorControls() {
+      const p = loadProfile();
+      const opts = [`<option value="${myPlayerId || "self"}">Я (${p.name})</option>`];
+      for (const pl of (room?.players || [])) if (pl.id !== myPlayerId) opts.push(`<option value="${pl.id}">${pl.name} (${pl.id})</option>`);
+      document.getElementById("creatorTargetSelect").innerHTML = opts.join("");
+      document.getElementById("creatorRankSelect").innerHTML = RANKS.map((r, i) => `<option value="${i}">${r.emoji} ${r.ru} (${r.minXp} XP)</option>`).join("");
+      document.getElementById("creatorAchSelect").innerHTML = ACHIEVEMENTS.map(a => `<option value="${a.id}">${a.title} (+${a.xp} XP)</option>`).join("");
+    }
+    function getCreatorTargetId() { return (document.getElementById("creatorCustomIdInput").value || "").trim() || document.getElementById("creatorTargetSelect").value || myPlayerId || "self"; }
+    async function syncCreatorChange(targetId, patch) {
+      if (!room) return;
+      room.creatorOverrides = room.creatorOverrides || {};
+      room.creatorOverrides[targetId] = { ...(room.creatorOverrides[targetId] || {}), ...patch };
+      await saveRoom(room);
+    }
+    async function creatorApplyXp(mode) {
+      if (!isCreatorUser()) return;
+      const targetId = getCreatorTargetId(), p = loadProfile(), isSelf = targetId === myPlayerId || targetId === "self";
+      const cur = isSelf ? p.xp : Number(room?.creatorOverrides?.[targetId]?.xp ?? 0);
+      const next = mode === "set" ? Math.max(0, Number(document.getElementById("creatorSetXpInput").value || 0)) : Math.max(0, cur + Number(document.getElementById("creatorDeltaXpInput").value || 0));
+      if (isSelf) { p.xp = next; saveProfile(p); }
+      await syncCreatorChange(targetId, { xp: next });
+      document.getElementById("creatorAdminMsg").textContent = `XP: ${next} (Ур. ${xpToLevel(next)})`;
+      renderProfileUI();
+    }
+    async function creatorApplyRank() {
+      if (!isCreatorUser()) return;
+      const targetId = getCreatorTargetId(), rk = RANKS[Number(document.getElementById("creatorRankSelect").value || 0)], isSelf = targetId === myPlayerId || targetId === "self";
+      if (isSelf) { const p = loadProfile(); p.xp = rk.minXp; saveProfile(p); }
+      await syncCreatorChange(targetId, { xp: rk.minXp });
+      document.getElementById("creatorAdminMsg").textContent = `Ранг: ${rk.ru}`;
+      renderProfileUI();
+    }
+    async function creatorToggleAch(grant) {
+      if (!isCreatorUser()) return;
+      const targetId = getCreatorTargetId(), ach = ACHIEVEMENTS.find(a => a.id === document.getElementById("creatorAchSelect").value);
+      if (!ach) return;
+      if (targetId === myPlayerId || targetId === "self") {
+        const p = loadProfile(), has = p.unlockedAchievements.includes(ach.id);
+        if (grant && !has) { p.unlockedAchievements.push(ach.id); p.xp += ach.xp; }
+        if (!grant && has) { p.unlockedAchievements = p.unlockedAchievements.filter(x => x !== ach.id); p.xp = Math.max(0, p.xp - ach.xp); }
+        saveProfile(p);
+      }
+      await syncCreatorChange(targetId, { achievementId: ach.id, grant });
+      document.getElementById("creatorAdminMsg").textContent = `${grant ? "Выдано" : "Снято"}: ${ach.title}`;
+      renderProfileUI();
+    }
+    function grantAchLocal(id) {
+      const p = loadProfile(), ach = ACHIEVEMENTS.find(a => a.id === id);
+      if (!ach || p.unlockedAchievements.includes(id)) return;
+      p.unlockedAchievements.push(id); p.xp += ach.xp; saveProfile(p); renderProfileUI();
+    }
+
+    function renderProfileUI() {
+      const p = loadProfile(), lvl = xpToLevel(p.xp), rk = getRankInfo(p.xp);
+      document.getElementById("xpBadge").textContent = `УР. ${lvl} • ${rk.current.emoji} ${rk.title}`;
+      document.getElementById("landingProfileName").textContent = p.name;
+      document.getElementById("landingLevelChip").textContent = `УР. ${lvl}`;
+      document.getElementById("landingRankWrap").innerHTML = `<span class="rank-chip" style="color:${rk.current.color};border-color:${rk.current.color};">${rk.current.emoji} ${rk.title}</span>`;
+      document.getElementById("landingXpBar").style.width = `${rk.pct}%`;
+      document.getElementById("landingXpText").textContent = `${p.xp} / ${rk.current.maxXp} XP • Партий: ${p.gamesPlayed}`;
+      document.getElementById("profileEditorLevel").textContent = `УР. ${lvl}`;
+      document.getElementById("profileEditorGames").textContent = `Партий: ${p.gamesPlayed}`;
+      document.getElementById("profileEditorRankWrap").innerHTML = `<span class="rank-chip" style="color:${rk.current.color};border-color:${rk.current.color};">${rk.current.emoji} ${rk.title}</span>`;
+      document.getElementById("profileEditorXpBar").style.width = `${rk.pct}%`;
+      document.getElementById("profileEditorXpText").textContent = `${p.xp} / ${rk.current.maxXp} XP`;
+      document.getElementById("ranksTableView").innerHTML = RANKS.map(r => `<div class="vote-line"><span>${r.emoji} ${currentLang === "it" ? r.it : r.ru}</span><span class="lbl">${r.minXp}–${r.maxXp} XP</span></div>`).join("");
+      document.getElementById("achievementsView").innerHTML = ACHIEVEMENTS.map(a => {
+        const ok = p.unlockedAchievements.includes(a.id);
+        return `<div class="ach-item ${ok ? "unlocked" : ""}"><strong>${a.title}</strong> <span class="lbl">+${a.xp} XP</span><div class="lbl">${a.desc} ${ok ? "• ✓" : ""}</div></div>`;
+      }).join("");
+      renderDevBadge();
+    }
+
+    function buildTraits(i) {
+      const roles = ["Врач", "Инженер", "Ботаник", "Связист", "Повар", "Охранник"];
+      const health = ["Здоров", "Астма", "Спортивен", "Аллергия"];
+      const hobby = ["Радиотехника", "Садоводство", "Шахматы", "Выживание"];
+      const baggage = ["Аптечка", "Набор ключей", "Семена", "Фонарь"];
+      return [
+        { k: "Профессия", v: roles[i % roles.length], open: false },
+        { k: "Здоровье", v: health[i % health.length], open: false },
+        { k: "Хобби", v: hobby[i % hobby.length], open: false },
+        { k: "Багаж", v: baggage[i % baggage.length], open: false }
+      ];
+    }
+    function normalizeRoom(r) {
+      r.players = Array.isArray(r.players) ? r.players : [];
+      r.roomsState = r.roomsState || Object.fromEntries(ROOMS_MAP.map(x => [x.id, "ok"]));
+      r.whispers = Array.isArray(r.whispers) ? r.whispers : [];
+      r.eventsLog = Array.isArray(r.eventsLog) ? r.eventsLog : [];
+      r.creatorOverrides = r.creatorOverrides || {};
+      return r;
+    }
+    function persistSession() {
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify({ code: room?.code, playerId: myPlayerId, isHost: myIsHost, ready: myReady })); } catch {}
+    }
+    async function saveRoom(r) {
+      normalizeRoom(r); room = r;
+      try { localStorage.setItem("bunkerRoom_" + r.code, JSON.stringify(r)); } catch {}
+      if (sb) { try { await sb.from(TABLE_NAME).upsert({ code: r.code, state: r, updated_at: new Date().toISOString() }, { onConflict: "code" }); } catch {} }
+    }
+    async function fetchRoom(code) {
+      const clean = String(code || "").trim().toUpperCase();
+      if (sb) {
+        try {
+          const { data } = await sb.from(TABLE_NAME).select("state").eq("code", clean).maybeSingle();
+          if (data?.state) return normalizeRoom(data.state);
+        } catch {}
+      }
+      try { const raw = localStorage.getItem("bunkerRoom_" + clean); if (raw) return normalizeRoom(JSON.parse(raw)); } catch {}
+      return null;
+    }
+    function stopSync() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (roomChannel && sb) { try { sb.removeChannel(roomChannel); } catch {} roomChannel = null; }
+    }
+    function startSync(code) {
+      stopSync();
+      pollTimer = setInterval(async () => {
+        const latest = await fetchRoom(code);
+        if (latest && JSON.stringify(latest) !== JSON.stringify(room)) { room = latest; renderCurrentPhase(); }
+      }, 2500);
+      if (sb) {
+        roomChannel = sb.channel("room_" + code).on("postgres_changes", { event: "*", schema: "public", table: TABLE_NAME, filter: `code=eq.${code}` }, payload => {
+          const next = payload?.new?.state;
+          if (next) { room = normalizeRoom(next); renderCurrentPhase(); }
+        }).subscribe();
+      }
+    }
+
+    async function createRoom() {
+      const p = loadProfile(), host = (document.getElementById("hostName").value || p.name).trim();
+      const code = "BNK-" + Math.floor(1000 + Math.random() * 9000);
+      myPlayerId = Math.random().toString(36).slice(2, 7); myIsHost = true; myReady = true;
+      const ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+      const r = normalizeRoom({
+        code, phase: "lobby", hostId: myPlayerId, mode: cfg.mode.toUpperCase(), diff: `${cfg.diff} лет`,
+        tone: cfg.tone.toUpperCase(), minutes: Number(cfg.time), round: 1, event: ev,
+        readyMap: { [myPlayerId]: true }, lastKicked: null,
+        players: [{ id: myPlayerId, name: host, xp: p.xp, out: false, votes: 0, roomId: "living", traits: buildTraits(0) }]
+      });
+      await saveRoom(r); persistSession(); startSync(code); renderCurrentPhase();
+    }
+    async function joinRoom() {
+      const code = (document.getElementById("joinCode").value || "").trim().toUpperCase();
+      if (!code) return alert("Введите код комнаты.");
+      const r = await fetchRoom(code);
+      if (!r) return alert("Комната не найдена.");
+      const p = loadProfile(), name = (document.getElementById("joinName").value || p.name).trim();
+      myPlayerId = Math.random().toString(36).slice(2, 7); myIsHost = false; myReady = false;
+      if (!r.players.some(x => x.name === name)) {
+        r.players.push({ id: myPlayerId, name, xp: p.xp, out: false, votes: 0, roomId: "living", traits: buildTraits(r.players.length) });
+      }
+      r.eventsLog.push(`${name} вошёл в комнату.`);
+      await saveRoom(r); persistSession(); startSync(code); renderCurrentPhase();
+    }
+    async function addLocalPlayer() {
+      if (!room) return;
+      const n = room.players.length + 1;
+      room.players.push({ id: Math.random().toString(36).slice(2, 7), name: `Игрок ${n}`, xp: 0, out: false, votes: 0, roomId: "living", traits: buildTraits(n) });
+      await saveRoom(room); renderCurrentPhase();
+    }
+    async function toggleReady() {
+      if (!room) return;
+      myReady = !myReady;
+      room.readyMap = room.readyMap || {};
+      room.readyMap[myPlayerId] = myReady;
+      persistSession(); await saveRoom(room); renderLobbyStage();
+    }
+    async function startGameFromLobby() {
+      if (!room) return;
+      room.phase = "briefing";
+      room.eventsLog.push("Игра запущена.");
+      await saveRoom(room); renderCurrentPhase();
+    }
+    function openBriefingScreen() { if (!room) return; room.phase = "briefing"; renderCurrentPhase(); }
+    async function proceedFromBriefing() {
+      if (!room) return;
+      room.phase = "game";
+      secLeft = (room.minutes || 10) * 60;
+      await saveRoom(room); renderCurrentPhase();
+    }
+    function copyInviteLink() {
+      if (!room) return;
+      const url = `${location.origin}${location.pathname}?room=${room.code}`;
+      navigator.clipboard?.writeText(url).catch(() => {});
+      alert(`Ссылка: ${url}`);
+    }
+
+    function renderCurrentPhase() {
+      if (!room) return;
+      document.getElementById("topStatus").textContent = `BUNKER // ${room.code}`;
+      if (room.phase === "lobby") renderLobbyStage();
+      else if (room.phase === "briefing") renderBriefingScreen();
+      else renderGame();
+    }
+    function renderLobbyStage() {
+      document.getElementById("stageRoomCodeView").textContent = room.code;
+      document.getElementById("stageMetaView").textContent = `${room.mode} • ${room.diff} • ${room.tone}`;
+      const readyCount = Object.values(room.readyMap || {}).filter(Boolean).length;
+      document.getElementById("stageReadyCounter").textContent = `Готовы: ${readyCount} / ${room.players.length}`;
+      document.getElementById("stageLobbyView").innerHTML = room.players.map(pl => `<div class="vote-line"><strong>${pl.name}</strong><span class="${room.readyMap?.[pl.id] ? "badge-ok" : "badge-wait"}">${room.readyMap?.[pl.id] ? "ГОТОВ" : "ЖДЁТ"}</span></div>`).join("");
+      go("lobby");
+    }
+    function renderBriefingScreen() {
+      document.getElementById("briefRoomCodeView").textContent = room.code;
+      document.getElementById("briefingTitle").textContent = room.event?.title || "Катастрофа";
+      document.getElementById("briefStoryText").textContent = `${room.event?.desc || ""} Срок изоляции: ${room.diff}.`;
+      go("briefing");
+    }
+    function renderGame() {
+      document.getElementById("roomCodeView").textContent = room.code;
+      document.getElementById("roundBadge").textContent = `РАУНД ${room.round || 1}`;
+      document.getElementById("roundEventTitle").textContent = room.event?.title || "Событие";
+      document.getElementById("roundEventDesc").textContent = room.event?.desc || "";
+      document.getElementById("metaView").textContent = `${room.mode} • ${room.diff} • ${room.tone}`;
+      document.getElementById("catTitle").textContent = "Протокол бункера";
+      document.getElementById("catDesc").textContent = "Раскрывайте факты, перемещайте игроков и выбирайте, кого отправить за шлюз.";
+
+      const alive = room.players.filter(p => !p.out);
+      const opts = alive.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+      document.getElementById("missionPlayerSelect").innerHTML = opts;
+      document.getElementById("mapPlayerSelect").innerHTML = opts;
+      const peers = room.players.filter(p => p.id !== myPlayerId);
+      document.getElementById("whisperPeerSelect").innerHTML = peers.length ? peers.map(p => `<option value="${p.id}">${p.name}</option>`).join("") : `<option value="">Нет собеседников</option>`;
+      if (!selectedWhisperPeerId && peers[0]) selectedWhisperPeerId = peers[0].id;
+      renderWhisperThread();
+      renderMap();
+      renderCards();
+      renderVotes();
+      renderLog();
+      renderTimer();
+      go("game");
+    }
+
+    async function sendPlayerOnMission() {
+      const id = document.getElementById("missionPlayerSelect").value;
+      const pl = room.players.find(x => x.id === id);
+      if (!pl) return;
+      room.eventsLog.push(`${pl.name} отправлен на задание.`);
+      document.getElementById("missionStatusMsg").textContent = `${pl.name} на задании.`;
+      await saveRoom(room); renderLog();
+    }
+    function onWhisperPeerChange() { selectedWhisperPeerId = document.getElementById("whisperPeerSelect").value; renderWhisperThread(); }
+    function renderWhisperThread() {
+      const peer = selectedWhisperPeerId;
+      const msgs = room.whispers.filter(m => (m.from === myPlayerId && m.to === peer) || (m.from === peer && m.to === myPlayerId));
+      document.getElementById("whisperThreadView").innerHTML = msgs.map(m => `<div class="whisper-msg"><strong>${m.fromName}:</strong> ${m.text}</div>`).join("") || `<div class="lbl">Сообщений пока нет.</div>`;
+    }
+    async function sendWhisper() {
+      const inp = document.getElementById("whisperInput"), text = (inp.value || "").trim(), to = document.getElementById("whisperPeerSelect").value;
+      if (!text || !to) return;
+      room.whispers.push({ from: myPlayerId, fromName: loadProfile().name, to, text });
+      inp.value = "";
+      grantAchLocal("ach_02");
+      await saveRoom(room); renderWhisperThread();
+    }
+    function toggleMapClickMode() {
+      mapClickMode = mapClickMode === "move" ? "status" : "move";
+      document.getElementById("cycleStatusModeBtn").textContent = mapClickMode === "move" ? "Режим: Переезд" : "Режим: Статус";
+    }
+    function renderMap() {
+      document.getElementById("bunkerMapView").innerHTML = ROOMS_MAP.map(rm => {
+        const st = room.roomsState?.[rm.id] || "ok";
+        const occ = room.players.filter(p => !p.out && p.roomId === rm.id).map(p => p.name).join(", ");
+        return `<div class="room-tile st-${st}" onclick="onRoomTileClick('${rm.id}')"><div class="room-top"><strong>${rm.name}</strong><span class="lbl">${st.toUpperCase()}</span></div><div class="lbl">${occ || "Пусто"}</div></div>`;
+      }).join("");
+    }
+    async function onRoomTileClick(roomId) {
+      if (mapClickMode === "status") {
+        const order = ["ok", "repair", "hazard"];
+        const cur = room.roomsState[roomId] || "ok";
+        room.roomsState[roomId] = order[(order.indexOf(cur) + 1) % order.length];
+        room.eventsLog.push(`Статус отсека ${roomId} изменён на ${room.roomsState[roomId]}.`);
+      } else {
+        const pid = document.getElementById("mapPlayerSelect").value;
+        const pl = room.players.find(x => x.id === pid);
+        if (pl) { pl.roomId = roomId; room.eventsLog.push(`${pl.name} перешёл в ${roomId}.`); grantAchLocal("ach_03"); }
+      }
+      await saveRoom(room); renderMap(); renderLog();
+    }
+    function renderCards() {
+      document.getElementById("cardsView").innerHTML = room.players.map((pl, pi) => `
+        <div class="player-box">
+          <div class="player-head"><strong>${pl.name}</strong><span class="${pl.out ? "badge-out" : "badge-ok"}">${pl.out ? "ВЫБЫЛ" : "В БУНКЕРЕ"}</span></div>
+          ${pl.traits.map((tr, ti) => `<div class="trait-row ${tr.open ? "revealed" : ""}" onclick="revealTrait(${pi},${ti})"><span>${tr.k}</span><strong>${tr.open ? tr.v : "Скрыто (нажми)"}</strong></div>`).join("")}
+        </div>`).join("");
+    }
+    async function revealTrait(pi, ti) {
+      const tr = room.players[pi]?.traits?.[ti];
+      if (!tr || tr.open) return;
+      tr.open = true;
+      room.eventsLog.push(`Раскрыта черта: ${room.players[pi].name} — ${tr.k}: ${tr.v}.`);
+      grantAchLocal("ach_01");
+      await saveRoom(room); renderCards(); renderLog();
+    }
+    function renderVotes() {
+      document.getElementById("voteView").innerHTML = room.players.filter(p => !p.out).map(pl => `<div class="vote-line"><span>${pl.name} (голосов: ${pl.votes || 0})</span><button class="mini-btn" onclick="addVote('${pl.id}')">+1 голос</button></div>`).join("");
+      document.getElementById("undoKickBtn").style.display = room.lastKicked ? "block" : "none";
+    }
+    async function addVote(id) { const pl = room.players.find(x => x.id === id); if (!pl) return; pl.votes = (pl.votes || 0) + 1; await saveRoom(room); renderVotes(); }
+    async function kickLeader() {
+      const alive = room.players.filter(p => !p.out);
+      if (!alive.length) return;
+      alive.sort((a, b) => (b.votes || 0) - (a.votes || 0));
+      const leader = alive[0];
+      leader.out = true;
+      room.lastKicked = leader.id;
+      room.round = (room.round || 1) + 1;
+      room.event = EVENTS[room.round % EVENTS.length];
+      room.eventsLog.push(`${leader.name} изгнан за шлюз.`);
+      document.getElementById("kickMsg").textContent = `Изгнан: ${leader.name}`;
+      grantAchLocal("ach_04");
+      await saveRoom(room); renderGame();
+    }
+    async function undoLastKick() {
+      if (!room.lastKicked) return;
+      const pl = room.players.find(x => x.id === room.lastKicked);
+      if (pl) { pl.out = false; pl.votes = 0; room.eventsLog.push(`Откат изгнания: ${pl.name}.`); }
+      room.lastKicked = null;
+      await saveRoom(room); renderGame();
+    }
+    function renderLog() { document.getElementById("logView").innerHTML = (room.eventsLog || []).slice(-10).reverse().map(x => `<div class="log-item">${x}</div>`).join(""); }
+    function renderTimer() { document.getElementById("timerView").textContent = `${String(Math.floor(secLeft / 60)).padStart(2, "0")}:${String(secLeft % 60).padStart(2, "0")}`; }
+    function toggleTimer() {
+      if (iv) { clearInterval(iv); iv = null; document.getElementById("timerToggleBtn").textContent = "Старт"; return; }
+      document.getElementById("timerToggleBtn").textContent = "Пауза";
+      iv = setInterval(() => { if (secLeft > 0) { secLeft--; renderTimer(); } }, 1000);
+    }
+    function resetRoomTimer() { clearInterval(iv); iv = null; secLeft = (room?.minutes || 10) * 60; document.getElementById("timerToggleBtn").textContent = "Старт"; renderTimer(); }
+    async function finishAndComputeEpilogue() {
+      const alive = room.players.filter(p => !p.out);
+      const p = loadProfile(); p.gamesPlayed += 1; saveProfile(p);
+      grantAchLocal("ach_05");
+      document.getElementById("epilogueCard").style.display = "block";
+      document.getElementById("epilogueVerdictTitle").textContent = alive.length ? "Бункер пережил изоляцию" : "Никто не выжил";
+      document.getElementById("epilogueSummary").textContent = `Внутри осталось игроков: ${alive.length} из ${room.players.length}.`;
+    }
+
+    (async function init() {
+      renderProfileUI();
+      const paramCode = new URLSearchParams(location.search).get("room");
+      if (paramCode) {
+        const r = await fetchRoom(paramCode);
+        if (r) { room = r; startSync(r.code); renderCurrentPhase(); return; }
+      }
+      try {
+        const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (sess?.code) {
+          const r = await fetchRoom(sess.code);
+          if (r) { room = r; myPlayerId = sess.playerId || ""; myIsHost = Boolean(sess.isHost); myReady = Boolean(sess.ready); startSync(r.code); renderCurrentPhase(); }
+        }
+      } catch {}
+    })();
   </script>
 </body>
 </html>
