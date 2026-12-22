@@ -48,6 +48,11 @@
         radial-gradient(circle at 50% 8%, rgba(239, 68, 68, 0.22), transparent 52%),
         #090506;
     }
+    body.apocalypse-tone {
+      background:
+        radial-gradient(circle at 50% 8%, rgba(234, 179, 8, 0.16), transparent 52%),
+        #080705;
+    }
     .choice[data-group="mode"][data-val="deluxe"] {
       grid-column: span 2;
       border-color: rgba(239, 68, 68, 0.45);
@@ -81,200 +86,62 @@
       border-color: rgba(239, 68, 68, 0.65) !important;
       background: linear-gradient(180deg, rgba(239, 68, 68, 0.14), var(--card) 65%) !important;
     }
+    .apoc-card {
+      border-color: rgba(234, 179, 8, 0.55) !important;
+      background: linear-gradient(180deg, rgba(234, 179, 8, 0.09), var(--card) 65%) !important;
+    }
+    .pol-badge {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .pol-good { color: var(--green); border-color: rgba(59, 227, 122, 0.45); background: rgba(59, 227, 122, 0.1); }
+    .pol-bad  { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.1); }
+    .trade-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      margin-top: 8px;
+    }
 
     button, .choice, .room-tile, .trait-row:not(.readonly-trait), .xp-pill, .pill-btn, .mini-btn, .ach-filter-btn {
       touch-action: manipulation;
     }
     .wrap { max-width: 560px; margin: 0 auto; }
-    .topbar {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      margin-bottom: 20px;
-      gap: 8px;
-    }
-    .topbar-status-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 16px;
-    }
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      flex-shrink: 0;
-    }
-    .brand-mini {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 0.12em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .xp-pill {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 7px 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(234, 179, 8, 0.45);
-      background: rgba(234, 179, 8, 0.08);
-      color: var(--amber);
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .pill-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .pill-btn.lang-btn {
-      font-family: var(--mono);
-      font-weight: 700;
-      border-color: rgba(59, 227, 122, 0.45);
-      color: var(--green);
-    }
-    .pill-btn.amber-btn {
-      border-color: rgba(234, 179, 8, 0.55);
-      color: var(--amber);
-    }
-    .pill-btn.sound-btn.muted {
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-    }
+    .topbar { display: flex; flex-direction: column; align-items: stretch; margin-bottom: 20px; gap: 8px; }
+    .topbar-status-row { display: flex; justify-content: space-between; align-items: center; min-height: 16px; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+    .brand-mini { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .xp-pill { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(234, 179, 8, 0.45); background: rgba(234, 179, 8, 0.08); color: var(--amber); white-space: nowrap; cursor: pointer; }
+    .pill-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 10px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+    .pill-btn.lang-btn { font-family: var(--mono); font-weight: 700; border-color: rgba(59, 227, 122, 0.45); color: var(--green); }
+    .pill-btn.amber-btn { border-color: rgba(234, 179, 8, 0.55); color: var(--amber); }
+    .pill-btn.sound-btn.muted { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
     .screen { display: none; }
     .screen.active { display: block; overscroll-behavior-y: contain; }
     #screen-game.active { overscroll-behavior-y: contain; }
 
     .hero { text-align: center; padding: 20px 8px 24px; }
-    .brand-logo-wrap {
-      position: relative;
-      width: 120px;
-      height: 120px;
-      margin: 0 auto 14px;
-      border-radius: 26px;
-      overflow: hidden;
-      border: 1px solid rgba(234, 179, 8, 0.65);
-      box-shadow:
-        0 0 28px rgba(234, 179, 8, 0.18),
-        0 0 38px rgba(59, 227, 122, 0.16);
-      background: radial-gradient(circle at 50% 35%, #18201b, var(--panel));
-      display: grid;
-      place-items: center;
-    }
-    .brand-logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      position: relative;
-      z-index: 2;
-      filter: contrast(1.05) saturate(1.06);
-    }
-    .brand-logo-fallback {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      font-size: 40px;
-      color: var(--amber);
-      z-index: 1;
-    }
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(16, 23, 19, 0.9);
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      color: var(--muted);
-      margin-bottom: 18px;
-    }
-    .dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--green); box-shadow: 0 0 10px var(--green);
-    }
-    .hero h1 {
-      font-size: 52px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      color: var(--green);
-      text-shadow: 0 0 28px rgba(59, 227, 122, 0.35);
-      margin-bottom: 14px;
-    }
-    .hero p {
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 14px;
-      max-width: 360px;
-      margin: 0 auto 28px;
-    }
+    .brand-logo-wrap { position: relative; width: 120px; height: 120px; margin: 0 auto 14px; border-radius: 26px; overflow: hidden; border: 1px solid rgba(234, 179, 8, 0.65); box-shadow: 0 0 28px rgba(234, 179, 8, 0.18), 0 0 38px rgba(59, 227, 122, 0.16); background: radial-gradient(circle at 50% 35%, #18201b, var(--panel)); display: grid; place-items: center; }
+    .brand-logo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; position: relative; z-index: 2; filter: contrast(1.05) saturate(1.06); }
+    .brand-logo-fallback { position: absolute; inset: 0; display: grid; place-items: center; font-size: 40px; color: var(--amber); z-index: 1; }
+    .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: rgba(16, 23, 19, 0.9); font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 18px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .hero h1 { font-size: 52px; font-weight: 900; letter-spacing: 0.08em; color: var(--green); text-shadow: 0 0 28px rgba(59, 227, 122, 0.35); margin-bottom: 14px; }
+    .hero p { color: var(--muted); font-family: var(--mono); font-size: 14px; max-width: 360px; margin: 0 auto 28px; }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .card.event-card {
-      border-color: rgba(234, 179, 8, 0.45);
-      background: linear-gradient(180deg, rgba(234, 179, 8, 0.07), var(--card) 55%);
-    }
-    .card.epilogue-card {
-      border-color: rgba(59, 227, 122, 0.45);
-      background: linear-gradient(180deg, rgba(59, 227, 122, 0.08), var(--card) 55%);
-    }
-    .card.profile-card {
-      border-color: rgba(234, 179, 8, 0.45);
-      background: linear-gradient(180deg, rgba(234, 179, 8, 0.06), var(--card) 60%);
-    }
-    .profile-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .avatar-box {
-      position: relative;
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      border: 1px solid rgba(234, 179, 8, 0.55);
-      background: var(--panel);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      flex-shrink: 0;
-      font-family: var(--mono);
-      font-weight: 800;
-      font-size: 20px;
-      color: var(--amber);
-    }
-    .avatar-box.lg {
-      width: 96px;
-      height: 96px;
-      border-radius: 24px;
-      font-size: 30px;
-    }
-    .avatar-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .card.event-card { border-color: rgba(234, 179, 8, 0.45); background: linear-gradient(180deg, rgba(234, 179, 8, 0.07), var(--card) 55%); }
+    .card.epilogue-card { border-color: rgba(59, 227, 122, 0.45); background: linear-gradient(180deg, rgba(59, 227, 122, 0.08), var(--card) 55%); }
+    .card.profile-card { border-color: rgba(234, 179, 8, 0.45); background: linear-gradient(180deg, rgba(234, 179, 8, 0.06), var(--card) 60%); }
+    .profile-row { display: flex; align-items: center; gap: 14px; }
+    .avatar-box { position: relative; width: 64px; height: 64px; border-radius: 18px; border: 1px solid rgba(234, 179, 8, 0.55); background: var(--panel); display: grid; place-items: center; overflow: hidden; flex-shrink: 0; font-family: var(--mono); font-weight: 800; font-size: 20px; color: var(--amber); }
+    .avatar-box.lg { width: 96px; height: 96px; border-radius: 24px; font-size: 30px; }
+    .avatar-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .frame-scanner   { border-color: #3be37a !important; box-shadow: 0 0 0 2px rgba(59,227,122,.28), 0 0 14px rgba(59,227,122,.25); }
     .frame-ghost     { border-color: #94a3b8 !important; box-shadow: 0 0 0 2px rgba(148,163,184,.28), 0 0 14px rgba(148,163,184,.22); }
     .frame-blueprint { border-color: #38bdf8 !important; box-shadow: 0 0 0 2px rgba(56,189,248,.28), 0 0 14px rgba(56,189,248,.25); }
@@ -283,217 +150,50 @@
     .frame-archive   { border-color: #a855f7 !important; box-shadow: 0 0 0 2px rgba(168,85,247,.32), 0 0 18px rgba(168,85,247,.28); }
     .frame-bio       { border-color: #ef4444 !important; box-shadow: 0 0 0 2px rgba(239,68,68,.38), 0 0 20px rgba(239,68,68,.35); animation: pulseBio 2.2s infinite; }
     .frame-architect { border-color: #f97316 !important; box-shadow: 0 0 0 2px rgba(249,115,22,.42), 0 0 24px rgba(234,179,8,.42); animation: pulseArch 2.6s infinite; }
-    @keyframes pulseBio {
-      0%, 100% { box-shadow: 0 0 0 2px rgba(239,68,68,.35), 0 0 14px rgba(239,68,68,.28); }
-      50%      { box-shadow: 0 0 0 3px rgba(239,68,68,.65), 0 0 26px rgba(239,68,68,.55); }
-    }
-    @keyframes pulseArch {
-      0%, 100% { box-shadow: 0 0 0 2px rgba(249,115,22,.35), 0 0 16px rgba(234,179,8,.3); }
-      50%      { box-shadow: 0 0 0 3px rgba(250,204,21,.75), 0 0 28px rgba(249,115,22,.6); }
-    }
-
-    /* === НОВЫЕ МОДЕЛИ И ЦВЕТА РАМОК === */
-    @property --ang {
-      syntax: "<angle>";
-      initial-value: 0deg;
-      inherits: false;
-    }
-    @keyframes spinRainbow {
-      to { --ang: 360deg; }
-    }
-    .frame-rainbow {
-      border: 3px solid transparent !important;
-      background:
-        linear-gradient(var(--panel), var(--panel)) padding-box,
-        conic-gradient(from var(--ang, 0deg), #ff0040, #ff9900, #ffee00, #33ff00, #00e5ff, #6633ff, #ff00cc, #ff0040) border-box !important;
-      box-shadow: 0 0 18px rgba(255, 0, 204, 0.35), 0 0 18px rgba(0, 229, 255, 0.3);
-      animation: spinRainbow 3s linear infinite;
-    }
-    .frame-gold-double {
-      border: 3px double #facc15 !important;
-      outline: 2px solid rgba(250, 204, 21, 0.35);
-      outline-offset: 2px;
-      box-shadow: 0 0 18px rgba(250, 204, 21, 0.45), inset 0 0 10px rgba(250, 204, 21, 0.25);
-    }
-    .frame-radar {
-      border: 2px dashed #22d3ee !important;
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15), 0 0 16px rgba(34, 211, 238, 0.4);
-      animation: pulseRadar 2s ease-in-out infinite;
-    }
-    @keyframes pulseRadar {
-      0%, 100% { box-shadow: 0 0 0 2px rgba(34,211,238,.18), 0 0 12px rgba(34,211,238,.3); }
-      50%      { box-shadow: 0 0 0 5px rgba(34,211,238,.08), 0 0 24px rgba(34,211,238,.65); }
-    }
-    .frame-sunset {
-      border: 3px solid transparent !important;
-      background:
-        linear-gradient(var(--panel), var(--panel)) padding-box,
-        linear-gradient(135deg, #f43f5e, #fb923c, #facc15) border-box !important;
-      box-shadow: 0 0 18px rgba(244, 63, 94, 0.45);
-    }
-    .frame-ice {
-      border: 2px solid #e0f2fe !important;
-      outline: 2px dotted #38bdf8;
-      outline-offset: 2px;
-      box-shadow: 0 0 18px rgba(186, 230, 253, 0.55);
-    }
-    .frame-toxic {
-      border: 3px ridge #a3e635 !important;
-      box-shadow: 0 0 16px rgba(163, 230, 53, 0.55), inset 0 0 8px rgba(163, 230, 53, 0.25);
-    }
-    .frame-void {
-      border: 2px solid #c084fc !important;
-      outline: 2px solid rgba(139, 92, 246, 0.45);
-      outline-offset: 3px;
-      box-shadow: 0 0 22px rgba(168, 85, 247, 0.6);
-      animation: pulseVoid 2.4s infinite;
-    }
-    @keyframes pulseVoid {
-      0%, 100% { box-shadow: 0 0 14px rgba(168,85,247,.45); }
-      50%      { box-shadow: 0 0 28px rgba(217,70,239,.8); }
-    }
-    .frame-inferno {
-      border: 3px solid transparent !important;
-      background:
-        linear-gradient(var(--panel), var(--panel)) padding-box,
-        linear-gradient(180deg, #fef08a, #f97316, #dc2626) border-box !important;
-      box-shadow: 0 0 20px rgba(249, 115, 22, 0.6);
-      animation: pulseInferno 1.6s ease-in-out infinite;
-    }
-    @keyframes pulseInferno {
-      0%, 100% { box-shadow: 0 0 14px rgba(239,68,68,.5); }
-      50%      { box-shadow: 0 0 28px rgba(251,146,60,.85); }
-    }
-    .frame-holo {
-      border: 2px solid #a5f3fc !important;
-      box-shadow:
-        -3px 0 14px rgba(244, 114, 182, 0.55),
-         3px 0 14px rgba(34, 211, 238, 0.55),
-         0 0 16px rgba(192, 132, 252, 0.45);
-    }
-    .avatar-box.frame-round-rainbow,
-    .mini-avatar.frame-round-rainbow {
-      border-radius: 50% !important;
-      border: 3px solid transparent !important;
-      background:
-        linear-gradient(var(--panel), var(--panel)) padding-box,
-        conic-gradient(from var(--ang, 0deg), #ff0040, #ff9900, #ffee00, #33ff00, #00e5ff, #6633ff, #ff00cc, #ff0040) border-box !important;
-      box-shadow: 0 0 20px rgba(0, 229, 255, 0.45);
-      animation: spinRainbow 2.5s linear infinite;
-    }
+    @keyframes pulseBio { 0%, 100% { box-shadow: 0 0 0 2px rgba(239,68,68,.35), 0 0 14px rgba(239,68,68,.28); } 50% { box-shadow: 0 0 0 3px rgba(239,68,68,.65), 0 0 26px rgba(239,68,68,.55); } }
+    @keyframes pulseArch { 0%, 100% { box-shadow: 0 0 0 2px rgba(249,115,22,.35), 0 0 16px rgba(234,179,8,.3); } 50% { box-shadow: 0 0 0 3px rgba(250,204,21,.75), 0 0 28px rgba(249,115,22,.6); } }
+    @property --ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+    @keyframes spinRainbow { to { --ang: 360deg; } }
+    .frame-rainbow { border: 3px solid transparent !important; background: linear-gradient(var(--panel), var(--panel)) padding-box, conic-gradient(from var(--ang, 0deg), #ff0040, #ff9900, #ffee00, #33ff00, #00e5ff, #6633ff, #ff00cc, #ff0040) border-box !important; box-shadow: 0 0 18px rgba(255, 0, 204, 0.35), 0 0 18px rgba(0, 229, 255, 0.3); animation: spinRainbow 3s linear infinite; }
+    .frame-gold-double { border: 3px double #facc15 !important; outline: 2px solid rgba(250, 204, 21, 0.35); outline-offset: 2px; box-shadow: 0 0 18px rgba(250, 204, 21, 0.45), inset 0 0 10px rgba(250, 204, 21, 0.25); }
+    .frame-radar { border: 2px dashed #22d3ee !important; box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15), 0 0 16px rgba(34, 211, 238, 0.4); animation: pulseRadar 2s ease-in-out infinite; }
+    @keyframes pulseRadar { 0%, 100% { box-shadow: 0 0 0 2px rgba(34,211,238,.18), 0 0 12px rgba(34,211,238,.3); } 50% { box-shadow: 0 0 0 5px rgba(34,211,238,.08), 0 0 24px rgba(34,211,238,.65); } }
+    .frame-sunset { border: 3px solid transparent !important; background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, #f43f5e, #fb923c, #facc15) border-box !important; box-shadow: 0 0 18px rgba(244, 63, 94, 0.45); }
+    .frame-ice { border: 2px solid #e0f2fe !important; outline: 2px dotted #38bdf8; outline-offset: 2px; box-shadow: 0 0 18px rgba(186, 230, 253, 0.55); }
+    .frame-toxic { border: 3px ridge #a3e635 !important; box-shadow: 0 0 16px rgba(163, 230, 53, 0.55), inset 0 0 8px rgba(163, 230, 53, 0.25); }
+    .frame-void { border: 2px solid #c084fc !important; outline: 2px solid rgba(139, 92, 246, 0.45); outline-offset: 3px; box-shadow: 0 0 22px rgba(168, 85, 247, 0.6); animation: pulseVoid 2.4s infinite; }
+    @keyframes pulseVoid { 0%, 100% { box-shadow: 0 0 14px rgba(168,85,247,.45); } 50% { box-shadow: 0 0 28px rgba(217,70,239,.8); } }
+    .frame-inferno { border: 3px solid transparent !important; background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(180deg, #fef08a, #f97316, #dc2626) border-box !important; box-shadow: 0 0 20px rgba(249, 115, 22, 0.6); animation: pulseInferno 1.6s ease-in-out infinite; }
+    @keyframes pulseInferno { 0%, 100% { box-shadow: 0 0 14px rgba(239,68,68,.5); } 50% { box-shadow: 0 0 28px rgba(251,146,60,.85); } }
+    .frame-holo { border: 2px solid #a5f3fc !important; box-shadow: -3px 0 14px rgba(244, 114, 182, 0.55), 3px 0 14px rgba(34, 211, 238, 0.55), 0 0 16px rgba(192, 132, 252, 0.45); }
+    .avatar-box.frame-round-rainbow, .mini-avatar.frame-round-rainbow { border-radius: 50% !important; border: 3px solid transparent !important; background: linear-gradient(var(--panel), var(--panel)) padding-box, conic-gradient(from var(--ang, 0deg), #ff0040, #ff9900, #ffee00, #33ff00, #00e5ff, #6633ff, #ff00cc, #ff0040) border-box !important; box-shadow: 0 0 20px rgba(0, 229, 255, 0.45); animation: spinRainbow 2.5s linear infinite; }
 
     .profile-info { flex: 1; min-width: 0; }
-    .profile-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
-    }
-    .profile-name {
-      font-size: 17px;
-      font-weight: 800;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .lvl-chip {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(59, 227, 122, 0.45);
-      color: var(--green);
-      background: rgba(59, 227, 122, 0.08);
-      white-space: nowrap;
-    }
-    .rank-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      max-width: 100%;
-    }
-    .rank-chip {
-      font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(234, 179, 8, 0.45);
-      color: var(--amber);
-      background: rgba(234, 179, 8, 0.08);
-      white-space: nowrap;
-    }
-    .rank-emoji {
-      font-size: 20px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-    .xp-bar {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      overflow: hidden;
-      margin: 6px 0;
-    }
-    .xp-bar > i {
-      display: block;
-      height: 100%;
-      background: linear-gradient(90deg, var(--green), var(--amber));
-      transition: width 0.25s ease;
-    }
-    .profile-sub {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--muted);
-      flex-wrap: wrap;
-    }
-    .profile-editor-head {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 14px;
-    }
+    .profile-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .profile-name { font-size: 17px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lvl-chip { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(59, 227, 122, 0.45); color: var(--green); background: rgba(59, 227, 122, 0.08); white-space: nowrap; }
+    .rank-badge { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+    .rank-chip { font-family: var(--mono); font-size: 10px; font-weight: 800; letter-spacing: 0.05em; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(234, 179, 8, 0.45); color: var(--amber); background: rgba(234, 179, 8, 0.08); white-space: nowrap; }
+    .rank-emoji { font-size: 20px; line-height: 1; flex-shrink: 0; }
+    .xp-bar { width: 100%; height: 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); overflow: hidden; margin: 6px 0; }
+    .xp-bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--green), var(--amber)); transition: width 0.25s ease; }
+    .profile-sub { display: flex; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+    .profile-editor-head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
     .file-hidden { display: none; }
 
     .ach-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .ach-filter-btn {
-      padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--panel); color: var(--muted); font-family: var(--mono); font-size: 11px; cursor: pointer;
-    }
+    .ach-filter-btn { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); font-family: var(--mono); font-size: 11px; cursor: pointer; }
     .ach-filter-btn.active { border-color: var(--green); color: var(--green); background: rgba(59,227,122,.1); }
     .ach-summary { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 8px; }
     .ach-list { display: grid; gap: 7px; max-height: 360px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
-    .ach-item {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
-      padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel);
-    }
-    .ach-item.unlocked {
-      border-color: rgba(59, 227, 122, 0.5);
-      background: rgba(59, 227, 122, 0.06);
-    }
+    .ach-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); }
+    .ach-item.unlocked { border-color: rgba(59, 227, 122, 0.5); background: rgba(59, 227, 122, 0.06); }
     .ach-item strong { font-size: 13px; }
-    .ach-bar {
-      width: 100%; height: 5px; border-radius: 999px; background: var(--card);
-      border: 1px solid var(--border); overflow: hidden; margin-top: 6px;
-    }
+    .ach-bar { width: 100%; height: 5px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); overflow: hidden; margin-top: 6px; }
     .ach-bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--green), var(--amber)); }
-    .ach-meta {
-      text-align: right; font-family: var(--mono); font-size: 11px; color: var(--amber); flex-shrink: 0;
-    }
+    .ach-meta { text-align: right; font-family: var(--mono); font-size: 11px; color: var(--amber); flex-shrink: 0; }
     .ach-meta span { color: var(--muted); font-size: 10px; }
-    .ach-tier {
-      font-family: var(--mono); font-size: 9px; font-weight: 800;
-      padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted);
-    }
+    .ach-tier { font-family: var(--mono); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
     .tier-easy { color: var(--green); border-color: rgba(59,227,122,.4); background: rgba(59,227,122,.08); }
     .tier-mid  { color: var(--amber); border-color: rgba(234,179,8,.4); background: rgba(234,179,8,.08); }
     .tier-hard { color: #fca5a5; border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.1); }
@@ -504,13 +204,7 @@
     .dossier-box p { font-size: 13px; line-height: 1.45; color: var(--text); }
     .bunker-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .feature { display: flex; gap: 14px; align-items: flex-start; }
-    .icon-box {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: rgba(59, 227, 122, 0.1);
-      border: 1px solid rgba(59, 227, 122, 0.25);
-      display: grid; place-items: center;
-      color: var(--green); font-size: 18px; flex-shrink: 0;
-    }
+    .icon-box { width: 42px; height: 42px; border-radius: 12px; background: rgba(59, 227, 122, 0.1); border: 1px solid rgba(59, 227, 122, 0.25); display: grid; place-items: center; color: var(--green); font-size: 18px; flex-shrink: 0; }
     .feature h3 { font-size: 16px; margin-bottom: 4px; }
     .feature p { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.5; }
 
@@ -692,8 +386,8 @@
       <div class="card feature">
         <div class="icon-box">⚔️</div>
         <div>
-          <h3 id="t_f3_title">3 тона игры</h3>
-          <p id="t_f3_desc">Серьёзный, весёлый или микс — от кинематографичного напряжения до абсурда.</p>
+          <h3 id="t_f3_title">4 тона игры</h3>
+          <p id="t_f3_desc">Серьёзный, весёлый, микс и реалистичный Апокалипсис 50/50.</p>
         </div>
       </div>
     </section>
@@ -799,10 +493,11 @@
       </div>
 
       <div class="section-title" id="t_tone_lbl">Тон</div>
-      <div class="grid-3">
-        <div class="choice" data-group="tone" data-val="serious" onclick="pickOpt(this, 'active-green')"><strong id="t_tone_serious">💀 Серьёзный</strong><span id="t_tone_serious_desc">Напряжение и драма</span></div>
-        <div class="choice" data-group="tone" data-val="funny" onclick="pickOpt(this, 'active-green')"><strong id="t_tone_funny">😄 Весёлый</strong><span id="t_tone_funny_desc">Абсурд и ирония</span></div>
-        <div class="choice active-green" data-group="tone" data-val="mix" onclick="pickOpt(this, 'active-green')"><strong id="t_tone_mix">✨ Микс</strong><span id="t_tone_mix_desc">База + юмор</span></div>
+      <div class="grid-2">
+        <div class="choice" data-group="tone" data-val="serious" onclick="pickTone(this, 'active-green')"><strong id="t_tone_serious">💀 Серьёзный</strong><span id="t_tone_serious_desc">Напряжение</span></div>
+        <div class="choice" data-group="tone" data-val="funny" onclick="pickTone(this, 'active-green')"><strong id="t_tone_funny">😄 Весёлый</strong><span id="t_tone_funny_desc">Абсурд</span></div>
+        <div class="choice active-green" data-group="tone" data-val="mix" onclick="pickTone(this, 'active-green')"><strong id="t_tone_mix">✨ Микс</strong><span id="t_tone_mix_desc">База + юмор</span></div>
+        <div class="choice" data-group="tone" data-val="apocalypse" onclick="pickTone(this, 'active-amber')"><strong id="t_tone_apocalypse">☢️ Апокалипсис</strong><span id="t_tone_apocalypse_desc">50/50 реализм и торг</span></div>
       </div>
 
       <div class="section-title" id="t_time_lbl">Время обсуждения</div>
@@ -852,6 +547,7 @@
       <div class="card" id="stageProtocolCard">
         <div class="lbl" id="stageMetaView">РЕЖИМ • СЛОЖНОСТЬ • ТОН</div>
         <p id="stageDeluxeRule" style="font-size: 12px; color: #fca5a5; margin-top: 6px; display: none;"></p>
+        <p id="stageApocRule" style="font-size: 12px; color: var(--amber); margin-top: 6px; display: none;"></p>
         <div class="dossier-grid" style="margin-top: 8px;">
           <div class="dossier-box">
             <span class="lbl" id="t_stage_ready_counter_lbl">ГОТОВНОСТЬ</span>
@@ -884,6 +580,20 @@
         <button class="pill-btn" onclick="copyInviteLink()" id="copyInviteBtn">Скопировать ссылку</button>
         <button class="pill-btn" onclick="returnRoomToLobby()" id="backToLobbyBtn" style="display:none;">В лобби</button>
         <button class="pill-btn amber-btn" onclick="finishAndComputeEpilogue()" id="finishGameBtn">Завершить и расчёт</button>
+      </div>
+
+      <div class="card apoc-card" id="apocDialogueCard" style="display:none;">
+        <div class="whisper-head">
+          <strong id="apocDialogueTitle">Протокол переговоров</strong>
+          <span class="lvl-chip" id="apocBalanceChip">50% / 50%</span>
+        </div>
+        <p id="apocDialoguePrompt" class="lbl" style="line-height:1.45; margin-bottom:8px;"></p>
+        <div class="trade-bar">
+          <select id="tradeTargetSelect" aria-label="Trade partner"></select>
+          <select id="tradeTraitSelect" aria-label="Trait to swap"></select>
+          <button class="mini-btn signal" id="tradeBtn" onclick="swapApocalypseTrait()">Обмен</button>
+        </div>
+        <p id="tradeStatusMsg" class="lbl" style="margin-top:6px;"></p>
       </div>
 
       <div class="card event-card" id="roundEventCard">
@@ -1098,18 +808,9 @@
           const xp = baseXp + i * (s.tier === "easy" ? 12 : s.tier === "mid" ? 28 : 65);
           list.push({
             id: `ach_${String(idx).padStart(3, "0")}_${s.stat}_${target}`,
-            tier: s.tier,
-            stat: s.stat,
-            target,
-            xp,
-            title: {
-              ru: s.titles.ru[i] || `${s.stat} #${target}`,
-              it: s.titles.it[i] || `${s.stat} #${target}`
-            },
-            desc: {
-              ru: s.desc.ru.replace("{n}", String(target)),
-              it: s.desc.it.replace("{n}", String(target))
-            },
+            tier: s.tier, stat: s.stat, target, xp,
+            title: { ru: s.titles.ru[i] || `${s.stat} #${target}`, it: s.titles.it[i] || `${s.stat} #${target}` },
+            desc: { ru: s.desc.ru.replace("{n}", String(target)), it: s.desc.it.replace("{n}", String(target)) },
             frame: (s.frameAt === i && s.frame) ? s.frame : ""
           });
           idx++;
@@ -1148,19 +849,19 @@
       function startAmbientNodes() {
         if (!ctx || ambStarted || !enabled) return;
         ambStarted = true;
-        const isDel = String(mode || "").toUpperCase() === "DELUXE", isFunny = String(tone || "").toUpperCase() === "FUNNY";
+        const isDel = mode === "DELUXE", isApoc = tone === "APOCALYPSE", isFunny = tone === "FUNNY";
         const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator(), filter = ctx.createBiquadFilter();
-        osc1.type = isDel ? "sawtooth" : "triangle"; osc2.type = "sine";
-        osc1.frequency.value = isDel ? 46 : 55; osc2.frequency.value = isDel ? 49.5 : 82.5;
-        filter.type = "lowpass"; filter.frequency.value = isDel ? 190 : 140;
+        osc1.type = (isDel || isApoc) ? "sawtooth" : "triangle"; osc2.type = "sine";
+        osc1.frequency.value = isDel ? 46 : (isApoc ? 42 : 55); osc2.frequency.value = isDel ? 49.5 : (isApoc ? 44.5 : 82.5);
+        filter.type = "lowpass"; filter.frequency.value = isDel ? 190 : (isApoc ? 120 : 140);
         osc1.connect(filter); osc2.connect(filter); filter.connect(ambGain);
         osc1.start(); osc2.start();
-        ambGain.gain.setTargetAtTime(isFunny ? 0.07 : (isDel ? 0.19 : 0.12), ctx.currentTime, 0.8);
+        ambGain.gain.setTargetAtTime(isFunny ? 0.07 : (isDel ? 0.19 : (isApoc ? 0.16 : 0.12)), ctx.currentTime, 0.8);
         if (pulseTimer) clearInterval(pulseTimer);
         pulseTimer = setInterval(() => {
           if (!enabled || !ctx || ctx.state !== "running") return;
-          if (Math.random() < (isDel ? 0.55 : 0.28)) toneBurst(isDel ? 920 : 620, 0.035, isFunny ? 0.03 : 0.07, "square");
-        }, isDel ? 2400 : 4800);
+          if (Math.random() < (isDel || isApoc ? 0.52 : 0.28)) toneBurst(isDel ? 920 : (isApoc ? 510 : 620), 0.035, isFunny ? 0.03 : 0.07, "square");
+        }, isDel ? 2400 : (isApoc ? 3200 : 4800));
       }
       async function tryAutoStart() {
         if (!enabled) return;
@@ -1189,8 +890,8 @@
       function setContext(nextMode, nextTone) {
         mode = String(nextMode || "NORMAL").toUpperCase(); tone = String(nextTone || "MIX").toUpperCase();
         if (!ctx || !ambGain || !enabled) return;
-        const isDel = mode === "DELUXE", isFunny = tone === "FUNNY";
-        ambGain.gain.setTargetAtTime(isFunny ? 0.07 : (isDel ? 0.19 : 0.12), ctx.currentTime, 0.5);
+        const isDel = mode === "DELUXE", isApoc = tone === "APOCALYPSE", isFunny = tone === "FUNNY";
+        ambGain.gain.setTargetAtTime(isFunny ? 0.07 : (isDel ? 0.19 : (isApoc ? 0.16 : 0.12)), ctx.currentTime, 0.5);
       }
       function setEnabled(val) {
         saveEnabled(val);
@@ -1225,6 +926,91 @@
       { minXp: 6001, maxXp: 8000,  it: "Spettro delle dune",         ru: "Призрак дюн",             color: "#eab308", emoji: "👻" },
       { minXp: 8001, maxXp: 10000, it: "Architetto dell'apocalisse", ru: "Архитектор апокалипсиса", color: "#f43f5e", emoji: "🔥" }
     ];
+
+    const APOC_PACK = {
+      ru: {
+        ruleBanner: "☢️ АПОКАЛИПСИС 50/50: у каждого ровно половина плюсов и половина рисков. Обменивайтесь параметрами и не изгоняйте вслепую.",
+        dialogueTitle: "Протокол переговоров (Апокалипсис)",
+        dialoguePrompt: "Сначала вскройте по 1–2 факта и проверьте, кто держит ремонт, воду и медблок. Можно обменяться параметром с союзником.",
+        balanceChip: (g, b) => `Баланс: ${g}% плюс / ${b}% риск`,
+        polGood: "ПЛЮС", polBad: "РИСК",
+        tradeBtn: "Обмен", tradeNoPeer: "Нет игрока", tradeDone: (a, b, k) => `Обмен: ${a} ↔ ${b} (${k}).`,
+        blindKickNote: "Выгнан без проверки фактов — доверие в отсеках упало.",
+        logBlindKick: (r, n) => `Раунд ${r}: ${n} выгнан вслепую — риск потери роли.`,
+        scenarios: [{
+          title: "Долгий распад",
+          desc: "Ресурсы истощены; каждый выживший несёт и пользу, и цену.",
+          cause: "Каскадный сбой энергосетей и климата.",
+          outside: "Пыль, тишина, редкие безопасные окна.",
+          threat: "Нехватка ролей и трения внутри отсеков."
+        }],
+        goodRoles: ["Полевой инженер", "Врач общей практики", "Специалист по водоочистке", "Агроном теплиц"],
+        badRoles: ["Выгоревший логист", "Оператор связи без практики", "Снабженец с долгами", "Архивариус-одиночка"],
+        goodHealth: ["Вынослив (94%)", "Стабилен (89%)"],
+        badHealth: ["Хронический кашель (71%)", "Травма плеча (74%)"],
+        goodHobbies: ["Починка электроники", "Первая помощь"],
+        badHobbies: ["Коллекционирование слухов", "Споры до хрипоты"],
+        goodPhobias: ["Осторожность в темноте", "Контроль давления"],
+        badPhobias: ["Паника в шлюзе", "Страх потери контроля"],
+        goodAddictions: ["Режим сна по часам", "Жёсткая дисциплина"],
+        badAddictions: ["Кофеин/стимуляторы", "Никотиновый голод"],
+        goodBag: ["Фильтр воды + ремкомплект", "Набор антибиотиков"],
+        badBag: ["Пустой термос и записки", "Треснувший планшет"],
+        roundEvents: [
+          { title: "Торг за фильтр", desc: "Обсудите, кому нужнее фильтр: инженеру у реактора или врачу." },
+          { title: "Сверка показаний", desc: "Сравните открытые плюсы и риски двух игроков перед голосованием." },
+          { title: "Смена в шлюзе", desc: "Договоритесь об обмене параметром, чтобы закрыть уязвимость." }
+        ],
+        exitEvents: ["Ушёл в соседний сектор по своей воле.", "Оставил записку с координатами склада."],
+        radioSignals: ["Нашли насос — нужен чертёж.", "Не торопитесь с изгнанием, проверьте роли."],
+        stories: [
+          (p) => `${p.role}: держит темп, но требует чёткой координации от группы.`,
+          (p) => `Стаж ${p.exp}. Каждая сильная сторона здесь уравновешена ценой.`
+        ]
+      },
+      it: {
+        ruleBanner: "☢️ APOCALISSE 50/50: metà vantaggi e metà rischi. Scambiate parametri e non espellete alla cieca.",
+        dialogueTitle: "Protocollo negoziale (Apocalisse)",
+        dialoguePrompt: "Svelate 1–2 fatti e verificate chi copre officina, acqua e infermeria. Potete scambiare un parametro.",
+        balanceChip: (g, b) => `Bilancio: ${g}% pro / ${b}% rischio`,
+        polGood: "PRO", polBad: "RISCHIO",
+        tradeBtn: "Scambia", tradeNoPeer: "Nessun giocatore", tradeDone: (a, b, k) => `Scambio: ${a} ↔ ${b} (${k}).`,
+        blindKickNote: "Espulso senza verifiche — fiducia in calo.",
+        logBlindKick: (r, n) => `Turno ${r}: ${n} espulso alla cieca.`,
+        scenarios: [{
+          title: "Lungo declino",
+          desc: "Risorse limitate: ogni scheda ha un vantaggio e un costo.",
+          cause: "Collasso a catena di reti e clima.",
+          outside: "Polvere, silenzio, brevi finestre transitabili.",
+          threat: "Carenza di ruoli e attriti interni."
+        }],
+        goodRoles: ["Ingegnere da campo", "Medico generico", "Tecnico idrico", "Agronomo serre"],
+        badRoles: ["Logista esaurito", "Operatore radio fermo", "Addetto scorte in debito", "Archivista isolato"],
+        goodHealth: ["Resistente (94%)", "Stabile (89%)"],
+        badHealth: ["Tosse cronica (71%)", "Spalla infortunata (74%)"],
+        goodHobbies: ["Riparazione elettronica", "Primo soccorso"],
+        badHobbies: ["Voci di corridoio", "Dibattiti estenuanti"],
+        goodPhobias: ["Cautela al buio", "Controllo pressione"],
+        badPhobias: ["Panico in chiusa", "Paura di perdere il controllo"],
+        goodAddictions: ["Turni rigidi", "Disciplina ferrea"],
+        badAddictions: ["Stimolanti", "Astinenza da nicotina"],
+        goodBag: ["Filtro acqua + kit", "Antibiotici"],
+        badBag: ["Thermos vuoto e appunti", "Tablet crepato"],
+        roundEvents: [
+          { title: "Trattativa sul filtro", desc: "Decidete chi ha più bisogno del filtro: chi ripara o chi cura." },
+          { title: "Verifica incrociata", desc: "Confrontate vantaggi e rischi aperti prima del voto." },
+          { title: "Coppia di guardia", desc: "Valutate uno scambio di parametri per coprire un punto debole." }
+        ],
+        exitEvents: ["Si è spostato verso un avamposto vicino.", "Ha lasciato coordinate di un deposito."],
+        radioSignals: ["Pompa intatta trovata — serve uno schema.", "Verificate i ruoli prima di espellere."],
+        stories: [
+          (p) => `${p.role}: utile se il gruppo mantiene un piano chiaro.`,
+          (p) => `Esperienza ${p.exp}. Ogni vantaggio ha un contrappeso concreto.`
+        ]
+      }
+    };
+    const apocPack = () => APOC_PACK[currentLang] || APOC_PACK.ru;
+    const isApocalypseTone = (val) => String(val || "").toUpperCase() === "APOCALYPSE";
 
     function detectInitialLang() { try { const s = localStorage.getItem(LANG_KEY); if (s === "ru" || s === "it") return s; } catch {} return (navigator.language || "").toLowerCase().startsWith("it") ? "it" : "ru"; }
     let currentLang = detectInitialLang();
@@ -1270,13 +1056,15 @@
     const ROOM_STATUS_ORDER = ["ok", "repair", "hazard"];
     const isDeluxeMode = (m) => String(m || "").toUpperCase() === "DELUXE";
     const getWhisperLimit = (m) => isDeluxeMode(m) ? 4 : 2;
-    function syncDeluxeTheme(modeVal) {
+    function syncDeluxeTheme(modeVal, toneVal = null) {
       const isDel = isDeluxeMode(modeVal);
+      const isApoc = isApocalypseTone(toneVal ?? room?.tone ?? cfg.tone);
       document.body.classList.toggle("deluxe-mode", isDel);
+      document.body.classList.toggle("apocalypse-tone", !isDel && isApoc);
       document.getElementById("screen-create")?.classList.toggle("deluxe-theme", isDel);
       document.getElementById("screen-lobby")?.classList.toggle("deluxe-theme", isDel);
       document.getElementById("bunkerMapCard")?.classList.toggle("deluxe-blueprint", isDel);
-      BunkerAudio.setContext(room?.mode || modeVal || cfg.mode, room?.tone || cfg.tone);
+      BunkerAudio.setContext(room?.mode || modeVal || cfg.mode, room?.tone || toneVal || cfg.tone);
     }
     function renderSoundButton() { const btn = document.getElementById("soundBtn"); if (!btn) return; const on = BunkerAudio.isEnabled(); btn.classList.toggle("muted", !on); btn.textContent = on ? "🔊 SFX+AMB" : (currentLang === "it" ? "🔇 MUTO" : "🔇 OFF"); }
     function toggleSound() { BunkerAudio.setEnabled(!BunkerAudio.isEnabled()); renderSoundButton(); }
@@ -1288,13 +1076,9 @@
         xpProgress: (cur, max, r) => `${cur} / ${max} XP • ${r}`, ranksTableLbl: "Ранги бункера (0–10000 XP)",
         rankLangBtn: (rl) => rl === "it" ? "Ранг: IT → RU" : "Ранг: RU → IT",
         achSectionTitle: (u, tot) => `Достижения (${u} / ${tot})`,
-        achFilterAll: (n) => `Все (${n})`,
-        achFilterEasy: (n) => `Лёгкие (${n})`,
-        achFilterMid: (n) => `Норм (${n})`,
-        achFilterHard: (n) => `Сложные (${n})`,
+        achFilterAll: (n) => `Все (${n})`, achFilterEasy: (n) => `Лёгкие (${n})`, achFilterMid: (n) => `Норм (${n})`, achFilterHard: (n) => `Сложные (${n})`,
         achSummary: (e, eT, m, mT, h, hT) => `Лёгкие: ${e}/${eT} • Норм: ${m}/${mT} • Сложные: ${h}/${hT}`,
-        achTierEasy: "ЛЁГКОЕ", achTierMid: "НОРМ", achTierHard: "СЛОЖНОЕ",
-        achFrameBadge: (name) => `🖼 ${name}`,
+        achTierEasy: "ЛЁГКОЕ", achTierMid: "НОРМ", achTierHard: "СЛОЖНОЕ", achFrameBadge: (name) => `🖼 ${name}`,
         frameActive: "Активна", frameSelect: "Выбрать", frameLocked: "Закрыта",
         profileBtn: "👤 ПРОФИЛЬ И АВАТАР", profileTag: "// ЛИЧНОЕ ДОСЬЕ", profileTitle: "Профиль игрока",
         profileSub: "Имя, фото на аватар, рамки и 100 достижений сохраняются на устройстве.",
@@ -1305,7 +1089,7 @@
         xpExiled: (d, l, x, s) => `${d} XP за изгнание • Ур. ${l} (${x} XP)${s ? " • уже учтено" : ""}`,
         heroPill: "СИСТЕМА ВЫЖИВАНИЯ АКТИВНА", heroSub: "Апокалипсис начался. В убежище войдут только немногие.", playBtn: "⚡ ИГРАТЬ СЕЙЧАС",
         f1Title: "Генератор сценариев", f1Desc: "Каждая партия собирает уникальный мир, катастрофу и исходы.",
-        f2Title: "Party Game", f2Desc: "От 4 до 12 игроков.", f3Title: "3 тона игры", f3Desc: "Серьёзный, весёлый или микс.",
+        f2Title: "Party Game", f2Desc: "От 4 до 12 игроков.", f3Title: "4 тона игры", f3Desc: "Серьёзный, весёлый, микс и Апокалипсис 50/50.",
         accessTag: "// ДОСТУП В БУНКЕР", accessTitle: "Готов войти?", accessSub: "Переживи апокалипсис.",
         createRoomBtn: "⚡ СОЗДАТЬ КОМНАТУ", joinRoomBtn: "👥 ПРИСОЕДИНИТЬСЯ",
         stageLobbyTag: "// СБОР КОМАНДЫ У ШЛЮЗА", stageLobbyTitle: "Общее лобби", stageLobbySub: "Дождитесь всех игроков. Хост нажмёт «Начать игру».",
@@ -1318,6 +1102,7 @@
         modeDeluxe: "☣️ DELUXE", modeDeluxeDesc: "Другие правила: моделька симптомов, особые карты, капсула на 3–4 чел., диверсии и x1.5 XP.",
         diffLbl: "Сложность", diff5: "Лёгкий", diff15: "Средний", diff30: "Сложный", diff50: "Невозможный", years: "лет",
         toneLbl: "Тон", toneSerious: "💀 Серьёзный", toneSeriousDesc: "Напряжение", toneFunny: "😄 Весёлый", toneFunnyDesc: "Абсурд", toneMix: "✨ Микс", toneMixDesc: "База + юмор",
+        toneApocalypse: "☢️ Апокалипсис", toneApocalypseDesc: "50/50 реализм и торг",
         timeLbl: "Время обсуждения", min: "мин", back: "Назад", createSubmit: "СОЗДАТЬ", codeLbl: "Код комнаты", joinSubmit: "ВОЙТИ",
         copyLink: "Скопировать ссылку", copiedLink: "Ссылка скопирована", copyPrompt: "Скопируй ссылку:",
         finishGameBtn: "Завершить и расчёт", epilogueTitle: "Эпилог бункера", rerollEpilogue: "Новый эпилог", clearEpilogue: "Скрыть финал",
@@ -1370,7 +1155,8 @@
         scenarios: {
           serious: [{ title: "Ядерная зима", desc: "−40°C.", cause: "Конфликт.", outside: "Мороз.", threat: "Радиация." }],
           funny: [{ title: "Нашествие тостеров", desc: "Бунт техники.", cause: "Баг ИИ.", outside: "Хаос.", threat: "Крошки." }],
-          mix: [{ title: "Солнечный шторм", desc: "Сбой сетей.", cause: "Выброс.", outside: "Тишина.", threat: "Батареи." }]
+          mix: [{ title: "Солнечный шторм", desc: "Сбой сетей.", cause: "Выброс.", outside: "Тишина.", threat: "Батареи." }],
+          apocalypse: APOC_PACK.ru.scenarios
         },
         bunkers: [{ name: "Бункер «Кедр-7»", summary: "Узел связи.", capacity: "6–8", autonomy: "15 лет", flaw: "Дренаж", rule: "Голосование." }],
         deluxeBunker: { name: "Капсула-04 (DELUXE)", summary: "Тесный отсек на 3–4 койки.", capacity: "3–4 человека", autonomy: "5–8 лет", flaw: "Перегрев при 5+", rule: "Лишний за шлюз." },
@@ -1389,8 +1175,8 @@
         achSectionTitle: (u, tot) => `Obiettivi (${u} / ${tot})`,
         achFilterAll: (n) => `Tutti (${n})`, achFilterEasy: (n) => `Facili (${n})`, achFilterMid: (n) => `Medi (${n})`, achFilterHard: (n) => `Difficili (${n})`,
         achSummary: (e, eT, m, mT, h, hT) => `Facili: ${e}/${eT} • Medi: ${m}/${mT} • Difficili: ${h}/${hT}`,
-        achTierEasy: "FACILE", achTierMid: "MEDIO", achTierHard: "DIFFICILE",
-        achFrameBadge: (name) => `🖼 ${name}`, frameActive: "Attiva", frameSelect: "Seleziona", frameLocked: "Bloccata",
+        achTierEasy: "FACILE", achTierMid: "MEDIO", achTierHard: "DIFFICILE", achFrameBadge: (name) => `🖼 ${name}`,
+        frameActive: "Attiva", frameSelect: "Seleziona", frameLocked: "Bloccata",
         profileBtn: "👤 PROFILO, CORNICE E AVATAR", profileTag: "// DOSSIER PERSONALE", profileTitle: "Profilo giocatore",
         profileSub: "Nome, foto, cornici e 100 obiettivi restano salvati su questo dispositivo.",
         profileNameLbl: "Nome visualizzato", uploadAvatar: "📷 Carica foto", resetAvatar: "Rimuovi foto",
@@ -1399,7 +1185,7 @@
         xpDoom: (d, l, x, s) => `+${d} XP per ingresso nel bunker • Liv. ${l} (${x} XP)${s ? " • già conteggiati" : ""}`,
         xpExiled: (d, l, x, s) => `${d} XP per espulsione • Liv. ${l} (${x} XP)${s ? " • già conteggiati" : ""}`,
         heroPill: "SISTEMA DI SOPRAVVIVENZA ATTIVO", heroSub: "L'apocalisse è iniziata. Solo pochi potranno entrare.", playBtn: "⚡ GIOCA ORA",
-        f1Title: "Generatore di scenari", f1Desc: "Ogni partita combina catastrofe, bunker e finali.", f2Title: "Party Game", f2Desc: "Da 4 a 12 giocatori.", f3Title: "3 toni di gioco", f3Desc: "Serio, ironico o mix.",
+        f1Title: "Generatore di scenari", f1Desc: "Ogni partita combina catastrofe, bunker e finali.", f2Title: "Party Game", f2Desc: "Da 4 a 12 giocatori.", f3Title: "4 toni di gioco", f3Desc: "Serio, ironico, mix e Apocalisse 50/50.",
         accessTag: "// ACCESSO AL BUNKER", accessTitle: "Pronto a entrare?", accessSub: "Dimostra perché meriti un posto.",
         createRoomBtn: "⚡ CREA STANZA", joinRoomBtn: "👥 UNISCITI CON CODICE",
         stageLobbyTag: "// RADUNO ALLA CHIUSA", stageLobbyTitle: "Lobby generale", stageLobbySub: "Attendi tutti i partecipanti.",
@@ -1410,6 +1196,7 @@
         modeLbl: "Modalità di gioco", modeNormal: "⚡ NORMALE", modeNormalDesc: "Scheda essenziale e mappa.", modePro: "👑 PRO", modeProDesc: "Fatti extra ed eventi.", modeDeluxe: "☣️ DELUXE", modeDeluxeDesc: "Regole estreme e XP x1.5.",
         diffLbl: "Durata", diff5: "Facile", diff15: "Media", diff30: "Difficile", diff50: "Impossibile", years: "anni",
         toneLbl: "Tono", toneSerious: "💀 Serio", toneSeriousDesc: "Tensione", toneFunny: "😄 Ironico", toneFunnyDesc: "Assurdo", toneMix: "✨ Mix", toneMixDesc: "Equilibrio",
+        toneApocalypse: "☢️ Apocalisse", toneApocalypseDesc: "Realismo 50/50 e trattativa",
         timeLbl: "Tempo", min: "min", back: "Indietro", createSubmit: "CREA STANZA", codeLbl: "Codice stanza", joinSubmit: "ENTRA",
         copyLink: "Copia invito", copiedLink: "Link copiato", copyPrompt: "Copia link:", finishGameBtn: "Chiudi partita",
         epilogueTitle: "Epilogo del bunker", rerollEpilogue: "Ricalcola epilogo", clearEpilogue: "Nascondi finale",
@@ -1462,7 +1249,8 @@
         scenarios: {
           serious: [{ title: "Inverno nucleare", desc: "−40 °C.", cause: "Conflitto.", outside: "Gelo.", threat: "Radiazioni." }],
           funny: [{ title: "Rivolta tostapane", desc: "Bug IA.", cause: "Bug.", outside: "Caos.", threat: "Briciole." }],
-          mix: [{ title: "Tempesta solare", desc: "Reti giù.", cause: "Brillamento.", outside: "Silenzio.", threat: "Batterie." }]
+          mix: [{ title: "Tempesta solare", desc: "Reti giù.", cause: "Brillamento.", outside: "Silenzio.", threat: "Batterie." }],
+          apocalypse: APOC_PACK.it.scenarios
         },
         bunkers: [{ name: "Bunker «Cedro-7»", summary: "Nodo radio.", capacity: "6–8", autonomy: "15 anni", flaw: "Drenaggio", rule: "Voto." }],
         deluxeBunker: { name: "Capsula-04 (DELUXE)", summary: "3–4 cuccette.", capacity: "3–4", autonomy: "5–8 anni", flaw: "Calore", rule: "Fuori l'eccesso." },
@@ -1478,6 +1266,21 @@
     function t() { return I18N[currentLang] || I18N.ru; }
     function getTonePool(toneStr, langObj = null) {
       const L = langObj || t(), key = String(toneStr || "MIX").toLowerCase();
+      if (key === "apocalypse") {
+        const P = APOC_PACK[currentLang] || APOC_PACK.ru;
+        return {
+          roles: [...P.goodRoles, ...P.badRoles],
+          health: [...P.goodHealth, ...P.badHealth],
+          hobbies: [...P.goodHobbies, ...P.badHobbies],
+          phobias: [...P.goodPhobias, ...P.badPhobias],
+          addictions: [...P.goodAddictions, ...P.badAddictions],
+          bag: [...P.goodBag, ...P.badBag],
+          roundEvents: P.roundEvents,
+          exitEvents: P.exitEvents,
+          radioSignals: P.radioSignals,
+          backstoryTemplates: P.stories
+        };
+      }
       const s = L.tonePools?.serious || {}, f = L.tonePools?.funny || {};
       if (key === "serious") return { ...s, roundEvents: s.roundEvents || [{ title: "Сбой", desc: "" }], exitEvents: s.exitEvents || L.exitEvents, radioSignals: s.radioSignals || L.radioSignals, backstoryTemplates: s.backstoryTemplates || L.backstoryTemplates };
       if (key === "funny") return { ...f, roundEvents: f.roundEvents || [{ title: "Абсурд", desc: "" }], exitEvents: f.exitEvents || L.exitEvents, radioSignals: f.radioSignals || L.radioSignals, backstoryTemplates: f.backstoryTemplates || L.backstoryTemplates };
@@ -1564,7 +1367,6 @@
       if (!box || !picker) return;
       const p = loadProfile(), unlocked = new Set(p.unlockedAchievements || []), stats = p.achStats || {}, activeFrame = p.activeFrame || "";
       if (titleEl) titleEl.textContent = L.achSectionTitle(unlocked.size, ACHIEVEMENTS_100.length);
-
       document.querySelectorAll(".ach-filter-btn").forEach(btn => {
         const tier = btn.dataset.tier;
         if (tier === "all") btn.textContent = L.achFilterAll(ACHIEVEMENTS_100.length);
@@ -1572,7 +1374,6 @@
         else if (tier === "mid") btn.textContent = L.achFilterMid(33);
         else if (tier === "hard") btn.textContent = L.achFilterHard(33);
       });
-
       const unlockedFrames = new Set(ACHIEVEMENTS_100.filter(a => a.frame && unlocked.has(a.id)).map(a => a.frame));
       picker.innerHTML = ACH_FRAMES.map(f => {
         const ok = !f.cls || unlockedFrames.has(f.cls);
@@ -1581,12 +1382,8 @@
         return `<button class="choice ${activeFrame === f.cls ? "active-green" : ""}" ${ok ? "" : "disabled"} onclick="setAvatarFrame('${f.cls}')"><strong>${fName}</strong><span>${fStatus}</span></button>`;
       }).join("");
       const filtered = achFilterTier === "all" ? ACHIEVEMENTS_100 : ACHIEVEMENTS_100.filter(a => a.tier === achFilterTier);
-      const easyTotal = ACHIEVEMENTS_100.filter(a => a.tier === "easy").length;
-      const midTotal  = ACHIEVEMENTS_100.filter(a => a.tier === "mid").length;
-      const hardTotal = ACHIEVEMENTS_100.filter(a => a.tier === "hard").length;
-      const easyOk = ACHIEVEMENTS_100.filter(a => a.tier === "easy" && unlocked.has(a.id)).length;
-      const midOk  = ACHIEVEMENTS_100.filter(a => a.tier === "mid"  && unlocked.has(a.id)).length;
-      const hardOk = ACHIEVEMENTS_100.filter(a => a.tier === "hard" && unlocked.has(a.id)).length;
+      const easyTotal = ACHIEVEMENTS_100.filter(a => a.tier === "easy").length, midTotal = ACHIEVEMENTS_100.filter(a => a.tier === "mid").length, hardTotal = ACHIEVEMENTS_100.filter(a => a.tier === "hard").length;
+      const easyOk = ACHIEVEMENTS_100.filter(a => a.tier === "easy" && unlocked.has(a.id)).length, midOk = ACHIEVEMENTS_100.filter(a => a.tier === "mid" && unlocked.has(a.id)).length, hardOk = ACHIEVEMENTS_100.filter(a => a.tier === "hard" && unlocked.has(a.id)).length;
       if (sumEl) sumEl.textContent = L.achSummary(easyOk, easyTotal, midOk, midTotal, hardOk, hardTotal);
       const tierMap = { easy: [L.achTierEasy, "tier-easy"], mid: [L.achTierMid, "tier-mid"], hard: [L.achTierHard, "tier-hard"] };
       box.innerHTML = filtered.map(a => {
@@ -1675,13 +1472,14 @@
         ["t_f1_title", L.f1Title], ["t_f1_desc", L.f1Desc], ["t_f2_title", L.f2Title], ["t_f2_desc", L.f2Desc], ["t_f3_title", L.f3Title], ["t_f3_desc", L.f3Desc],
         ["t_access_tag", L.accessTag], ["t_access_title", L.accessTitle], ["t_access_sub", L.accessSub], ["t_create_room_btn", L.createRoomBtn], ["t_join_room_btn", L.joinRoomBtn],
         ["t_stage_lobby_tag", L.stageLobbyTag], ["t_stage_lobby_title", L.stageLobbyTitle], ["t_stage_lobby_sub", L.stageLobbySub], ["t_stage_ready_counter_lbl", L.stageReadyLbl],
-        ["t_stage_players_title", L.stagePlayersTitle], ["stageDeluxeRule", L.deluxeRuleBanner], ["startGameBtn", L.startGameBtn], ["backToLobbyBtn", L.backToLobbyBtn],
+        ["t_stage_players_title", L.stagePlayersTitle], ["stageDeluxeRule", L.deluxeRuleBanner], ["stageApocRule", apocPack().ruleBanner], ["startGameBtn", L.startGameBtn], ["backToLobbyBtn", L.backToLobbyBtn],
         ["t_your_name_create", L.yourName], ["t_mode_lbl", L.modeLbl], ["t_mode_normal", L.modeNormal], ["t_mode_normal_desc", L.modeNormalDesc],
         ["t_mode_pro", L.modePro], ["t_mode_pro_desc", L.modeProDesc], ["t_mode_deluxe", L.modeDeluxe], ["t_mode_deluxe_desc", L.modeDeluxeDesc],
         ["t_diff_lbl", L.diffLbl], ["t_diff_5", L.diff5], ["t_diff_15", L.diff15], ["t_diff_30", L.diff30], ["t_diff_50", L.diff50],
         ["t_years_5", `5 ${L.years}`], ["t_years_15", `15 ${L.years}`], ["t_years_30", `30 ${L.years}`], ["t_years_50", `50 ${L.years}`],
         ["t_tone_lbl", L.toneLbl], ["t_tone_serious", L.toneSerious], ["t_tone_serious_desc", L.toneSeriousDesc], ["t_tone_funny", L.toneFunny], ["t_tone_funny_desc", L.toneFunnyDesc],
-        ["t_tone_mix", L.toneMix], ["t_tone_mix_desc", L.toneMixDesc], ["t_time_lbl", L.timeLbl], ["t_back_create", L.back], ["t_create_submit", L.createSubmit],
+        ["t_tone_mix", L.toneMix], ["t_tone_mix_desc", L.toneMixDesc], ["t_tone_apocalypse", L.toneApocalypse], ["t_tone_apocalypse_desc", L.toneApocalypseDesc],
+        ["t_time_lbl", L.timeLbl], ["t_back_create", L.back], ["t_create_submit", L.createSubmit],
         ["t_join_tag", L.accessTag], ["t_join_title", L.accessTitle], ["t_join_sub", L.accessSub], ["t_your_name_join", L.yourName], ["t_code_lbl", L.codeLbl],
         ["t_back_join", L.back], ["t_join_submit", L.joinSubmit], ["copyInviteBtn", L.copyLink], ["stageCopyInviteBtn", L.copyLink], ["stageAddBotBtn", L.addPlayer],
         ["finishGameBtn", L.finishGameBtn], ["rerollEventBtn", L.rerollEvent], ["t_whisper_title", L.whisperTitle], ["whisperSendBtn", L.whisperSend],
@@ -1690,11 +1488,12 @@
         ["readyBtn", myReady ? L.notReady : L.ready], ["stageReadyBtn", myReady ? L.notReady : L.ready], ["t_timer_lbl", L.timerLbl],
         ["timerToggleBtn", iv ? L.pause : L.start], ["timerResetBtn", L.reset], ["t_cards_title", L.cardsTitle], ["addPlayerBtn", L.addPlayer],
         ["t_cards_hint", L.cardsHint], ["t_exiled_title", L.exiledTitle], ["t_vote_title", L.voteTitle], ["kickBtn", L.kickBtn], ["undoKickBtn", L.undoKick],
-        ["t_epilogue_title", L.epilogueTitle], ["rerollEpilogueBtn", L.rerollEpilogue], ["clearEpilogueBtn", L.clearEpilogue], ["t_log_title", L.logTitle]
+        ["t_epilogue_title", L.epilogueTitle], ["rerollEpilogueBtn", L.rerollEpilogue], ["clearEpilogueBtn", L.clearEpilogue], ["t_log_title", L.logTitle],
+        ["tradeBtn", apocPack().tradeBtn]
       ];
       for (const [id, text] of mapIds) { const el = document.getElementById(id); if (el) el.textContent = text; }
       document.querySelectorAll(".t_min").forEach(el => { el.textContent = L.min; });
-      syncDeluxeTheme(room?.mode || cfg.mode); renderProfileUI(); initTopStatus(); if (room) { renderLobbyStage(); renderGame(); }
+      syncDeluxeTheme(room?.mode || cfg.mode, room?.tone || cfg.tone); renderProfileUI(); initTopStatus(); if (room) { renderLobbyStage(); renderGame(); }
     }
     function toggleLang() { BunkerAudio.sfx.click(); currentLang = currentLang === "ru" ? "it" : "ru"; rankLang = currentLang; try { localStorage.setItem(LANG_KEY, currentLang); localStorage.setItem(RANK_LANG_KEY, rankLang); } catch {} applyTranslations(); }
 
@@ -1707,9 +1506,10 @@
     function initTopStatus() { const L = t(); if (room?.code) return setStatus(sb ? `${L.onlineTag} • ${room.code}` : `${room.code} • ${L.local}`); setStatus(!sb ? L.noKey : L.online); }
     function go(id) { document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); document.getElementById("screen-" + id).classList.add("active"); }
     function cleanupChannels() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } if (sb && roomChannel) { sb.removeChannel(roomChannel); roomChannel = null; } if (sb && lobbyChannel) { sb.removeChannel(lobbyChannel); lobbyChannel = null; } lobbyMembers = []; }
-    function leaveToLanding() { BunkerAudio.sfx.click(); cleanupChannels(); clearSession(); syncUrlRoomParam(""); room = null; syncDeluxeTheme(cfg.mode); initTopStatus(); renderProfileUI(); go("landing"); }
+    function leaveToLanding() { BunkerAudio.sfx.click(); cleanupChannels(); clearSession(); syncUrlRoomParam(""); room = null; syncDeluxeTheme(cfg.mode, cfg.tone); initTopStatus(); renderProfileUI(); go("landing"); }
     function pickOpt(el, cls) { BunkerAudio.sfx.click(); const g = el.dataset.group; document.querySelectorAll(`[data-group="${g}"]`).forEach(x => x.classList.remove("active-green", "active-amber", "active-red")); el.classList.add(cls); cfg[g] = el.dataset.val; }
-    function pickMode(el) { pickOpt(el, el.dataset.val === "deluxe" ? "active-red" : "active-green"); syncDeluxeTheme(el.dataset.val); }
+    function pickMode(el) { pickOpt(el, el.dataset.val === "deluxe" ? "active-red" : "active-green"); syncDeluxeTheme(el.dataset.val, cfg.tone); }
+    function pickTone(el, cls) { pickOpt(el, cls); syncDeluxeTheme(cfg.mode, el.dataset.val); }
     function createTimeOpt(el) { pickOpt(el, "active-green"); }
     const randIdx = (len) => Math.floor(Math.random() * Math.max(1, len));
     function makeInitialRoomMap(L, modeVal = "NORMAL") { const m = {}; for (const rm of L.bunkerRooms || []) m[rm.id] = ROOM_STATUS_ORDER[randIdx(ROOM_STATUS_ORDER.length)]; m.living = isDeluxeMode(modeVal) ? "repair" : "ok"; m.airlock = "hazard"; return m; }
@@ -1718,7 +1518,51 @@
       const keys = { roleIdx: randIdx(pool.roles.length), healthIdx: randIdx(pool.health.length), ageIdx: randIdx(L.yearsList.length), genderIdx: randIdx(L.genders.length), expIdx: randIdx(L.expList.length), hobbyIdx: randIdx(pool.hobbies.length), phobiaIdx: randIdx(pool.phobias.length), addictionIdx: randIdx(pool.addictions.length), bagIdx: randIdx(pool.bag.length), fact1Idx: randIdx(L.facts1.length), fact2Idx: randIdx(L.facts2.length), specialIdx: randIdx(L.specialCards.length), contractIdx: randIdx(L.deluxeContracts.length), sabotageIdx: randIdx(L.deluxeSabotages.length), storyIdx: randIdx(pool.backstoryTemplates.length) };
       return { id: customId || Math.random().toString(36).slice(2, 7), name, avatarDataUrl: avatarDataUrl || "", xp: Math.max(0, Number(xp || 0)), out: false, votes: 0, roomId: defaultRoomId, exitEventIdx: null, signalUsed: false, keys, traits: buildLocalizedTraits(keys, [], tone) };
     }
+    function buildApocalypseBalancedTraits(keys = {}, existingTraits = []) {
+      const L = t(), P = apocPack(), hidden = new Map(), overrides = new Map();
+      if (Array.isArray(existingTraits)) for (const tr of existingTraits) {
+        if (!tr?.key) continue;
+        hidden.set(tr.key, Boolean(tr.hide));
+        if (tr.swapped) overrides.set(tr.key, { v: tr.v, polarity: tr.polarity });
+      }
+      const pick = (arr, i, fb) => (arr && arr.length ? arr[(i || 0) % arr.length] : fb);
+      const slots = [
+        { key: "role",      good: (keys.roleIdx || 0) % 2 === 0,      gVal: pick(P.goodRoles, keys.roleIdx, L.roles[0]),           bVal: pick(P.badRoles, keys.roleIdx, L.roles[0]),           hide: false },
+        { key: "health",    good: (keys.healthIdx || 0) % 2 === 0,    gVal: pick(P.goodHealth, keys.healthIdx, L.health[0]),       bVal: pick(P.badHealth, keys.healthIdx, L.health[0]),       hide: true },
+        { key: "age",       good: null,                                 gVal: L.yearsList[(keys.ageIdx || 0) % L.yearsList.length], bVal: "", hide: true },
+        { key: "gender",    good: null,                                 gVal: L.genders[(keys.genderIdx || 0) % L.genders.length],  bVal: "", hide: false },
+        { key: "exp",       good: (keys.expIdx || 0) % 2 === 0,       gVal: L.expList[(keys.expIdx || 0) % L.expList.length],     bVal: L.expList[(keys.expIdx || 0) % L.expList.length],     hide: true },
+        { key: "hobby",     good: (keys.hobbyIdx || 0) % 2 === 0,     gVal: pick(P.goodHobbies, keys.hobbyIdx, L.hobbies[0]),     bVal: pick(P.badHobbies, keys.hobbyIdx, L.hobbies[0]),     hide: true },
+        { key: "phobia",    good: (keys.phobiaIdx || 0) % 2 === 0,    gVal: pick(P.goodPhobias, keys.phobiaIdx, L.phobias[0]),    bVal: pick(P.badPhobias, keys.phobiaIdx, L.phobias[0]),    hide: true },
+        { key: "addiction", good: (keys.addictionIdx || 0) % 2 === 0, gVal: pick(P.goodAddictions, keys.addictionIdx, L.addictions[0]), bVal: pick(P.badAddictions, keys.addictionIdx, L.addictions[0]), hide: true },
+        { key: "bag",       good: (keys.bagIdx || 0) % 2 === 0,       gVal: pick(P.goodBag, keys.bagIdx, L.bag[0]),               bVal: pick(P.badBag, keys.bagIdx, L.bag[0]),               hide: true }
+      ];
+      // Гарантируем ровно 3 плюса и 3 риска среди 6 ключевых параметров (role, health, hobby, phobia, addiction, bag)
+      const coreKeys = ["role", "health", "hobby", "phobia", "addiction", "bag"];
+      const coreSlots = slots.filter(s => coreKeys.includes(s.key));
+      let goodCount = coreSlots.filter(s => s.good === true).length;
+      for (const s of coreSlots) {
+        if (goodCount > 3 && s.good === true) { s.good = false; goodCount--; }
+        else if (goodCount < 3 && s.good === false) { s.good = true; goodCount++; }
+      }
+      const roleVal = overrides.get("role")?.v || (slots[0].good ? slots[0].gVal : slots[0].bVal);
+      const expVal = slots[4].gVal;
+      const bagVal = overrides.get("bag")?.v || (slots[8].good ? slots[8].gVal : slots[8].bVal);
+      const base = slots.map(s => {
+        const ov = overrides.get(s.key);
+        const pol = ov ? ov.polarity : (s.good === null ? "neutral" : (s.good ? "good" : "bad"));
+        const val = ov ? ov.v : (s.good === null ? s.gVal : (s.good ? s.gVal : s.bVal));
+        return { key: s.key, k: L.traitLabels[s.key], v: val, hide: hidden.has(s.key) ? hidden.get(s.key) : s.hide, polarity: pol, swapped: Boolean(ov) };
+      });
+      base.push({
+        key: "backstory", k: L.traitLabels.backstory,
+        v: pick(P.stories, keys.storyIdx, (x) => x.role)({ role: roleVal, exp: expVal, bag: bagVal }),
+        hide: hidden.has("backstory") ? hidden.get("backstory") : true, story: true, polarity: "neutral"
+      });
+      return base;
+    }
     function buildLocalizedTraits(keys = {}, existingTraits = [], tone = "MIX") {
+      if (isApocalypseTone(tone)) return buildApocalypseBalancedTraits(keys, existingTraits);
       const L = t(), pool = getTonePool(tone, L), hidden = new Map();
       if (Array.isArray(existingTraits)) for (const tr of existingTraits) if (tr?.key) hidden.set(tr.key, Boolean(tr.hide));
       const role = pool.roles[(keys.roleIdx || 0) % pool.roles.length], exp = L.expList[(keys.expIdx || 0) % L.expList.length], bag = pool.bag[(keys.bagIdx || 0) % pool.bag.length];
@@ -1749,19 +1593,69 @@
       if (e.type === "started") return L.logGameStarted(e.name);
       if (e.type === "event") return L.logEventChanged(e.round, pool.roundEvents[(e.idx || 0) % pool.roundEvents.length].title);
       if (e.type === "reveal") return L.logReveal(e.round || 1, e.name, e.traitLabel || e.traitKey || "");
-      if (e.type === "kicked") return L.logKicked(e.round, e.name, pool.exitEvents[(e.fateIdx || 0) % pool.exitEvents.length]);
+      if (e.type === "kicked") return L.logKicked(e.round, e.name, pool.exitEvents[(e.fateIdx || 0) % pool.exitEvents.length]) + (e.blind ? ` ${apocPack().blindKickNote}` : "");
       if (e.type === "undo") return L.logUndo(e.name);
       if (e.type === "signal") return L.logSignal(e.name, pool.radioSignals[(e.sigIdx || 0) % pool.radioSignals.length]);
       if (e.type === "move") { const rm = L.bunkerRooms.find(x => x.id === e.roomId); return L.logMove(e.name, rm ? rm.name : e.roomId); }
       if (e.type === "roomStatus") { const rm = L.bunkerRooms.find(x => x.id === e.roomId); return L.logRoomStatus(rm ? rm.name : e.roomId, L.statusLabel[e.status] || e.status); }
+      if (e.type === "trade") return apocPack().tradeDone(e.a, e.b, e.label);
       if (e.type === "epilogue") return L.logEpilogue(e.years, e.score);
       return e.text || "";
+    }
+
+    function renderApocalypseDialogue() {
+      const card = document.getElementById("apocDialogueCard");
+      if (!card || !room) return;
+      const isApoc = isApocalypseTone(room.tone);
+      card.style.display = isApoc ? "block" : "none";
+      if (!isApoc) return;
+      const P = apocPack(), L = t();
+      let good = 0, bad = 0;
+      for (const p of room.players.filter(x => !x.out)) {
+        for (const tr of (p.traits || [])) {
+          if (tr.polarity === "good") good++;
+          else if (tr.polarity === "bad") bad++;
+        }
+      }
+      const tot = Math.max(1, good + bad), gPct = Math.round((good / tot) * 100), bPct = 100 - gPct;
+      document.getElementById("apocDialogueTitle").textContent = P.dialogueTitle;
+      document.getElementById("apocDialoguePrompt").textContent = P.dialoguePrompt;
+      document.getElementById("apocBalanceChip").textContent = P.balanceChip(gPct, bPct);
+      document.getElementById("tradeBtn").textContent = P.tradeBtn;
+
+      const peers = room.players.filter(p => !p.out && p.id !== myPlayerId);
+      const tSel = document.getElementById("tradeTargetSelect"), kSel = document.getElementById("tradeTraitSelect");
+      if (tSel) tSel.innerHTML = peers.length ? peers.map(p => `<option value="${p.id}">${p.name}</option>`).join("") : `<option value="">${P.tradeNoPeer}</option>`;
+      const swapKeys = ["health", "hobby", "phobia", "addiction", "bag"];
+      if (kSel) kSel.innerHTML = swapKeys.map(k => `<option value="${k}">${L.traitLabels[k]}</option>`).join("");
+    }
+    async function swapApocalypseTrait() {
+      if (!room || !isApocalypseTone(room.tone)) return;
+      const P = apocPack(), me = room.players.find(p => p.id === myPlayerId) || room.players.find(p => !p.out);
+      const peerId = document.getElementById("tradeTargetSelect")?.value || "";
+      const key = document.getElementById("tradeTraitSelect")?.value || "bag";
+      const peer = room.players.find(p => p.id === peerId && !p.out);
+      const msg = document.getElementById("tradeStatusMsg");
+      if (!me || !peer || me.id === peer.id) { if (msg) msg.textContent = P.tradeNoPeer; return; }
+      const tA = me.traits.find(x => x.key === key), tB = peer.traits.find(x => x.key === key);
+      if (!tA || !tB) return;
+      [tA.v, tB.v] = [tB.v, tA.v];
+      [tA.polarity, tB.polarity] = [tB.polarity, tA.polarity];
+      tA.swapped = true; tB.swapped = true;
+      room.eventsLog.push({ type: "trade", a: me.name, b: peer.name, label: tA.k });
+      if (msg) msg.textContent = P.tradeDone(me.name, peer.name, tA.k);
+      BunkerAudio.sfx.whisper(); renderGame(); await saveRoom(room);
     }
 
     const parseDiffYears = (d) => { const m = String(d || "").match(/\d+/); const n = m ? Number(m[0]) : 15; return [5, 15, 30, 50].includes(n) ? n : 15; };
     function computeEpilogue(r, jitter = 0) {
       const L = t(), years = parseDiffYears(r.diff), players = r.players || [], alive = players.filter(p => !p.out), exiled = players.filter(p => p.out);
-      const score = Math.max(5, Math.min(99, alive.length === 0 ? 5 : Math.round(((alive.length * 18 + jitter) / (years === 50 ? 90 : 55)) * 65)));
+      let polBonus = 0;
+      if (isApocalypseTone(r.tone)) {
+        const revealed = alive.reduce((acc, p) => acc + (p.traits || []).filter(tr => !tr.hide).length, 0);
+        polBonus = Math.min(18, revealed * 2);
+      }
+      const score = Math.max(5, Math.min(99, alive.length === 0 ? 5 : Math.round(((alive.length * 18 + jitter + polBonus) / (years === 50 ? 90 : 55)) * 65)));
       const verdictKey = score < 32 ? "doom" : score < 55 ? "fragile" : score < 80 ? "return" : "era";
       return { years, aliveCount: alive.length, totalCount: Math.max(1, players.length), score, verdictKey, title: L.epilogueVerdicts[verdictKey].title, summary: L.epilogueVerdicts[verdictKey].summary.replace("{years}", String(years)), chapters: L.epilogueChapters(years, alive.map(p => p.name), exiled.map(p => p.name), verdictKey) };
     }
@@ -1829,7 +1723,7 @@
       return r;
     }
     async function saveRoom(r) {
-      const n = normalizeRoom(r); if (!n) return; room = n; syncDeluxeTheme(room.mode);
+      const n = normalizeRoom(r); if (!n) return; room = n; syncDeluxeTheme(room.mode, room.tone);
       try { localStorage.setItem("bunkerRoom_" + n.code, JSON.stringify(n)); } catch {}
       if (!sb) return;
       try { await sb.from(TABLE_NAME).upsert({ code: n.code, state: n, updated_at: new Date().toISOString() }, { onConflict: "code" }); setStatus(`${t().onlineTag} • ${n.code}`); } catch {}
@@ -1851,10 +1745,11 @@
     }
     const isCurrentUserHost = () => !room ? myIsHost : Boolean(myIsHost || (myPlayerId && room.hostId === myPlayerId));
     function renderLobbyStage() {
-      if (!room) return; syncDeluxeTheme(room.mode); const L = t(), players = room.players || [], readyCount = players.filter(p => isPlayerReady(p)).length, isHost = isCurrentUserHost();
+      if (!room) return; syncDeluxeTheme(room.mode, room.tone); const L = t(), players = room.players || [], readyCount = players.filter(p => isPlayerReady(p)).length, isHost = isCurrentUserHost();
       myReady = Boolean(room.readyById?.[myPlayerId]);
       document.getElementById("stageRoomCodeView").textContent = room.code; document.getElementById("stageMetaView").textContent = `${room.mode} • ${room.diff} • ${room.tone}`;
       document.getElementById("stageDeluxeRule").style.display = isDeluxeMode(room.mode) ? "block" : "none";
+      document.getElementById("stageApocRule").style.display = isApocalypseTone(room.tone) ? "block" : "none";
       document.getElementById("stageReadyCounter").textContent = `${readyCount} / ${players.length}`;
       document.getElementById("stageReadyBtn").textContent = myReady ? L.notReady : L.ready;
       document.getElementById("stageAddBotBtn").style.display = isHost ? "block" : "none";
@@ -1903,7 +1798,7 @@
       const toneUpper = String(cfg.tone || "mix").toUpperCase(), modeUpper = String(cfg.mode || "normal").toUpperCase();
       const hostPlayer = makePlayer(host, "", "living", p.avatarDataUrl, p.xp, [], toneUpper); hostPlayer.activeFrame = p.activeFrame || ""; myPlayerId = hostPlayer.id;
       room = { code, phase: "lobby", hostId: hostPlayer.id, mode: modeUpper, diff: `${cfg.diff} ${L.years}`, tone: toneUpper, minutes: Number(cfg.time), scenarioIdx: 0, bunkerIdx: 0, round: 1, roundEventIdx: 0, lastKickedId: null, roomMap: makeInitialRoomMap(L, modeUpper), privateChats: {}, whisperCounts: {}, readyById: { [hostPlayer.id]: false }, epilogue: null, lastXpResult: null, eventsLog: [{ type: "created", name: host }], players: [hostPlayer] };
-      syncDeluxeTheme(modeUpper); saveSession(code, host, true, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, host, true); openRoom(room);
+      syncDeluxeTheme(modeUpper, toneUpper); saveSession(code, host, true, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, host, true); openRoom(room);
     }
     async function joinRoom() {
       BunkerAudio.sfx.reveal(); const L = t(), p = loadProfile(), name = (document.getElementById("joinName").value || p.name || L.defaultGuest).trim(), code = (document.getElementById("joinCode").value || "").trim().toUpperCase();
@@ -1915,15 +1810,16 @@
       if (existing) myPlayerId = existing.id;
       else { const np = makePlayer(name, "", "living", p.avatarDataUrl, p.xp, room.players, room.tone); np.activeFrame = p.activeFrame || ""; myPlayerId = np.id; room.players.push(np); }
       room.readyById[myPlayerId] = room.readyById[myPlayerId] || false;
-      syncDeluxeTheme(room.mode); saveSession(code, name, false, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, name, false); openRoom(room);
+      syncDeluxeTheme(room.mode, room.tone); saveSession(code, name, false, myPlayerId); syncUrlRoomParam(code); await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, name, false); openRoom(room);
     }
     function renderRoundEvent() {
-      const L = t(), pool = getTonePool(room?.tone || "MIX", L), ev = pool.roundEvents[(room?.roundEventIdx || 0) % pool.roundEvents.length], isDel = isDeluxeMode(room?.mode);
+      const L = t(), pool = getTonePool(room?.tone || "MIX", L), ev = pool.roundEvents[(room?.roundEventIdx || 0) % pool.roundEvents.length], isDel = isDeluxeMode(room?.mode), isApoc = isApocalypseTone(room?.tone);
       document.getElementById("roundEventCard").classList.toggle("deluxe-protocol-card", isDel);
+      document.getElementById("roundEventCard").classList.toggle("apoc-card", !isDel && isApoc);
       document.getElementById("roundBadge").textContent = L.roundBadge(room?.round || 1, isDel);
       document.getElementById("roundEventTitle").textContent = ev.title;
-      document.getElementById("roundEventDesc").textContent = isDel ? `${ev.desc} ${L.deluxeRuleBanner}` : ev.desc;
-      document.getElementById("rerollEventBtn").style.display = (room?.mode === "PRO" || isDel) ? "inline-block" : "none";
+      document.getElementById("roundEventDesc").textContent = isDel ? `${ev.desc} ${L.deluxeRuleBanner}` : (isApoc ? `${ev.desc} ${apocPack().ruleBanner}` : ev.desc);
+      document.getElementById("rerollEventBtn").style.display = (room?.mode === "PRO" || isDel || isApoc) ? "inline-block" : "none";
     }
     async function rerollRoundEvent() { BunkerAudio.sfx.alert(); const L = t(), pool = getTonePool(room?.tone || "MIX", L); room.roundEventIdx = (room.roundEventIdx + 1) % pool.roundEvents.length; room.eventsLog.push({ type: "event", round: room.round, idx: room.roundEventIdx }); renderGame(); await saveRoom(room); }
     function renderScenarioAndBunker() {
@@ -1937,7 +1833,7 @@
     }
     function openRoom(r) {
       const norm = normalizeRoom(r); if (!norm) { clearSession(); syncUrlRoomParam(""); go("landing"); return; }
-      room = norm; syncDeluxeTheme(room.mode); syncUrlRoomParam(room.code);
+      room = norm; syncDeluxeTheme(room.mode, room.tone); syncUrlRoomParam(room.code);
       if (room.phase === "lobby") { renderLobbyStage(); go("lobby"); return; }
       document.getElementById("roomCodeView").textContent = room.code;
       document.getElementById("backToLobbyBtn").style.display = isCurrentUserHost() ? "inline-block" : "none";
@@ -1960,18 +1856,27 @@
       if (!max) return (msg.textContent = L.needVotes);
       const top = alive.filter(p => p.votes === max); if (top.length > 1) return (msg.textContent = L.tieMsg);
       const kicked = top[0]; kicked.out = true; room.lastKickedId = kicked.id; room.players.forEach(p => p.votes = 0); room.round += 1;
-      room.eventsLog.push({ type: "kicked", round: room.round - 1, name: kicked.name, fateIdx: 0 }); msg.textContent = L.kickedMsg(kicked.name);
+      const revealedCnt = (kicked.traits || []).filter(tr => !tr.hide).length;
+      const isBlind = isApocalypseTone(room.tone) && revealedCnt < 2;
+      room.eventsLog.push({ type: "kicked", round: room.round - 1, name: kicked.name, fateIdx: 0, blind: isBlind });
+      msg.textContent = L.kickedMsg(kicked.name) + (isBlind ? ` • ${apocPack().blindKickNote}` : "");
       recordAchStat("kicks", 1); BunkerAudio.sfx.kick(); renderGame(); await saveRoom(room);
     }
     async function undoLastKick() { const p = room.players.find(x => x.id === room.lastKickedId); if (!p) return; p.out = false; room.lastKickedId = null; BunkerAudio.sfx.click(); renderGame(); await saveRoom(room); }
     function renderGame() {
-      if (!room) return; const L = t(), isPro = room.mode === "PRO", isDel = isDeluxeMode(room.mode);
-      syncDeluxeTheme(room.mode); renderProfileUI(); renderRoundEvent(); renderWhisperChat(); renderBunkerMap(); renderScenarioAndBunker(); renderLobby();
+      if (!room) return; const L = t(), P = apocPack(), isPro = room.mode === "PRO", isDel = isDeluxeMode(room.mode), isApoc = isApocalypseTone(room.tone);
+      syncDeluxeTheme(room.mode, room.tone); renderProfileUI(); renderApocalypseDialogue(); renderRoundEvent(); renderWhisperChat(); renderBunkerMap(); renderScenarioAndBunker(); renderLobby();
       document.getElementById("cardsView").innerHTML = room.players.map(p => {
         const traits = p.traits.filter(tr => (tr.deluxeOnly ? isDel : true) && (tr.proOnly ? (isPro || isDel) : true));
         const isMine = p.id === myPlayerId, canEdit = canTogglePlayerTraits(p.id);
         const avHtml = p.avatarDataUrl ? `<img class="mini-avatar ${p.activeFrame || ""}" src="${p.avatarDataUrl}" alt="${p.name}" />` : "";
-        return `<div class="player-box ${isMine ? "mine-box" : ""} ${p.out ? "out-box" : ""}"><div class="player-head"><div class="player-title">${avHtml}<strong>${p.name} ${p.out ? "✕" : ""}</strong></div><div class="player-head-meta">${isMine ? `<span class="mine-tag">${L.myCardTag}</span>` : (!canEdit ? `<span class="readonly-tag">${L.readOnlyTag}</span>` : "")}</div></div>${traits.map(tr => `<div class="trait-row ${tr.story ? "story" : ""} ${canEdit ? "" : "readonly-trait"} ${(!canEdit && tr.hide) ? "masked-other" : ""}" ${canEdit ? `onclick="toggleTrait('${p.id}','${tr.key}')"` : ""}><div class="trait-main"><span class="lbl">${tr.k}</span><span class="trait-vis-badge ${tr.hide ? "secret" : "open"}">${tr.hide ? L.traitSecretBadge : L.traitOpenBadge}</span></div><span class="val">${(canEdit || !tr.hide) ? tr.v : L.traitMaskedValue}</span></div>`).join("")}</div>`;
+        return `<div class="player-box ${isMine ? "mine-box" : ""} ${p.out ? "out-box" : ""}"><div class="player-head"><div class="player-title">${avHtml}<strong>${p.name} ${p.out ? "✕" : ""}</strong></div><div class="player-head-meta">${isMine ? `<span class="mine-tag">${L.myCardTag}</span>` : (!canEdit ? `<span class="readonly-tag">${L.readOnlyTag}</span>` : "")}</div></div>${traits.map(tr => {
+          const showVal = canEdit || !tr.hide;
+          const polHtml = (isApoc && showVal && (tr.polarity === "good" || tr.polarity === "bad"))
+            ? `<span class="pol-badge ${tr.polarity === "good" ? "pol-good" : "pol-bad"}">${tr.polarity === "good" ? P.polGood : P.polBad}</span>`
+            : "";
+          return `<div class="trait-row ${tr.story ? "story" : ""} ${canEdit ? "" : "readonly-trait"} ${(!canEdit && tr.hide) ? "masked-other" : ""}" ${canEdit ? `onclick="toggleTrait('${p.id}','${tr.key}')"` : ""}><div class="trait-main"><span class="lbl">${tr.k}</span><div style="display:flex;gap:4px;align-items:center;">${polHtml}<span class="trait-vis-badge ${tr.hide ? "secret" : "open"}">${tr.hide ? L.traitSecretBadge : L.traitOpenBadge}</span></div></div><span class="val">${showVal ? tr.v : L.traitMaskedValue}</span></div>`;
+        }).join("")}</div>`;
       }).join("");
       document.getElementById("voteView").innerHTML = room.players.map(p => `<div class="vote-line"><span>${p.name}</span><div style="display:flex;gap:6px;align-items:center;"><button class="mini-btn" onclick="vote('${p.id}',-1)">−</button><strong>${p.votes}</strong><button class="mini-btn ok" onclick="vote('${p.id}',1)">+</button></div></div>`).join("");
       document.getElementById("undoKickBtn").style.display = (isPro || isDel) && room.lastKickedId ? "block" : "none";
@@ -1991,7 +1896,7 @@
       let loaded = await fetchRoomFromDb(code);
       if (!loaded) { try { const raw = localStorage.getItem("bunkerRoom_" + code); if (raw) loaded = normalizeRoom(JSON.parse(raw)); } catch {} }
       if (loaded) {
-        room = loaded; syncDeluxeTheme(room.mode); myName = sess?.name || p.name || L.defaultPlayer;
+        room = loaded; syncDeluxeTheme(room.mode, room.tone); myName = sess?.name || p.name || L.defaultPlayer;
         const m = loaded.players.find(x => x.id === sess?.playerId) || (urlCode ? null : loaded.players?.[0]);
         if (m) { myPlayerId = m.id; myIsHost = Boolean(sess?.isHost || loaded.hostId === myPlayerId); }
         saveSession(code, myName, myIsHost, myPlayerId); subscribeRoom(code); joinLobbyPresence(code, myName, myIsHost); openRoom(room);
