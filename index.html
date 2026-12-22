@@ -81,16 +81,6 @@
       border-color: rgba(239, 68, 68, 0.65) !important;
       background: linear-gradient(180deg, rgba(239, 68, 68, 0.14), var(--card) 65%) !important;
     }
-    .deluxe-tag {
-      font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.55);
-      background: rgba(239, 68, 68, 0.16);
-    }
 
     button, .choice, .room-tile, .trait-row:not(.readonly-trait), .xp-pill, .pill-btn, .mini-btn, .ach-filter-btn {
       touch-action: manipulation;
@@ -285,7 +275,6 @@
       object-fit: cover;
       display: block;
     }
-    /* Рамки достижений */
     .frame-scanner   { border-color: #3be37a !important; box-shadow: 0 0 0 2px rgba(59,227,122,.28), 0 0 14px rgba(59,227,122,.25); }
     .frame-ghost     { border-color: #94a3b8 !important; box-shadow: 0 0 0 2px rgba(148,163,184,.28), 0 0 14px rgba(148,163,184,.22); }
     .frame-blueprint { border-color: #38bdf8 !important; box-shadow: 0 0 0 2px rgba(56,189,248,.28), 0 0 14px rgba(56,189,248,.25); }
@@ -385,7 +374,6 @@
     }
     .file-hidden { display: none; }
 
-    /* Достижения (100 шт.) */
     .ach-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .ach-filter-btn {
       padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border);
@@ -674,28 +662,6 @@
     .deluxe-blueprint .room-tile .room-desc { display: none; }
     .deluxe-blueprint .room-tile .room-occupants { justify-content: center; max-height: 36px; overflow: hidden; }
     .deluxe-blueprint .room-tile .occ-tag { font-size: 9px; padding: 1px 5px; border-color: rgba(239, 68, 68, 0.35); }
-    .deluxe-flag {
-      font-family: var(--mono); font-size: 9px; font-weight: 800; text-align: center;
-      padding: 1px 5px; border-radius: 4px; color: #fca5a5;
-      background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.45);
-    }
-
-    .symptom-model-card {
-      display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px;
-      border: 1px dashed rgba(239, 68, 68, 0.45);
-      background: linear-gradient(to right, rgba(239, 68, 68, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(239, 68, 68, 0.06) 1px, transparent 1px), var(--panel);
-      background-size: 12px 12px; margin-bottom: 10px;
-    }
-    .body-model { width: 64px; height: 92px; flex-shrink: 0; }
-    .body-model .zone { fill: rgba(124, 148, 133, 0.22); stroke: rgba(124, 148, 133, 0.55); stroke-width: 1.5; }
-    .body-model .zone.active { fill: rgba(239, 68, 68, 0.36); stroke: #ef4444; stroke-width: 2; }
-    .symptom-info { flex: 1; min-width: 0; }
-    .symptom-title { font-family: var(--mono); font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: #fca5a5; margin-bottom: 5px; }
-    .symptom-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
-    .symptom-tag { font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
-    .symptom-tag.ok { border-color: rgba(59, 227, 122, 0.45); background: rgba(59, 227, 122, 0.12); color: var(--green); }
-    .symptom-sub { font-size: 11px; color: var(--muted); line-height: 1.35; overflow-wrap: anywhere; }
 
     .player-box { border: 1px solid var(--border); background: rgba(12, 17, 14, 0.65); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
     .player-box.mine-box { border-color: rgba(59, 227, 122, 0.5); background: rgba(59, 227, 122, 0.04); }
@@ -705,7 +671,6 @@
     .mini-avatar { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
     .player-head-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .mine-tag { font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; color: var(--green); border: 1px solid rgba(59, 227, 122, 0.45); background: rgba(59, 227, 122, 0.1); }
-    .host-tag { font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; color: var(--amber); border: 1px solid rgba(234, 179, 8, 0.45); background: rgba(234, 179, 8, 0.1); }
     .readonly-tag { font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 999px; color: var(--muted); border: 1px solid var(--border); background: var(--panel); }
     .exit-note { margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.09); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
     .exit-note strong { display: block; color: #fca5a5; font-family: var(--mono); font-size: 11px; margin-bottom: 3px; }
@@ -713,11 +678,8 @@
     .trait-row.readonly-trait { cursor: default; }
     .trait-row.story { flex-direction: column; align-items: stretch; gap: 5px; }
     .trait-row.story .val { text-align: left; line-height: 1.45; font-weight: 500; }
-    .trait-row.special { border-color: rgba(234, 179, 8, 0.45); background: rgba(234, 179, 8, 0.06); }
-    .trait-row.deluxe-only { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.08); }
     .trait-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; width: 100%; }
     .trait-row.story .trait-main { flex-direction: column; gap: 4px; }
-    .trait-side { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .trait-vis-badge { font-family: var(--mono); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
     .trait-vis-badge.open { color: var(--green); border-color: rgba(59, 227, 122, 0.45); background: rgba(59, 227, 122, 0.1); }
     .trait-vis-badge.secret { color: var(--amber); border-color: rgba(234, 179, 8, 0.45); background: rgba(234, 179, 8, 0.1); }
@@ -1159,9 +1121,6 @@
     const APP_ICON_FILE = "./1774969715003.png";
     const XP_PER_LEVEL = 250;
 
-    /* =========================================================================
-       100 ДОСТИЖЕНИЙ (34 ЛЁГКИХ, 33 НОРМАЛЬНЫХ, 33 СЛОЖНЫХ) + РАМКИ
-       ========================================================================= */
     const ACH_FRAMES = [
       { cls: "",                name: "Без рамки",    tier: "easy" },
       { cls: "frame-scanner",   name: "Сканер",       tier: "easy" },
@@ -1176,7 +1135,6 @@
 
     function buildAchievements100() {
       const specs = [
-        // ЛЁГКИЕ (34)
         { stat: "reveals",     tier: "easy", targets: [1, 2, 3, 4, 5, 6],    titles: ["Первый вскрытый факт","Любопытный шлюз","Второй слой","Вскрытие карт","Честный разговор","Пять открытий"], desc: "Раскрой {n} параметров в анкете", frameAt: 0, frame: "frame-scanner" },
         { stat: "whispers",    tier: "easy", targets: [1, 2, 3, 5, 7],       titles: ["Шёпот у шлюза","Два голоса","Тройной шептун","Свои люди","Тайный кружок"], desc: "Отправь {n} скрытых сообщений", frameAt: 0, frame: "frame-ghost" },
         { stat: "moves",       tier: "easy", targets: [1, 2, 3, 5, 7],       titles: ["Шаг в отсек","Разведка этажей","Маршрут готов","Ходок по трубам","Знаток коридоров"], desc: "Перемести игроков {n} раз", frameAt: 0, frame: "frame-blueprint" },
@@ -1185,7 +1143,6 @@
         { stat: "statusEdits", tier: "easy", targets: [1, 2, 3, 5],          titles: ["Сигнал тревоги","Смена статуса","Осмотр контура","Контроль отсеков"], desc: "Измени статус отсеков {n} раз", frameAt: -1, frame: "" },
         { stat: "votesCast",   tier: "easy", targets: [1, 2, 3, 5, 6],       titles: ["Первый голос","Судья раунда","Вес слова","Трибунал","Голос большинства"], desc: "Начисли голоса {n} раз", frameAt: -1, frame: "" },
 
-        // НОРМАЛЬНЫЕ (33)
         { stat: "reveals",     tier: "mid",  targets: [10, 15, 22, 30, 40],    titles: ["Открытое досье","Хроника фактов","Без секретов","Мастер допроса","Книга бункера"], desc: "Раскрой {n} параметров", frameAt: 0, frame: "frame-archive" },
         { stat: "whispers",    tier: "mid",  targets: [10, 15, 20, 25],      titles: ["Информатор","Перехват","Сеть шептунов","Тёмный канал"], desc: "Отправь {n} скрытых сообщений", frameAt: -1, frame: "" },
         { stat: "moves",       tier: "mid",  targets: [12, 20, 30, 45],      titles: ["Дежурный по контуру","Логистика","Картограф","Хозяин шлюзов"], desc: "Перемести игроков {n} раз", frameAt: -1, frame: "" },
@@ -1196,7 +1153,6 @@
         { stat: "signals",     tier: "mid",  targets: [5, 8, 12],            titles: ["Голос извне","Эхо дюны","Постоянный эфир"], desc: "Отправь {n} радиосигналов", frameAt: -1, frame: "" },
         { stat: "survivals",   tier: "mid",  targets: [1, 3, 5],             titles: ["Внутри шлюза","Выживший","Твёрдый контур"], desc: "Дойди до финала без изгнания {n} раз", frameAt: -1, frame: "" },
 
-        // СЛОЖНЫЕ (33)
         { stat: "reveals",     tier: "hard", targets: [60, 90, 130, 180, 250], titles: ["Абсолютная прозрачность","Архивариус","Вскрыто всё","Оракул бункера","Бесконечный протокол"], desc: "Раскрой {n} параметров", frameAt: -1, frame: "" },
         { stat: "whispers",    tier: "hard", targets: [35, 55, 80, 120],     titles: ["Тёмный узел","Теневой совет","Кукловод","Призрак сети"], desc: "Отправь {n} скрытых сообщений", frameAt: -1, frame: "" },
         { stat: "moves",       tier: "hard", targets: [70, 110, 160, 220],   titles: ["Вечный обход","Архитектор путей","Сверхконтур","Мастер лабиринта"], desc: "Перемести игроков {n} раз", frameAt: -1, frame: "" },
@@ -1234,9 +1190,6 @@
     const ACHIEVEMENTS_100 = buildAchievements100();
     let achFilterTier = "all";
 
-    /* =========================================================================
-       ВСТРОЕННЫЙ ЗВУКОВОЙ ДВИЖОК (Web Audio API)
-       ========================================================================= */
     const BunkerAudio = (() => {
       let ctx = null, masterGain = null, ambGain = null, ambStarted = false, enabled = true, mode = "NORMAL", tone = "MIX", pulseTimer = null;
       function loadEnabled() { try { const v = localStorage.getItem(SOUND_KEY); if (v === "0" || v === "false") enabled = false; } catch {} return enabled; }
@@ -1490,59 +1443,269 @@
         roles: ["Хирург", "Инженер"], health: ["Здоров (100%)"], hobbies: ["Рыбалка"], phobias: ["Нет фобий"], addictions: ["Нет зависимостей"], bag: ["Аптечка"], exitEvents: ["Нашёл припасы."], radioSignals: ["Держите шлюз."], backstoryTemplates: [(p) => `${p.role}.`]
       },
       it: {
-        docTitle: "BUNKER — Sistema di sopravvivenza", offline: "BUNKER // OFFLINE", noKey: "BUNKER // CHIAVE MANCANTE", online: "BUNKER // ONLINE",
-        dbError: "ERRORE DB", local: "LOCALE", menu: "→ Menu", lvlChip: (l) => `LIV. ${l}`, gamesCount: (n) => `Partite: ${n}`,
-        xpProgress: (cur, max, r) => `${cur} / ${max} XP • ${r}`, ranksTableLbl: "Gradi del bunker (0–10000 XP)",
+        docTitle: "BUNKER — Sistema di sopravvivenza",
+        offline: "BUNKER // OFFLINE",
+        noKey: "BUNKER // CHIAVE DB MANCANTE",
+        online: "BUNKER // ONLINE",
+        dbError: "ERRORE DATABASE",
+        local: "MODALITÀ LOCALE",
+        menu: "→ Menu",
+        lvlChip: (l) => `LIV. ${l}`,
+        gamesCount: (n) => `Partite giocate: ${n}`,
+        xpProgress: (cur, max, r) => `${cur} / ${max} XP • Grado: ${r}`,
+        ranksTableLbl: "Gradi del bunker (0–10.000 XP)",
         rankLangBtn: (rl) => rl === "it" ? "Grado: IT → RU" : "Grado: RU → IT",
-        profileBtn: "👤 PROFILO E AVATAR", profileTag: "// DOSSIER PERSONALE", profileTitle: "Profilo giocatore",
-        profileSub: "Nome, foto avatar, cornici e 100 obiettivi salvati sul dispositivo.",
-        profileNameLbl: "Nome giocatore", uploadAvatar: "📷 Carica foto", resetAvatar: "Rimuovi foto",
-        saveProfile: "SALVA", profileSaved: "Profilo salvato.", profileStorageErr: "Errore salvataggio.", profileFileErr: "Seleziona un'immagine.",
-        xpSurvived: (d, l, x, s) => `+${d} XP • Liv. ${l} (${x} XP)${s ? " • già assegnati" : ""}`,
-        xpDoom: (d, l, x, s) => `+${d} XP • Liv. ${l} (${x} XP)${s ? " • già assegnati" : ""}`,
-        xpExiled: (d, l, x, s) => `${d} XP • Liv. ${l} (${x} XP)${s ? " • già assegnati" : ""}`,
-        heroPill: "SISTEMA DI SOPRAVVIVENZA ATTIVO", heroSub: "L'apocalisse è iniziata.", playBtn: "⚡ GIOCA ORA",
-        f1Title: "Generatore di scenari", f1Desc: "Mondi unici.", f2Title: "Party Game", f2Desc: "4–12 giocatori.", f3Title: "3 toni di gioco", f3Desc: "Serio, ironico o mix.",
-        accessTag: "// ACCESSO", accessTitle: "Pronto?", accessSub: "Sopravvivi.", createRoomBtn: "⚡ CREA STANZA", joinRoomBtn: "👥 UNISCITI",
-        stageLobbyTag: "// LOBBY", stageLobbyTitle: "Lobby generale", stageLobbySub: "Attendi i giocatori.", stageReadyLbl: "PRONTI", stagePlayersTitle: "Partecipanti",
-        startGameBtn: "⚡ AVVIA PARTITA", backToLobbyBtn: "Lobby", stageHostWaiting: "In attesa...", stageHostReadyHint: "Pronto.", stageMinPlayersHint: "Minimo 2 giocatori.",
-        deluxeRuleBanner: "☣️ DELUXE: capsula 3–4, sintomi, carte speciali, 4 sussurri e x1.5 XP.",
-        yourName: "Il tuo nome", namePlaceholder: "Nome...", defaultHost: "Giocatore 1", defaultGuest: "Ospite", defaultPlayer: "Giocatore",
-        modeLbl: "Modalità", modeNormal: "⚡ NORMALE", modeNormalDesc: "Scheda e mappa.", modePro: "👑 PRO", modeProDesc: "Fatti ed eventi.", modeDeluxe: "☣️ DELUXE", modeDeluxeDesc: "Regole estreme.",
-        diffLbl: "Difficoltà", diff5: "Facile", diff15: "Media", diff30: "Difficile", diff50: "Impossibile", years: "anni",
-        toneLbl: "Tono", toneSerious: "💀 Serio", toneSeriousDesc: "Tensione", toneFunny: "😄 Ironico", toneFunnyDesc: "Assurdo", toneMix: "✨ Mix", toneMixDesc: "Base + umorismo",
-        timeLbl: "Tempo", min: "min", back: "Indietro", createSubmit: "CREA", codeLbl: "Codice", joinSubmit: "ENTRA",
-        copyLink: "Copia link", copiedLink: "Copiato", copyPrompt: "Copia link:", finishGameBtn: "Termina", epilogueTitle: "Epilogo",
-        rerollEpilogue: "Nuovo epilogo", clearEpilogue: "Nascondi", epilogueMeta: (a, tot, y) => `${a}/${tot} • ${y} anni`,
-        epilogueVerdicts: { doom: { title: "Crollo", summary: "{years} anni troppi." }, fragile: { title: "Fragile", summary: "{years} anni." }, return: { title: "Ritorno", summary: "{years} anni." }, era: { title: "Nuova era", summary: "{years} anni." } },
-        epilogueChapters: (y, n, e, v) => [{ head: `Anno ${y}`, text: n.join(", ") || "Nessuno." }],
-        whisperTitle: "Chat segreta", whisperPlaceholder: "Sussurra...", whisperSend: "Invia", whisperQuota: (l, m, r) => `T${r}: ${l}/${m}`,
-        whisperEmpty: "Vuoto.", whisperNoPeer: "Serve un giocatore.", whisperLimitReached: (m) => `Limite ${m}.`, whisperExiledReadOnly: "Sola lettura.",
-        whisperYou: "Tu", whisperRoundTag: (r) => `T${r}`, mapTitle: "Mappa", mapHint: "Tocca stanza", legOk: "● Sicuro", legRepair: "● Riparazione", legHazard: "● Pericolo",
-        modeMove: "Sposta", modeStatus: "Stato", statusLabel: { ok: "SICURO", repair: "RIPARAZIONE", hazard: "PERICOLO" },
-        deluxeFlagHazard: "AVARIA", deluxeFlagRepair: "BLOCCO", symptomTitle: "SINTOMI (DELUXE)", symptomNormTag: "NORM",
-        symptomNormDesc: "Nessun sintomo.", symptomHiddenNote: "Tratti aperti.", symptomZoneLabels: { head: "Testa", chest: "Polmoni", arms: "Braccia", legs: "Gambe" },
-        bunkerRooms: [{ id: "airlock", name: "Chiusa", desc: "" }, { id: "reactor", name: "Reattore", desc: "" }, { id: "hydro", name: "Idroponica", desc: "" }, { id: "med", name: "Infermeria", desc: "" }, { id: "living", name: "Alloggi", desc: "" }, { id: "workshop", name: "Officina", desc: "" }],
-        roundBadge: (r, isDel) => isDel ? `TURNO ${r} • DELUXE` : `TURNO ${r}`, rerollEvent: "Nuovo evento", signalBtn: "Segnale", signalSent: "Inviato",
-        exiledTitle: "Eliminati", noExiled: "Nessuno.", logTitle: "Registro", emptyLog: "Vuoto.", apocCause: "CAUSA", apocOutside: "ESTERNO", apocThreat: "MINACCIA",
-        bunkerDossier: "DOSSIER", bunkerCap: "CAPIENZA", bunkerScale: "SCALA", bunkerSize: "DIMENSIONE", bunkerCapacityUnit: "posti",
-        bunkerScaleTiers: [{ min: 0, max: 999, seats: 8, label: "Medio", size: "4.500 m²" }],
-        bunkerAuto: "AUTONOMIA", bunkerSys: "SISTEMI", bunkerSup: "SCORTE", bunkerFlaw: "DIFETTO", bunkerRule: "REGOLA",
-        lobbyTitle: "Lobby", ready: "Pronto", notReady: "Non pronto", hostTag: "Host", outTag: "OUT", offlineTag: "OFFLINE", readyTag: "PRONTO", onlineTag: "ONLINE",
-        waitingPlayers: "Attesa...", timerLbl: "TIMER", start: "Avvia", pause: "Pausa", reset: "Reset", cardsTitle: "Schede", addPlayer: "+ Giocatore",
-        cardsHint: "Tocca per rivelare.", myCardTag: "TUA", readOnlyTag: "SOLA LETTURA", paramsCount: "tratti", traitOpenBadge: "APERTO", traitSecretBadge: "NASCOSTO", traitMaskedValue: "••••",
-        voteTitle: "Voto", kickBtn: "Espelli", undoKick: "Annulla", needVotes: "Voti mancanti.", tieMsg: "Pareggio.", kickedMsg: (n) => `${n} fuori.`,
-        logRoomCreated: (n) => `Creata: ${n}`, logGameStarted: (n) => `Avviata: ${n}`, logEventChanged: (r, t) => `T${r}: ${t}`, logReveal: (r, n, k) => `T${r}: ${n} → ${k}`,
-        logKicked: (r, n, f) => `T${r}: ${n} (${f})`, logUndo: (n) => `Riammesso: ${n}`, logSignal: (n, x) => `${n}: ${x}`, logMove: (n, rm) => `${n} → ${rm}`,
-        logRoomStatus: (rm, st) => `${rm}: ${st}`, logEpilogue: (y, s) => `${y}a (${s}%)`, needCodeAlert: "Codice mancante.", roomNotFoundAlert: "Non trovata.",
-        traitLabels: { role: "Ruolo", health: "Salute", age: "Età", gender: "Genere", exp: "Exp", hobby: "Hobby", phobia: "Fobia", addiction: "Dipendenza", bag: "Bagaglio", backstory: "Storia", fact1: "F1", fact2: "F2", special: "Speciale", contract: "Contratto", sabotage: "Sabotaggio" },
-        deluxeContracts: ["Salva uno."], deluxeSabotages: ["Sabotaggio."], genders: ["Uomo", "Donna"], yearsList: ["25 anni"], expList: ["3 anni"],
-        scenarios: { serious: [{ title: "Inverno", desc: "", cause: "", outside: "", threat: "" }], funny: [{ title: "Tostapane", desc: "", cause: "", outside: "", threat: "" }], mix: [{ title: "Tempesta", desc: "", cause: "", outside: "", threat: "" }] },
-        bunkers: [{ name: "Bunker", summary: "", capacity: "6–8", autonomy: "15", systems: "", supplies: "", flaw: "", rule: "" }],
-        deluxeBunker: { name: "Capsula-04", summary: "", capacity: "3–4", autonomy: "5–8", systems: "", supplies: "", flaw: "", rule: "" },
-        facts1: ["F1"], facts2: ["F2"], specialCards: ["Scudo"],
-        tonePools: { serious: { roles: ["Medico"], health: ["Sano"], hobbies: ["Carte"], phobias: ["Buio"], addictions: ["No"], bag: ["Kit"], roundEvents: [{ title: "Ev", desc: "" }], exitEvents: ["Out"], radioSignals: ["Radio"], backstoryTemplates: [(p) => p.role] }, funny: { roles: ["Meme"], health: ["Ok"], hobbies: ["Tappi"], phobias: ["Wi-Fi"], addictions: ["No"], bag: ["LED"], roundEvents: [{ title: "Ev", desc: "" }], exitEvents: ["Out"], radioSignals: ["Radio"], backstoryTemplates: [(p) => p.role] } },
-        roles: ["Medico"], health: ["Sano"], hobbies: ["Carte"], phobias: ["No"], addictions: ["No"], bag: ["Kit"], exitEvents: ["Out"], radioSignals: ["Radio"], backstoryTemplates: [(p) => p.role]
+        profileBtn: "👤 PROFILO, CORNICE E AVATAR",
+        profileTag: "// DOSSIER PERSONALE",
+        profileTitle: "Profilo giocatore",
+        profileSub: "Nome, foto, cornici e 100 obiettivi restano salvati su questo dispositivo.",
+        profileNameLbl: "Nome visualizzato",
+        uploadAvatar: "📷 Carica foto",
+        resetAvatar: "Rimuovi foto",
+        saveProfile: "SALVA PROFILO",
+        profileSaved: "Profilo salvato con successo.",
+        profileStorageErr: "Impossibile salvare l'immagine: spazio insufficiente.",
+        profileFileErr: "Seleziona un file immagine valido (JPG, PNG, WEBP).",
+        xpSurvived: (d, l, x, s) => `+${d} XP per sopravvivenza • Liv. ${l} (${x} XP)${s ? " • già conteggiati" : ""}`,
+        xpDoom: (d, l, x, s) => `+${d} XP per ingresso nel bunker • Liv. ${l} (${x} XP)${s ? " • già conteggiati" : ""}`,
+        xpExiled: (d, l, x, s) => `${d} XP per espulsione • Liv. ${l} (${x} XP)${s ? " • già conteggiati" : ""}`,
+        heroPill: "SISTEMA DI SOPRAVVIVENZA ATTIVO",
+        heroSub: "L'apocalisse è iniziata. Solo pochi potranno entrare e restare nel bunker.",
+        playBtn: "⚡ GIOCA ORA",
+        f1Title: "Generatore di scenari",
+        f1Desc: "Ogni partita combina catastrofe, bunker, retroscena e finali differenti.",
+        f2Title: "Party Game",
+        f2Desc: "Pensato per gruppi da 4 a 12 giocatori, dal vivo o nella stessa stanza.",
+        f3Title: "3 toni di gioco",
+        f3Desc: "Serio, ironico o mix: cambia il registro narrativo e gli eventi.",
+        accessTag: "// ACCESSO AL BUNKER",
+        accessTitle: "Pronto a entrare?",
+        accessSub: "Dimostra al gruppo perché meriti un posto al sicuro.",
+        createRoomBtn: "⚡ CREA STANZA",
+        joinRoomBtn: "👥 UNISCITI CON CODICE",
+        stageLobbyTag: "// RADUNO ALLA CHIUSA",
+        stageLobbyTitle: "Lobby generale",
+        stageLobbySub: "Attendi tutti i partecipanti. L'host avvierà la partita quando siete pronti.",
+        stageReadyLbl: "GIOCATORI PRONTI",
+        stagePlayersTitle: "Partecipanti connessi",
+        startGameBtn: "⚡ AVVIA PARTITA",
+        backToLobbyBtn: "Torna alla lobby",
+        stageHostWaiting: "In attesa che l'host avvii la partita...",
+        stageHostReadyHint: "Tutti i requisiti sono soddisfatti: puoi avviare.",
+        stageMinPlayersHint: "Servono almeno 2 giocatori per iniziare.",
+        deluxeRuleBanner: "☣️ PROTOCOLLO DELUXE: capsula da 3–4 posti, mappa sintomi, carte speciali, sabotaggi, 4 sussurri a turno e XP x1.5.",
+        yourName: "Il tuo nome",
+        namePlaceholder: "Inserisci il tuo nome...",
+        defaultHost: "Giocatore 1",
+        defaultGuest: "Ospite",
+        defaultPlayer: "Giocatore",
+        modeLbl: "Modalità di gioco",
+        modeNormal: "⚡ NORMALE",
+        modeNormalDesc: "Scheda essenziale, storia e mappa dei settori.",
+        modePro: "👑 PRO",
+        modeProDesc: "Fatti extra, eventi di turno e destino degli eliminati.",
+        modeDeluxe: "☣️ DELUXE",
+        modeDeluxeDesc: "Regole estreme: sintomi, contratti segreti, sabotaggi e XP x1.5.",
+        diffLbl: "Durata dell'isolamento",
+        diff5: "Facile",
+        diff15: "Media",
+        diff30: "Difficile",
+        diff50: "Impossibile",
+        years: "anni",
+        toneLbl: "Tono narrativo",
+        toneSerious: "💀 Serio",
+        toneSeriousDesc: "Tensione e realismo",
+        toneFunny: "😄 Ironico",
+        toneFunnyDesc: "Assurdo e satira",
+        toneMix: "✨ Mix",
+        toneMixDesc: "Equilibrio tra serietà e ironia",
+        timeLbl: "Tempo di discussione",
+        min: "min",
+        back: "Indietro",
+        createSubmit: "CREA STANZA",
+        codeLbl: "Codice stanza",
+        joinSubmit: "ENTRA NEL BUNKER",
+        copyLink: "Copia invito",
+        copiedLink: "Link copiato",
+        copyPrompt: "Copia questo link d'invito:",
+        finishGameBtn: "Chiudi partita e calcola finale",
+        epilogueTitle: "Epilogo del bunker",
+        rerollEpilogue: "Ricalcola epilogo",
+        clearEpilogue: "Nascondi finale",
+        epilogueMeta: (a, tot, y) => `Sopravvissuti: ${a} su ${tot} • Isolamento: ${y} anni`,
+        epilogueVerdicts: {
+          doom:    { title: "Collasso interno",       summary: "Un isolamento di {years} anni ha superato i limiti del bunker." },
+          fragile: { title: "Sopravvivenza fragile",  summary: "Il gruppo ha retto {years} anni tra guasti e tensioni." },
+          return:  { title: "Ritorno in superficie",  summary: "Dopo {years} anni i superstiti hanno riaperto la chiusa." },
+          era:     { title: "Nuova civiltà",          summary: "In {years} anni la squadra ha gettato le basi per ricostruire." }
+        },
+        epilogueChapters: (y, n, e, v) => [
+          { head: `Anni 1–${Math.max(1, Math.round(y * 0.25))}`, text: n.length ? `All'interno: ${n.join(", ")}.` : "Nessun superstite." },
+          { head: `Anni ${Math.max(1, Math.round(y * 0.25) + 1)}–${Math.max(2, Math.round(y * 0.75))}`, text: e.length ? `Fuori dalla chiusa: ${e.join(", ")}.` : "Nessuna espulsione in questa fase." },
+          { head: `Anno ${y} • Esito`, text: v === "doom" ? "La telemetria si è interrotta." : "Il faro esterno ha confermato aria respirabile." }
+        ],
+        whisperTitle: "Chat privata (sussurri)",
+        whisperPlaceholder: "Scrivi un messaggio riservato...",
+        whisperSend: "Invia",
+        whisperQuota: (left, max, r) => `Turno ${r}: ${left}/${max} sussurri rimasti`,
+        whisperEmpty: "Nessun messaggio privato in questo canale.",
+        whisperNoPeer: "Serve almeno un altro giocatore nella stanza.",
+        whisperLimitReached: (max) => `Hai raggiunto il limite di ${max} sussurri per questo turno.`,
+        whisperExiledReadOnly: "Chi è stato eliminato può solo leggere la cronologia.",
+        whisperYou: "Tu",
+        whisperRoundTag: (r) => `T${r}`,
+        mapTitle: "Mappa dei settori",
+        mapHint: "Tocca un settore per spostarti o cambiarne lo stato",
+        legOk: "● Operativo",
+        legRepair: "● Manutenzione",
+        legHazard: "● Pericolo",
+        modeMove: "Azione: Sposta",
+        modeStatus: "Azione: Stato settore",
+        statusLabel: { ok: "OPERATIVO", repair: "MANUTENZIONE", hazard: "PERICOLO" },
+        deluxeFlagHazard: "AVARIA CRITICA",
+        deluxeFlagRepair: "BLOCCO",
+        symptomTitle: "MAPPA DEI SINTOMI (DELUXE)",
+        symptomNormTag: "NORMALE",
+        symptomNormDesc: "Nessun sintomo critico rilevato dai parametri aperti.",
+        symptomHiddenNote: "Valutazione basata sui parametri attualmente rivelati.",
+        symptomZoneLabels: { head: "Testa", chest: "Apparato respiratorio", arms: "Arti superiori", legs: "Arti inferiori" },
+        bunkerRooms: [
+          { id: "airlock",  name: "Chiusa stagna", desc: "Ingresso e decontaminazione." },
+          { id: "reactor",  name: "Reattore",      desc: "Generazione elettrica." },
+          { id: "hydro",    name: "Idroponica",    desc: "Coltivazione e ossigeno." },
+          { id: "med",      name: "Infermeria",    desc: "Cura e quarantena." },
+          { id: "living",   name: "Alloggi",       desc: "Cuccette e riposo." },
+          { id: "workshop", name: "Officina",      desc: "Ricambi e riparazioni." }
+        ],
+        roundBadge: (r, isDel) => isDel ? `TURNO ${r} • ☣️ PROTOCOLLO DELUXE` : `TURNO ${r} • EVENTO`,
+        rerollEvent: "Nuovo evento",
+        signalBtn: "Invia segnale radio",
+        signalSent: "Segnale trasmesso",
+        exiledTitle: "Cronaca degli eliminati",
+        noExiled: "Nessun giocatore è stato ancora espulso.",
+        logTitle: "Registro di sistema",
+        emptyLog: "Nessun evento registrato finora.",
+        apocCause: "CAUSA",
+        apocOutside: "CONDIZIONI ESTERNE",
+        apocThreat: "MINACCIA PRINCIPALE",
+        bunkerDossier: "DOSSIER DEL BUNKER",
+        bunkerCap: "CAPIENZA",
+        bunkerScale: "SCALA",
+        bunkerSize: "SUPERFICIE",
+        bunkerCapacityUnit: "posti",
+        bunkerScaleTiers: [
+          { min: 0,  max: 3,   seats: 4,  label: "Compatto",  size: "1.500 m² • 2 livelli" },
+          { min: 4,  max: 6,   seats: 8,  label: "Medio",     size: "4.500 m² • 4 livelli" },
+          { min: 7,  max: 9,   seats: 12, label: "Grande",    size: "12.000 m² • 7 livelli" },
+          { min: 10, max: 999, seats: 20, label: "Enorme",    size: "25.000+ m² • 12 livelli" }
+        ],
+        bunkerAuto: "AUTONOMIA",
+        bunkerSys: "IMPIANTI",
+        bunkerSup: "SCORTE",
+        bunkerFlaw: "PUNTO DEBOLE",
+        bunkerRule: "REGOLA LOCALE",
+        lobbyTitle: "Stato giocatori",
+        ready: "Pronto",
+        notReady: "Non pronto",
+        hostTag: "Host",
+        outTag: "ELIMINATO",
+        offlineTag: "OFFLINE",
+        readyTag: "PRONTO",
+        onlineTag: "CONNESSO",
+        waitingPlayers: "In attesa di altri giocatori...",
+        timerLbl: "TIMER DISCUSSIONE",
+        start: "Avvia",
+        pause: "Pausa",
+        reset: "Azzera",
+        cardsTitle: "Schede dei sopravvissuti",
+        addPlayer: "+ Giocatore",
+        cardsHint: "Nella tua scheda puoi toccare un parametro per rivelarlo o nasconderlo al gruppo.",
+        myCardTag: "TUA SCHEDA",
+        readOnlyTag: "SOLO LETTURA",
+        paramsCount: "parametri",
+        traitOpenBadge: "VISIBILE",
+        traitSecretBadge: "NASCOSTO",
+        traitMaskedValue: "•••• (nascosto)",
+        voteTitle: "Votazione espulsione",
+        kickBtn: "Espelli il più votato",
+        undoKick: "Annulla ultima espulsione",
+        needVotes: "Assegna prima almeno un voto.",
+        tieMsg: "Parità ai voti: nessuna espulsione.",
+        kickedMsg: (n) => `${n} viene espulso dal bunker.`,
+        logRoomCreated: (n) => `Stanza creata. Host: ${n}.`,
+        logGameStarted: (n) => `${n} ha avviato la partita.`,
+        logEventChanged: (r, t) => `Turno ${r}: nuovo evento «${t}».`,
+        logReveal: (r, n, k) => `Turno ${r}: ${n} ha rivelato «${k}».`,
+        logKicked: (r, n, f) => `Turno ${r}: ${n} eliminato (${f}).`,
+        logUndo: (n) => `Riammesso nel bunker: ${n}.`,
+        logSignal: (n, x) => `Segnale radio da ${n}: «${x}».`,
+        logMove: (n, rm) => `${n} si è spostato in «${rm}».`,
+        logRoomStatus: (rm, st) => `Settore «${rm}»: ${st}.`,
+        logEpilogue: (y, s) => `Epilogo calcolato (${y} anni, indice ${s}%).`,
+        needCodeAlert: "Inserisci il codice della stanza.",
+        roomNotFoundAlert: "Stanza non trovata. Controlla il codice.",
+        traitLabels: {
+          role: "Professione", health: "Salute", age: "Età", gender: "Sesso", exp: "Esperienza",
+          hobby: "Hobby", phobia: "Fobia", addiction: "Dipendenza", bag: "Equipaggiamento",
+          backstory: "Retroscena", fact1: "Fatto chiave 1", fact2: "Fatto chiave 2",
+          special: "Carta speciale", contract: "☣️ Contratto segreto", sabotage: "☣️ Sabotaggio"
+        },
+        deluxeContracts: [
+          "Salva un giocatore senza equipaggiamento.",
+          "Riunisci almeno 2 alleati nello stesso settore."
+        ],
+        deluxeSabotages: [
+          "Ha alterato la lettura del dosimetro.",
+          "Ha nascosto la chiave dell'officina."
+        ],
+        genders: ["Uomo", "Donna"],
+        yearsList: ["25 anni", "35 anni", "45 anni"],
+        expList: ["3 anni di esperienza", "8 anni di esperienza"],
+        scenarios: {
+          serious: [{ title: "Inverno nucleare", desc: "Temperatura esterna a −40 °C.", cause: "Conflitto globale.", outside: "Gelo persistente.", threat: "Radiazioni." }],
+          funny:   [{ title: "Rivolta dei tostapane", desc: "Gli elettrodomestici si sono ribellati.", cause: "Bug dell'IA domestica.", outside: "Caos totale.", threat: "Briciole ovunque." }],
+          mix:     [{ title: "Tempesta solare", desc: "Collasso delle reti elettriche.", cause: "Brillamento estremo.", outside: "Silenzio radio.", threat: "Batterie in esaurimento." }]
+        },
+        bunkers: [{ name: "Bunker «Cedro-7»", summary: "Nodo di comunicazione sotterraneo.", capacity: "6–8 posti", autonomy: "15 anni", systems: "Cogeneratione", supplies: "Razioni secche", flaw: "Drenaggio lento", rule: "Votazione a maggioranza." }],
+        deluxeBunker: { name: "Capsula-04 (DELUXE)", summary: "Modulo stretto da 3–4 cuccette.", capacity: "3–4 persone", autonomy: "5–8 anni", systems: "Circuito singolo", supplies: "Razione ridotta", flaw: "Surriscaldamento oltre 4 persone", rule: "L'eccesso va fuori dalla chiusa." },
+        facts1: ["Ripara generatori d'emergenza"],
+        facts2: ["Scorta di celle al litio"],
+        specialCards: ["🛡️ Scudo chiusa", "📡 Scanner", "🔄 Bypass", "⚡ Riavvio"],
+        tonePools: {
+          serious: {
+            roles: ["Chirurgo", "Ingegnere"],
+            health: ["Idoneo (100%)", "Lievi postumi (78%)"],
+            hobbies: ["Carte"],
+            phobias: ["Claustrofobia"],
+            addictions: ["Nessuna dipendenza"],
+            bag: ["Kit medico"],
+            roundEvents: [{ title: "Saturazione dei filtri", desc: "Rivela un parametro prima del voto." }],
+            exitEvents: ["Ha trovato scorte nell'area esterna."],
+            radioSignals: ["Tenete chiusa la paratia."],
+            backstoryTemplates: [(p) => `${p.role} (${p.exp}).`]
+          },
+          funny: {
+            roles: ["Sommelier di ramen istantaneo"],
+            health: ["Pieno di energie (91%)", "Insonnia cronica (84%)"],
+            hobbies: ["Collezione di tappi"],
+            phobias: ["Assenza di Wi-Fi"],
+            addictions: ["Noodles istantanei"],
+            bag: ["Forchetta tattica"],
+            roundEvents: [{ title: "Infuso d'emergenza", desc: "Discutete l'utilità dei bagagli." }],
+            exitEvents: ["Ha stretto un patto con i procioni."],
+            radioSignals: ["Fuori è stranamente tranquillo."],
+            backstoryTemplates: [(p) => `${p.role} (${p.exp}).`]
+          }
+        },
+        roles: ["Chirurgo", "Ingegnere"],
+        health: ["Idoneo (100%)"],
+        hobbies: ["Pesca"],
+        phobias: ["Nessuna fobia"],
+        addictions: ["Nessuna dipendenza"],
+        bag: ["Kit medico"],
+        exitEvents: ["Ha trovato scorte nell'area esterna."],
+        radioSignals: ["Tenete chiusa la paratia."],
+        backstoryTemplates: [(p) => `${p.role}.`]
       }
     };
 
@@ -1999,7 +2162,7 @@
       document.getElementById("backToLobbyBtn").style.display = isCurrentUserHost() ? "inline-block" : "none";
       secLeft = (room.minutes || 10) * 60; renderTimer(); renderGame(); go("game");
     }
-    async function copyInviteLink() { BunkerAudio.sfx.click(); const L = t(), u = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room.code)}`; try { await navigator.clipboard.writeText(u); } catch {} }
+    async function copyInviteLink() { BunkerAudio.sfx.click(); const u = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room.code)}`; try { await navigator.clipboard.writeText(u); } catch {} }
     async function addLocalPlayer() { BunkerAudio.sfx.click(); const L = t(); room.players.push(makePlayer(`${L.defaultPlayer} ${room.players.length + 1}`, "", "living", "", 0, room.players, room.tone)); renderLobbyStage(); renderGame(); await saveRoom(room); }
     async function sendRadioSignal(pid) { const p = room.players.find(x => x.id === pid); if (!p || p.signalUsed) return; p.signalUsed = true; room.eventsLog.push({ type: "signal", name: p.name, sigIdx: 0 }); recordAchStat("signals", 1); BunkerAudio.sfx.whisper(); renderGame(); await saveRoom(room); }
     async function toggleTrait(pid, traitKey) {
@@ -2012,7 +2175,7 @@
     }
     async function vote(pid, d) { const p = room.players.find(x => x.id === pid); if (!p || p.out) return; p.votes = Math.max(0, p.votes + d); if (d > 0) recordAchStat("votesCast", 1); BunkerAudio.sfx.click(); renderGame(); await saveRoom(room); }
     async function kickLeader() {
-      const L = t(), pool = getTonePool(room.tone || "MIX", L), alive = room.players.filter(p => !p.out), max = Math.max(0, ...alive.map(p => p.votes)), msg = document.getElementById("kickMsg");
+      const L = t(), alive = room.players.filter(p => !p.out), max = Math.max(0, ...alive.map(p => p.votes)), msg = document.getElementById("kickMsg");
       if (!max) return (msg.textContent = L.needVotes);
       const top = alive.filter(p => p.votes === max); if (top.length > 1) return (msg.textContent = L.tieMsg);
       const kicked = top[0]; kicked.out = true; room.lastKickedId = kicked.id; room.players.forEach(p => p.votes = 0); room.round += 1;
