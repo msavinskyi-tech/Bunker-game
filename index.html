@@ -107,12 +107,6 @@
     }
     .pol-good { color: var(--green); border-color: rgba(59, 227, 122, 0.45); background: rgba(59, 227, 122, 0.1); }
     .pol-bad  { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.1); }
-    .trade-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 6px;
-      margin-top: 8px;
-    }
 
     button, .choice, .room-tile, .trait-row:not(.readonly-trait), .xp-pill, .pill-btn, .mini-btn, .ach-filter-btn {
       touch-action: manipulation;
@@ -503,7 +497,7 @@
         <div class="choice" data-group="tone" data-val="serious" onclick="pickTone(this, 'active-green')"><strong id="t_tone_serious">💀 Серьёзный</strong><span id="t_tone_serious_desc">Напряжение</span></div>
         <div class="choice" data-group="tone" data-val="funny" onclick="pickTone(this, 'active-green')"><strong id="t_tone_funny">😄 Весёлый</strong><span id="t_tone_funny_desc">Абсурд</span></div>
         <div class="choice active-green" data-group="tone" data-val="mix" onclick="pickTone(this, 'active-green')"><strong id="t_tone_mix">✨ Микс</strong><span id="t_tone_mix_desc">База + юмор</span></div>
-        <div class="choice" data-group="tone" data-val="apocalypse" onclick="pickTone(this, 'active-amber')"><strong id="t_tone_apocalypse">☢️ Апокалипсис</strong><span id="t_tone_apocalypse_desc">50/50 реализм и торг</span></div>
+        <div class="choice" data-group="tone" data-val="apocalypse" onclick="pickTone(this, 'active-amber')"><strong id="t_tone_apocalypse">☢️ Апокалипсис</strong><span id="t_tone_apocalypse_desc">50/50 реализм</span></div>
       </div>
 
       <div class="section-title" id="t_time_lbl">Время обсуждения</div>
@@ -586,20 +580,6 @@
         <button class="pill-btn" onclick="copyInviteLink()" id="copyInviteBtn">Скопировать ссылку</button>
         <button class="pill-btn" onclick="returnRoomToLobby()" id="backToLobbyBtn" style="display:none;">В лобби</button>
         <button class="pill-btn amber-btn" onclick="finishAndComputeEpilogue()" id="finishGameBtn">Завершить и расчёт</button>
-      </div>
-
-      <div class="card apoc-card" id="apocDialogueCard" style="display:none;">
-        <div class="whisper-head">
-          <strong id="apocDialogueTitle">Обмен и торг</strong>
-          <span class="lvl-chip" id="apocBalanceChip">50% / 50%</span>
-        </div>
-        <p id="apocDialoguePrompt" class="lbl" style="line-height:1.45; margin-bottom:8px;"></p>
-        <div class="trade-bar">
-          <select id="tradeTargetSelect" aria-label="Trade partner"></select>
-          <select id="tradeTraitSelect" aria-label="Trait to swap"></select>
-          <button class="mini-btn signal" id="tradeBtn" onclick="swapApocalypseTrait()">Обмен</button>
-        </div>
-        <p id="tradeStatusMsg" class="lbl" style="margin-top:6px;"></p>
       </div>
 
       <div class="card event-card" id="roundEventCard">
@@ -955,12 +935,8 @@
 
     const APOC_PACK = {
       ru: {
-        ruleBanner: "☢️ АПОКАЛИПСИС 50/50: у каждого ровно половина плюсов и половина рисков. Всё решают ваши выборы, обмен и задания.",
-        dialogueTitle: "Обмен и торг",
-        dialoguePrompt: "Сначала вскройте по 1–2 факта и проверьте, кто держит ремонт, воду и медблок. Можно обменяться параметром с союзником.",
-        balanceChip: (g, b) => `Баланс: ${g}% плюс / ${b}% риск`,
+        ruleBanner: "☢️ АПОКАЛИПСИС 50/50: у каждого ровно половина плюсов и половина рисков. Характеристики не меняются — всё решают ваши решения и задания.",
         polGood: "ПЛЮС", polBad: "РИСК",
-        tradeBtn: "Обмен", tradeNoPeer: "Нет игрока", tradeDone: (a, b, k) => `Обмен: ${a} ↔ ${b} (${k}).`,
         blindKickNote: "Выгнан без проверки фактов — доверие в отсеках упало.",
         logBlindKick: (r, n) => `Раунд ${r}: ${n} выгнан вслепую — риск потери роли.`,
         scenarios: [{
@@ -991,12 +967,8 @@
         ]
       },
       it: {
-        ruleBanner: "☢️ APOCALISSE 50/50: metà vantaggi e metà rischi. Contano solo decisioni, scambi e missioni.",
-        dialogueTitle: "Scambio e trattativa",
-        dialoguePrompt: "Svelate 1–2 fatti e verificate chi copre officina, acqua e infermeria. Potete scambiare un parametro.",
-        balanceChip: (g, b) => `Bilancio: ${g}% pro / ${b}% rischio`,
+        ruleBanner: "☢️ APOCALISSE 50/50: metà vantaggi e metà rischi. Le schede restano fisse — contano solo decisioni e missioni.",
         polGood: "PRO", polBad: "RISCHIO",
-        tradeBtn: "Scambia", tradeNoPeer: "Nessun giocatore", tradeDone: (a, b, k) => `Scambio: ${a} ↔ ${b} (${k}).`,
         blindKickNote: "Espulso senza verifiche — fiducia in calo.",
         logBlindKick: (r, n) => `Turno ${r}: ${n} espulso alla cieca.`,
         scenarios: [{
@@ -1120,7 +1092,7 @@
         modeDeluxe: "☣️ DELUXE", modeDeluxeDesc: "Капсула 3–4 чел., диверсии, задания и x1.5 XP.",
         diffLbl: "Сложность", diff5: "Лёгкий", diff15: "Средний", diff30: "Сложный", diff50: "Невозможный", years: "лет",
         toneLbl: "Тон", toneSerious: "💀 Серьёзный", toneSeriousDesc: "Напряжение", toneFunny: "😄 Весёлый", toneFunnyDesc: "Абсурд", toneMix: "✨ Микс", toneMixDesc: "База + юмор",
-        toneApocalypse: "☢️ Апокалипсис", toneApocalypseDesc: "50/50 реализм и торг",
+        toneApocalypse: "☢️ Апокалипсис", toneApocalypseDesc: "50/50 реализм",
         timeLbl: "Время обсуждения", min: "мин", back: "Назад", createSubmit: "СОЗДАТЬ", codeLbl: "Код комнаты", joinSubmit: "ВОЙТИ",
         copyLink: "Скопировать ссылку", copiedLink: "Ссылка скопирована", copyPrompt: "Скопируй ссылку:",
         finishGameBtn: "Завершить и расчёт", epilogueTitle: "Эпилог бункера", rerollEpilogue: "Новый эпилог", clearEpilogue: "Скрыть финал",
@@ -1216,7 +1188,7 @@
         modeLbl: "Modalità di gioco", modeNormal: "⚡ NORMALE", modeNormalDesc: "Scheda essenziale e mappa.", modePro: "👑 PRO", modeProDesc: "Fatti extra ed eventi.", modeDeluxe: "☣️ DELUXE", modeDeluxeDesc: "Capsula 3–4, missioni e XP x1.5.",
         diffLbl: "Durata", diff5: "Facile", diff15: "Media", diff30: "Difficile", diff50: "Impossibile", years: "anni",
         toneLbl: "Tono", toneSerious: "💀 Serio", toneSeriousDesc: "Tensione", toneFunny: "😄 Ironico", toneFunnyDesc: "Assurdo", toneMix: "✨ Mix", toneMixDesc: "Equilibrio",
-        toneApocalypse: "☢️ Apocalisse", toneApocalypseDesc: "Realismo 50/50 e trattativa",
+        toneApocalypse: "☢️ Apocalisse", toneApocalypseDesc: "Realismo 50/50",
         timeLbl: "Tempo", min: "min", back: "Indietro", createSubmit: "CREA STANZA", codeLbl: "Codice stanza", joinSubmit: "ENTRA",
         copyLink: "Copia invito", copiedLink: "Link copiato", copyPrompt: "Copia link:", finishGameBtn: "Chiudi partita",
         epilogueTitle: "Epilogo del bunker", rerollEpilogue: "Ricalcola epilogo", clearEpilogue: "Nascondi finale",
@@ -1510,8 +1482,7 @@
         ["readyBtn", myReady ? L.notReady : L.ready], ["stageReadyBtn", myReady ? L.notReady : L.ready], ["t_timer_lbl", L.timerLbl],
         ["timerToggleBtn", iv ? L.pause : L.start], ["timerResetBtn", L.reset], ["t_cards_title", L.cardsTitle], ["addPlayerBtn", L.addPlayer],
         ["t_cards_hint", L.cardsHint], ["t_exiled_title", L.exiledTitle], ["t_vote_title", L.voteTitle], ["kickBtn", L.kickBtn], ["undoKickBtn", L.undoKick],
-        ["t_epilogue_title", L.epilogueTitle], ["rerollEpilogueBtn", L.rerollEpilogue], ["clearEpilogueBtn", L.clearEpilogue], ["t_log_title", L.logTitle],
-        ["tradeBtn", apocPack().tradeBtn]
+        ["t_epilogue_title", L.epilogueTitle], ["rerollEpilogueBtn", L.rerollEpilogue], ["clearEpilogueBtn", L.clearEpilogue], ["t_log_title", L.logTitle]
       ];
       for (const [id, text] of mapIds) { const el = document.getElementById(id); if (el) el.textContent = text; }
       document.querySelectorAll(".t_min").forEach(el => { el.textContent = L.min; });
@@ -1541,11 +1512,10 @@
       return { id: customId || Math.random().toString(36).slice(2, 7), name, avatarDataUrl: avatarDataUrl || "", xp: Math.max(0, Number(xp || 0)), out: false, votes: 0, roomId: defaultRoomId, exitEventIdx: null, signalUsed: false, keys, traits: buildLocalizedTraits(keys, [], tone) };
     }
     function buildApocalypseBalancedTraits(keys = {}, existingTraits = []) {
-      const L = t(), P = apocPack(), hidden = new Map(), overrides = new Map();
+      const L = t(), P = apocPack(), hidden = new Map();
       if (Array.isArray(existingTraits)) for (const tr of existingTraits) {
         if (!tr?.key) continue;
         hidden.set(tr.key, Boolean(tr.hide));
-        if (tr.swapped) overrides.set(tr.key, { v: tr.v, polarity: tr.polarity });
       }
       const pick = (arr, i, fb) => (arr && arr.length ? arr[(i || 0) % arr.length] : fb);
       const slots = [
@@ -1566,14 +1536,13 @@
         if (goodCount > 3 && s.good === true) { s.good = false; goodCount--; }
         else if (goodCount < 3 && s.good === false) { s.good = true; goodCount++; }
       }
-      const roleVal = overrides.get("role")?.v || (slots[0].good ? slots[0].gVal : slots[0].bVal);
+      const roleVal = slots[0].good ? slots[0].gVal : slots[0].bVal;
       const expVal = slots[4].gVal;
-      const bagVal = overrides.get("bag")?.v || (slots[8].good ? slots[8].gVal : slots[8].bVal);
+      const bagVal = slots[8].good ? slots[8].gVal : slots[8].bVal;
       const base = slots.map(s => {
-        const ov = overrides.get(s.key);
-        const pol = ov ? ov.polarity : (s.good === null ? "neutral" : (s.good ? "good" : "bad"));
-        const val = ov ? ov.v : (s.good === null ? s.gVal : (s.good ? s.gVal : s.bVal));
-        return { key: s.key, k: L.traitLabels[s.key], v: val, hide: hidden.has(s.key) ? hidden.get(s.key) : s.hide, polarity: pol, swapped: Boolean(ov) };
+        const pol = s.good === null ? "neutral" : (s.good ? "good" : "bad");
+        const val = s.good === null ? s.gVal : (s.good ? s.gVal : s.bVal);
+        return { key: s.key, k: L.traitLabels[s.key], v: val, hide: hidden.has(s.key) ? hidden.get(s.key) : s.hide, polarity: pol };
       });
       base.push({
         key: "backstory", k: L.traitLabels.backstory,
@@ -1620,53 +1589,8 @@
       if (e.type === "signal") return L.logSignal(e.name, pool.radioSignals[(e.sigIdx || 0) % pool.radioSignals.length]);
       if (e.type === "move") { const rm = L.bunkerRooms.find(x => x.id === e.roomId); return L.logMove(e.name, rm ? rm.name : e.roomId); }
       if (e.type === "roomStatus") { const rm = L.bunkerRooms.find(x => x.id === e.roomId); return L.logRoomStatus(rm ? rm.name : e.roomId, L.statusLabel[e.status] || e.status); }
-      if (e.type === "trade") return apocPack().tradeDone(e.a, e.b, e.label);
       if (e.type === "epilogue") return L.logEpilogue(e.years, e.score);
       return e.text || "";
-    }
-
-    function renderApocalypseDialogue() {
-      const card = document.getElementById("apocDialogueCard");
-      if (!card || !room) return;
-      const isApoc = isApocalypseTone(room.tone);
-      card.style.display = isApoc ? "block" : "none";
-      if (!isApoc) return;
-      const P = apocPack(), L = t();
-      let good = 0, bad = 0;
-      for (const p of room.players.filter(x => !x.out)) {
-        for (const tr of (p.traits || [])) {
-          if (tr.polarity === "good") good++;
-          else if (tr.polarity === "bad") bad++;
-        }
-      }
-      const tot = Math.max(1, good + bad), gPct = Math.round((good / tot) * 100), bPct = 100 - gPct;
-      document.getElementById("apocDialogueTitle").textContent = P.dialogueTitle;
-      document.getElementById("apocDialoguePrompt").textContent = P.dialoguePrompt;
-      document.getElementById("apocBalanceChip").textContent = P.balanceChip(gPct, bPct);
-      document.getElementById("tradeBtn").textContent = P.tradeBtn;
-
-      const peers = room.players.filter(p => !p.out && p.id !== myPlayerId);
-      const tSel = document.getElementById("tradeTargetSelect"), kSel = document.getElementById("tradeTraitSelect");
-      if (tSel) tSel.innerHTML = peers.length ? peers.map(p => `<option value="${p.id}">${p.name}</option>`).join("") : `<option value="">${P.tradeNoPeer}</option>`;
-      const swapKeys = ["health", "hobby", "phobia", "addiction", "bag"];
-      if (kSel) kSel.innerHTML = swapKeys.map(k => `<option value="${k}">${L.traitLabels[k]}</option>`).join("");
-    }
-    async function swapApocalypseTrait() {
-      if (!room || !isApocalypseTone(room.tone)) return;
-      const P = apocPack(), me = room.players.find(p => p.id === myPlayerId) || room.players.find(p => !p.out);
-      const peerId = document.getElementById("tradeTargetSelect")?.value || "";
-      const key = document.getElementById("tradeTraitSelect")?.value || "bag";
-      const peer = room.players.find(p => p.id === peerId && !p.out);
-      const msg = document.getElementById("tradeStatusMsg");
-      if (!me || !peer || me.id === peer.id) { if (msg) msg.textContent = P.tradeNoPeer; return; }
-      const tA = me.traits.find(x => x.key === key), tB = peer.traits.find(x => x.key === key);
-      if (!tA || !tB) return;
-      [tA.v, tB.v] = [tB.v, tA.v];
-      [tA.polarity, tB.polarity] = [tB.polarity, tA.polarity];
-      tA.swapped = true; tB.swapped = true;
-      room.eventsLog.push({ type: "trade", a: me.name, b: peer.name, label: tA.k });
-      if (msg) msg.textContent = P.tradeDone(me.name, peer.name, tA.k);
-      BunkerAudio.sfx.whisper(); renderGame(); await saveRoom(room);
     }
 
     async function sendPlayerOnMission() {
@@ -1917,7 +1841,7 @@
     async function undoLastKick() { const p = room.players.find(x => x.id === room.lastKickedId); if (!p) return; p.out = false; room.lastKickedId = null; BunkerAudio.sfx.click(); renderGame(); await saveRoom(room); }
     function renderGame() {
       if (!room) return; const L = t(), P = apocPack(), isPro = room.mode === "PRO", isDel = isDeluxeMode(room.mode), isApoc = isApocalypseTone(room.tone);
-      syncDeluxeTheme(room.mode, room.tone); renderProfileUI(); renderApocalypseDialogue(); renderRoundEvent(); renderWhisperChat(); renderBunkerMap(); renderScenarioAndBunker(); renderLobby();
+      syncDeluxeTheme(room.mode, room.tone); renderProfileUI(); renderRoundEvent(); renderWhisperChat(); renderBunkerMap(); renderScenarioAndBunker(); renderLobby();
       document.getElementById("cardsView").innerHTML = room.players.map(p => {
         const traits = p.traits.filter(tr => (tr.deluxeOnly ? isDel : true) && (tr.proOnly ? (isPro || isDel) : true));
         const isMine = p.id === myPlayerId, canEdit = canTogglePlayerTraits(p.id);
