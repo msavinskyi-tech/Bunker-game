@@ -69,6 +69,23 @@
       cursor: pointer;
       box-shadow: 0 0 18px rgba(59, 227, 122, 0.16);
     }
+    .creator-panel {
+      border-color: rgba(234, 179, 8, 0.7) !important;
+      background:
+        radial-gradient(circle at 95% 5%, rgba(234, 179, 8, 0.14), transparent 50%),
+        linear-gradient(180deg, rgba(234, 179, 8, 0.08), var(--card) 60%) !important;
+    }
+    .creator-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 460px) { .creator-grid { grid-template-columns: 1fr; } }
+    .pill-btn.danger-btn {
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
     .choice[data-group="mode"][data-val="deluxe"] {
       grid-column: span 2;
       border-color: rgba(239, 68, 68, 0.45);
@@ -131,33 +148,13 @@
       background: rgba(234, 179, 8, 0.12);
       white-space: nowrap;
     }
-    .story-narrative {
-      font-size: 14px;
-      line-height: 1.65;
-      color: var(--text);
-      margin-top: 10px;
-    }
-    .mission-bar {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .pol-badge {
-      font-family: var(--mono);
-      font-size: 9px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      white-space: nowrap;
-    }
+    .story-narrative { font-size: 14px; line-height: 1.65; color: var(--text); margin-top: 10px; }
+    .mission-bar { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
+    .pol-badge { font-family: var(--mono); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
     .pol-good { color: var(--green); border-color: rgba(59, 227, 122, 0.45); background: rgba(59, 227, 122, 0.1); }
     .pol-bad  { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.1); }
 
-    button, .choice, .room-tile, .trait-row:not(.readonly-trait), .xp-pill, .pill-btn, .mini-btn, .ach-filter-btn, .dev-badge {
-      touch-action: manipulation;
-    }
+    button, .choice, .room-tile, .trait-row:not(.readonly-trait), .xp-pill, .pill-btn, .mini-btn, .ach-filter-btn, .dev-badge { touch-action: manipulation; }
     .wrap { max-width: 560px; margin: 0 auto; }
     .topbar { display: flex; flex-direction: column; align-items: stretch; margin-bottom: 20px; gap: 8px; }
     .topbar-status-row { display: flex; justify-content: space-between; align-items: center; min-height: 16px; }
@@ -442,7 +439,7 @@
       </div>
     </section>
 
-    <!-- 1B. ЛИЧНЫЙ ПРОФИЛЬ + 100 ДОСТИЖЕНИЙ -->
+    <!-- 1B. ЛИЧНЫЙ ПРОФИЛЬ + 100 ДОСТИЖЕНИЙ + ПАНЕЛЬ СОЗДАТЕЛЯ -->
     <section id="screen-profile" class="screen">
       <div class="hero" style="padding-bottom: 12px;">
         <div class="mono-tag" id="t_profile_tag">// ЛИЧНОЕ ДОСЬЕ</div>
@@ -483,6 +480,60 @@
 
         <div class="section-title" id="t_ranks_table_lbl">Ранги бункера (0–10000 XP)</div>
         <div class="ranks-table" id="ranksTableView"></div>
+      </div>
+
+      <!-- ПАНЕЛЬ РАЗРАБОТЧИКА (ТОЛЬКО ДЛЯ СОЗДАТЕЛЯ) -->
+      <div class="card creator-panel" id="creatorAdminCard" style="display:none;">
+        <div class="whisper-head">
+          <h3>👑 Панель создателя</h3>
+          <span class="rank-chip">DEV ONLY</span>
+        </div>
+
+        <div class="creator-grid">
+          <div>
+            <span class="lbl">Задать XP</span>
+            <input id="devSetXpInput" type="number" min="0" max="100000" value="5000" style="margin-top:4px;" />
+            <button class="pill-btn amber-btn" style="width:100%; margin-top:6px;" onclick="devApplyXp('set')">Применить XP</button>
+          </div>
+          <div>
+            <span class="lbl">Изменить XP (+ / −)</span>
+            <input id="devDeltaXpInput" type="number" value="500" style="margin-top:4px;" />
+            <button class="pill-btn lang-btn" style="width:100%; margin-top:6px;" onclick="devApplyXp('delta')">Добавить / снять</button>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top:8px;">Ранг</div>
+        <div class="mission-bar">
+          <select id="devRankSelect"></select>
+          <button class="mini-btn ok" onclick="devApplyRank()">Выдать ранг</button>
+        </div>
+
+        <div class="section-title" style="margin-top:12px;">Достижения и рамки</div>
+        <div class="mission-bar" style="margin-bottom:8px;">
+          <select id="devAchSelect"></select>
+          <button class="mini-btn" onclick="devToggleSingleAch()">Переключить</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="pill-btn lang-btn" onclick="devUnlockAllAchievements()">★ Открыть все 100</button>
+          <button class="pill-btn danger-btn" onclick="devResetAchievements()">↺ Сброс 100 ачивок</button>
+        </div>
+
+        <div class="section-title" style="margin-top:8px;">Инструменты комнаты / теста</div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button class="pill-btn amber-btn" onclick="devClaimHost()">👑 Стать хостом</button>
+          <button class="pill-btn" onclick="devResetClaimedRuns()">💸 Сброс XP-лимита партии</button>
+        </div>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <button class="pill-btn" onclick="devSetPhase('lobby')">Фаза: Лобби</button>
+          <button class="pill-btn" onclick="devSetPhase('briefing')">Фаза: Брифинг</button>
+          <button class="pill-btn" onclick="devSetPhase('playing')">Фаза: Игра</button>
+        </div>
+        <div class="grid-3">
+          <button class="pill-btn" onclick="devNextRound()">+1 Раунд</button>
+          <button class="pill-btn lang-btn" onclick="devRevealAllTraits()">👁 Открыть черты</button>
+          <button class="pill-btn amber-btn" onclick="devResetWhisperQuota()">💬 Сброс шёпота</button>
+        </div>
+        <p class="lbl" id="devAdminMsg" style="margin-top:10px;"></p>
       </div>
 
       <div class="section-title" id="achSectionTitle">Достижения (0 / 100)</div>
@@ -595,9 +646,7 @@
         <h2 style="font-size: 30px; margin-bottom: 8px;" id="t_stage_lobby_title">Общее лобби</h2>
         <p style="margin-bottom: 10px;" id="t_stage_lobby_sub">Дождитесь всех игроков. Хост нажмёт «Начать игру».</p>
       </div>
-
       <div class="room-code" id="stageRoomCodeView">BNK-0000</div>
-
       <div class="card" id="stageProtocolCard">
         <div class="lbl" id="stageMetaView">РЕЖИМ • СЛОЖНОСТЬ • ТОН</div>
         <p id="stageDeluxeRule" style="font-size: 12px; color: #fca5a5; margin-top: 6px; display: none;"></p>
@@ -609,7 +658,6 @@
           </div>
         </div>
       </div>
-
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
           <h3 id="t_stage_players_title">Участники</h3>
@@ -617,26 +665,22 @@
         </div>
         <div id="stageLobbyView"></div>
       </div>
-
       <div class="grid-2" style="margin-bottom: 10px;">
         <button class="btn btn-outline" id="stageCopyInviteBtn" onclick="copyInviteLink()">Скопировать ссылку</button>
         <button class="btn btn-ghost" id="stageAddBotBtn" onclick="addLocalPlayer()" style="display:none;">+ Игрок</button>
       </div>
-
       <button class="btn btn-primary" id="startGameBtn" onclick="startGameFromLobby()">⚡ НАЧАТЬ ИГРУ</button>
       <p class="lbl" id="stageHostHint" style="text-align:center; margin-top: 10px;"></p>
     </section>
 
-    <!-- 4C. ОТДЕЛЬНАЯ ВКЛАДКА: БРИФИНГ АПОКАЛИПСИСА -->
+    <!-- 4C. БРИФИНГ АПОКАЛИПСИСА -->
     <section id="screen-briefing" class="screen">
       <div class="hero" style="padding-bottom: 10px;">
         <div class="mono-tag" id="t_brief_tag">// ХРОНИКА КАТАСТРОФЫ • ПЕРЕД ВХОДОМ В БУНКЕР</div>
         <h2 style="font-size: 30px; margin-bottom: 8px;" id="briefingTitle">Апокалипсис</h2>
         <p style="margin-bottom: 10px;" id="t_brief_sub">Из-за чего мы оказались в бункере и сколько продлится изоляция.</p>
       </div>
-
       <div class="room-code" id="briefRoomCodeView">BNK-0000</div>
-
       <div class="card story-room-card">
         <div class="whisper-head" style="margin-bottom: 4px;">
           <span class="lbl" id="t_brief_story_lbl">ПОДРОБНАЯ ИСТОРИЯ</span>
@@ -645,13 +689,11 @@
         <p class="story-narrative" id="briefStoryText"></p>
         <div class="dossier-grid" id="briefDetailsGrid"></div>
       </div>
-
       <div class="card">
         <div class="lbl" id="t_brief_timer_lbl">ОБРАТНЫЙ ОТСЧЁТ ДО ОТКРЫТИЯ ОТСЕКОВ</div>
         <div class="timer" id="briefTimerView">00:25</div>
         <p class="lbl" id="briefHostHint" style="text-align:center;"></p>
       </div>
-
       <button class="btn btn-primary" id="enterBunkerBtn" onclick="proceedFromBriefing()">🚪 ВОЙТИ В БУНКЕР</button>
     </section>
 
@@ -811,8 +853,8 @@
     const RANK_LANG_KEY = "bunkerRankLang_v1";
     const SOUND_KEY = "bunkerSound_v1";
     const DEV_OWNER_KEY = "bunkerDevUnlocked_v1";
-    const DEV_OWNER_PIN = "7777"; // поменяй на свой PIN при желании
-    const DEV_OWNER_NAMES = ["creator", "dev"]; // можно добавить свой ник в нижнем регистре
+    const DEV_OWNER_PIN = "7777";
+    const DEV_OWNER_NAMES = ["creator", "dev"];
     const APP_ICON_FILE = "./1774969715003.png";
     const XP_PER_LEVEL = 250;
 
@@ -824,11 +866,29 @@
       } catch {}
     }
     function isCreatorUser() {
-      try {
-        if (localStorage.getItem(DEV_OWNER_KEY) === "1") return true;
-      } catch {}
+      try { if (localStorage.getItem(DEV_OWNER_KEY) === "1") return true; } catch {}
       const name = String(loadProfile()?.name || "").trim().toLowerCase();
       return DEV_OWNER_NAMES.includes(name);
+    }
+    function setDevMsg(text) {
+      const el = document.getElementById("devAdminMsg");
+      if (el) el.textContent = text;
+    }
+    function populateDevPanel() {
+      const card = document.getElementById("creatorAdminCard");
+      const active = isCreatorUser();
+      if (card) card.style.display = active ? "block" : "none";
+      if (!active) return;
+
+      const rkSel = document.getElementById("devRankSelect");
+      if (rkSel) {
+        rkSel.innerHTML = RANKS.map((r, i) => `<option value="${i}">${r.emoji} ${r.ru} (${r.minXp} XP)</option>`).join("");
+      }
+      const achSel = document.getElementById("devAchSelect");
+      if (achSel) {
+        const unlocked = new Set(loadProfile().unlockedAchievements || []);
+        achSel.innerHTML = ACHIEVEMENTS_100.map(a => `<option value="${a.id}">${unlocked.has(a.id) ? "✓ " : ""}${getAchTitle(a, "ru")} (+${a.xp})</option>`).join("");
+      }
     }
     function renderDevBadge() {
       const wrap = document.getElementById("devBadgeWrap");
@@ -840,19 +900,17 @@
       if (status) status.textContent = active
         ? (currentLang === "it" ? "Stato: attivo" : "Статус: активен")
         : (currentLang === "it" ? "Stato: non attivo" : "Статус: не активен");
+      populateDevPanel();
     }
     function openDevInfo() {
       BunkerAudio.sfx.click();
-      alert(currentLang === "it"
-        ? "Modalità creatore attiva per questo dispositivo."
-        : "Режим создателя активен для этого устройства.");
+      openProfileScreen();
+      setDevMsg(currentLang === "it" ? "Pannello creatore aperto." : "Панель создателя открыта.");
     }
     function openDevUnlockModal() {
       BunkerAudio.sfx.click();
       if (isCreatorUser()) {
-        const disable = confirm(currentLang === "it"
-          ? "Disattivare il badge sviluppatore su questo dispositivo?"
-          : "Отключить значок создателя на этом устройстве?");
+        const disable = confirm(currentLang === "it" ? "Disattivare la modalità creatore?" : "Отключить режим создателя на этом устройстве?");
         if (disable) {
           try { localStorage.removeItem(DEV_OWNER_KEY); } catch {}
           renderDevBadge();
@@ -865,9 +923,146 @@
         try { localStorage.setItem(DEV_OWNER_KEY, "1"); } catch {}
         BunkerAudio.sfx.reveal();
         renderDevBadge();
+        setDevMsg("Доступ разработчика активирован.");
       } else {
         alert(currentLang === "it" ? "PIN non valido." : "Неверный PIN.");
       }
+    }
+    async function devApplyXp(mode) {
+      if (!isCreatorUser()) return;
+      const p = loadProfile();
+      const next = mode === "set"
+        ? Math.max(0, Number(document.getElementById("devSetXpInput")?.value || 0))
+        : Math.max(0, p.xp + Number(document.getElementById("devDeltaXpInput")?.value || 0));
+      p.xp = next;
+      saveProfile(p);
+      if (room && myPlayerId) {
+        const me = room.players.find(x => x.id === myPlayerId);
+        if (me) me.xp = next;
+        await saveRoom(room);
+      }
+      BunkerAudio.sfx.reveal();
+      renderProfileUI();
+      setDevMsg(`XP: ${next} (Ур. ${xpToLevel(next)})`);
+    }
+    async function devApplyRank() {
+      if (!isCreatorUser()) return;
+      const idx = Number(document.getElementById("devRankSelect")?.value || 0);
+      const rk = RANKS[idx] || RANKS[0];
+      const p = loadProfile();
+      p.xp = rk.minXp;
+      saveProfile(p);
+      if (room && myPlayerId) {
+        const me = room.players.find(x => x.id === myPlayerId);
+        if (me) me.xp = rk.minXp;
+        await saveRoom(room);
+      }
+      BunkerAudio.sfx.reveal();
+      renderProfileUI();
+      setDevMsg(`Ранг: ${rk.emoji} ${rk.ru}`);
+    }
+    function devToggleSingleAch() {
+      if (!isCreatorUser()) return;
+      const id = document.getElementById("devAchSelect")?.value;
+      const ach = ACHIEVEMENTS_100.find(a => a.id === id);
+      if (!ach) return;
+      const p = loadProfile();
+      const idx = p.unlockedAchievements.indexOf(id);
+      if (idx >= 0) {
+        p.unlockedAchievements.splice(idx, 1);
+        p.xp = Math.max(0, p.xp - ach.xp);
+        setDevMsg(`Снято: ${getAchTitle(ach, "ru")}`);
+      } else {
+        p.unlockedAchievements.push(id);
+        p.xp += ach.xp;
+        if (ach.frame) { p.activeFrame = ach.frame; draftFrameClass = ach.frame; }
+        setDevMsg(`Выдано: ${getAchTitle(ach, "ru")}`);
+      }
+      saveProfile(p);
+      renderProfileUI();
+    }
+    function devUnlockAllAchievements() {
+      if (!isCreatorUser()) return;
+      const p = loadProfile();
+      const existing = new Set(p.unlockedAchievements || []);
+      let addedXp = 0;
+      for (const a of ACHIEVEMENTS_100) {
+        if (!existing.has(a.id)) {
+          existing.add(a.id);
+          addedXp += a.xp;
+        }
+      }
+      p.unlockedAchievements = Array.from(existing);
+      p.xp += addedXp;
+      p.achStats = {
+        reveals: 999, whispers: 999, moves: 999, signals: 999,
+        finishes: 999, statusEdits: 999, votesCast: 999, kicks: 999,
+        deluxe: 999, proRuns: 999, survivals: 999, eraWin: 999, win50: 999
+      };
+      if (!p.activeFrame) p.activeFrame = "frame-round-rainbow";
+      draftFrameClass = p.activeFrame;
+      saveProfile(p);
+      BunkerAudio.sfx.reveal();
+      renderProfileUI();
+      setDevMsg(`Открыты все 100 достижений (+${addedXp} XP).`);
+    }
+    function devResetAchievements() {
+      if (!isCreatorUser()) return;
+      const p = loadProfile();
+      p.unlockedAchievements = [];
+      p.achStats = {};
+      p.activeFrame = "";
+      draftFrameClass = "";
+      saveProfile(p);
+      renderProfileUI();
+      setDevMsg("Достижения и рамки сброшены.");
+    }
+    function devResetClaimedRuns() {
+      if (!isCreatorUser()) return;
+      const p = loadProfile();
+      p.claimedRuns = {};
+      saveProfile(p);
+      setDevMsg("Лимит XP за партии сброшен.");
+    }
+    async function devClaimHost() {
+      if (!isCreatorUser() || !room || !myPlayerId) return;
+      room.hostId = myPlayerId;
+      myIsHost = true;
+      saveSession(room.code, myName, true, myPlayerId);
+      await saveRoom(room);
+      renderLobbyStage();
+      setDevMsg("Вы назначены хостом комнаты.");
+    }
+    async function devSetPhase(phase) {
+      if (!isCreatorUser() || !room) return;
+      room.phase = phase;
+      await saveRoom(room);
+      openRoom(room);
+      setDevMsg(`Фаза: ${phase}`);
+    }
+    async function devNextRound() {
+      if (!isCreatorUser() || !room) return;
+      room.round = (room.round || 1) + 1;
+      room.roundEventIdx = (room.roundEventIdx || 0) + 1;
+      await saveRoom(room);
+      renderGame();
+      setDevMsg(`Раунд: ${room.round}`);
+    }
+    async function devRevealAllTraits() {
+      if (!isCreatorUser() || !room) return;
+      for (const pl of room.players || []) {
+        for (const tr of pl.traits || []) tr.hide = false;
+      }
+      await saveRoom(room);
+      renderGame();
+      setDevMsg("Все черты игроков открыты.");
+    }
+    async function devResetWhisperQuota() {
+      if (!isCreatorUser() || !room) return;
+      room.whisperCounts = {};
+      await saveRoom(room);
+      renderWhisperChat();
+      setDevMsg("Квота шёпота сброшена.");
     }
 
     const ACH_FRAMES = [
@@ -1069,70 +1264,46 @@
 
     const APOC_PACK = {
       ru: {
-        ruleBanner: "☢️ АПОКАЛИПСИС 50/50: у каждого ровно половина плюсов и половина рисков. Характеристики не меняются — всё решают ваши решения и задания.",
+        ruleBanner: "☢️ АПОКАЛИПСИС 50/50: у каждого ровно половина плюсов и половина рисков.",
         polGood: "ПЛЮС", polBad: "РИСК",
         blindKickNote: "Выгнан без проверки фактов — доверие в отсеках упало.",
         logBlindKick: (r, n) => `Раунд ${r}: ${n} выгнан вслепую — риск потери роли.`,
         scenarios: [{
-          title: "Долгий распад",
-          desc: "Ресурсы истощены; каждый выживший несёт и пользу, и цену.",
+          title: "Долгий распад", desc: "Ресурсы истощены; каждый выживший несёт и пользу, и цену.",
           storyBrief: "Сначала рухнули орбитальные ретрансляторы и подстанции, затем пыльные бури накрыли долины на месяцы. Сирена тревоги заперла шлюз, когда воздух снаружи стал непригодным для долгого дыхания. Внутри убежища хватит коек не всем — вам предстоит пережить {diff} до проверки радиационного фона.",
-          cause: "Каскадный сбой энергосетей и климата.",
-          outside: "Пыль, тишина, редкие безопасные окна.",
-          threat: "Нехватка ролей и трения внутри отсеков."
+          cause: "Каскадный сбой энергосетей и климата.", outside: "Пыль, тишина, редкие безопасные окна.", threat: "Нехватка ролей и трения внутри отсеков."
         }],
         goodRoles: ["Полевой инженер", "Врач общей практики", "Специалист по водоочистке", "Агроном теплиц"],
         badRoles: ["Выгоревший логист", "Оператор связи без практики", "Снабженец с долгами", "Архивариус-одиночка"],
-        goodHealth: ["Вынослив (94%)", "Стабилен (89%)"],
-        badHealth: ["Хронический кашель (71%)", "Травма плеча (74%)"],
-        goodHobbies: ["Починка электроники", "Первая помощь"],
-        badHobbies: ["Коллекционирование слухов", "Споры до хрипоты"],
-        goodPhobias: ["Осторожность в темноте", "Контроль давления"],
-        badPhobias: ["Паника в шлюзе", "Страх потери контроля"],
-        goodAddictions: ["Режим сна по часам", "Жёсткая дисциплина"],
-        badAddictions: ["Кофеин/стимуляторы", "Никотиновый голод"],
-        goodBag: ["Фильтр воды + ремкомплект", "Набор антибиотиков"],
-        badBag: ["Пустой термос и записки", "Треснувший планшет"],
-        roundEvents: SHARED_EVENTS.ru,
-        exitEvents: ["Ушёл в соседний сектор по своей воле.", "Оставил записку с координатами склада."],
+        goodHealth: ["Вынослив (94%)", "Стабилен (89%)"], badHealth: ["Хронический кашель (71%)", "Травма плеча (74%)"],
+        goodHobbies: ["Починка электроники", "Первая помощь"], badHobbies: ["Коллекционирование слухов", "Споры до хрипоты"],
+        goodPhobias: ["Осторожность в темноте", "Контроль давления"], badPhobias: ["Паника в шлюзе", "Страх потери контроля"],
+        goodAddictions: ["Режим сна по часам", "Жёсткая дисциплина"], badAddictions: ["Кофеин/стимуляторы", "Никотиновый голод"],
+        goodBag: ["Фильтр воды + ремкомплект", "Набор антибиотиков"], badBag: ["Пустой термос и записки", "Треснувший планшет"],
+        roundEvents: SHARED_EVENTS.ru, exitEvents: ["Ушёл в соседний сектор по своей воле.", "Оставил записку с координатами склада."],
         radioSignals: ["Нашли насос — нужен чертёж.", "Не торопитесь с изгнанием, проверьте роли."],
-        stories: [
-          (p) => `${p.role}: держит темп, но требует чёткой координации от группы.`,
-          (p) => `Стаж ${p.exp}. Каждая сильная сторона здесь уравновешена ценой.`
-        ]
+        stories: [(p) => `${p.role}: держит темп, но требует чёткой координации от группы.`, (p) => `Стаж ${p.exp}. Каждая сильная сторона здесь уравновешена ценой.`]
       },
       it: {
-        ruleBanner: "☢️ APOCALISSE 50/50: metà vantaggi e metà rischi. Le schede restano fisse — contano solo decisioni e missioni.",
+        ruleBanner: "☢️ APOCALISSE 50/50: metà vantaggi e metà rischi.",
         polGood: "PRO", polBad: "RISCHIO",
         blindKickNote: "Espulso senza verifiche — fiducia in calo.",
         logBlindKick: (r, n) => `Turno ${r}: ${n} espulso alla cieca.`,
         scenarios: [{
-          title: "Lungo declino",
-          desc: "Risorse limitate: ogni scheda ha un vantaggio e un costo.",
+          title: "Lungo declino", desc: "Risorse limitate: ogni scheda ha un vantaggio e un costo.",
           storyBrief: "Prima sono cadute le reti elettriche e le comunicazioni, poi le tempeste di polvere hanno sepolto le strade. La chiusa si è sigillata quando l'aria esterna è diventata tossica: dovrete resistere per {diff} prima di riaprire i sensori.",
-          cause: "Collasso a catena di reti e clima.",
-          outside: "Polvere, silenzio, brevi finestre transitabili.",
-          threat: "Carenza di ruoli e attriti interni."
+          cause: "Collasso a catena di reti e clima.", outside: "Polvere, silenzio, brevi finestre transitabili.", threat: "Carenza di ruoli e attriti interni."
         }],
         goodRoles: ["Ingegnere da campo", "Medico generico", "Tecnico idrico", "Agronomo serre"],
         badRoles: ["Logista esaurito", "Operatore radio fermo", "Addetto scorte in debito", "Archivista isolato"],
-        goodHealth: ["Resistente (94%)", "Stabile (89%)"],
-        badHealth: ["Tosse cronica (71%)", "Spalla infortunata (74%)"],
-        goodHobbies: ["Riparazione elettronica", "Primo soccorso"],
-        badHobbies: ["Voci di corridoio", "Dibattiti estenuanti"],
-        goodPhobias: ["Cautela al buio", "Controllo pressione"],
-        badPhobias: ["Panico in chiusa", "Paura di perdere il controllo"],
-        goodAddictions: ["Turni rigidi", "Disciplina ferrea"],
-        badAddictions: ["Stimolanti", "Astinenza da nicotina"],
-        goodBag: ["Filtro acqua + kit", "Antibiotici"],
-        badBag: ["Thermos vuoto e appunti", "Tablet crepato"],
-        roundEvents: SHARED_EVENTS.it,
-        exitEvents: ["Si è spostato verso un avamposto vicino.", "Ha lasciato coordinate di un deposito."],
+        goodHealth: ["Resistente (94%)", "Stabile (89%)"], badHealth: ["Tosse cronica (71%)", "Spalla infortunata (74%)"],
+        goodHobbies: ["Riparazione elettronica", "Primo soccorso"], badHobbies: ["Voci di corridoio", "Dibattiti estenuanti"],
+        goodPhobias: ["Cautela al buio", "Controllo pressione"], badPhobias: ["Panico in chiusa", "Paura di perdere il controllo"],
+        goodAddictions: ["Turni rigidi", "Disciplina ferrea"], badAddictions: ["Stimolanti", "Astinenza da nicotina"],
+        goodBag: ["Filtro acqua + kit", "Antibiotici"], badBag: ["Thermos vuoto e appunti", "Tablet crepato"],
+        roundEvents: SHARED_EVENTS.it, exitEvents: ["Si è spostato verso un avamposto vicino.", "Ha lasciato coordinate di un deposito."],
         radioSignals: ["Pompa intatta trovata — serve uno schema.", "Verificate i ruoli prima di espellere."],
-        stories: [
-          (p) => `${p.role}: utile se il gruppo mantiene un piano chiaro.`,
-          (p) => `Esperienza ${p.exp}. Ogni vantaggio ha un contrappeso concreto.`
-        ]
+        stories: [(p) => `${p.role}: utile se il gruppo mantiene un piano chiaro.`, (p) => `Esperienza ${p.exp}. Ogni vantaggio ha un contrappeso concreto.`]
       }
     };
     const apocPack = () => APOC_PACK[currentLang] || APOC_PACK.ru;
@@ -1238,8 +1409,8 @@
         toneLbl: "Тон", toneSerious: "💀 Серьёзный", toneSeriousDesc: "Напряжение", toneFunny: "😄 Весёлый", toneFunnyDesc: "Абсурд", toneMix: "✨ Микс", toneMixDesc: "База + юмор",
         toneApocalypse: "☢️ Апокалипсис", toneApocalypseDesc: "50/50 реализм",
         timeLbl: "Время обсуждения", min: "мин", back: "Назад", createSubmit: "СОЗДАТЬ", codeLbl: "Код комнаты", joinSubmit: "ВОЙТИ",
-        copyLink: "Скопировать ссылку", copiedLink: "Ссылка скопирована", copyPrompt: "Скопируй ссылку:",
-        finishGameBtn: "Завершить и расчёт", epilogueTitle: "Эпилог бункера", rerollEpilogue: "Новый эпилог", clearEpilogue: "Скрыть финал",
+        copyLink: "Скопировать ссылку", finishGameBtn: "Завершить и расчёт",
+        epilogueTitle: "Эпилог бункера", rerollEpilogue: "Новый эпилог", clearEpilogue: "Скрыть финал",
         epilogueMeta: (a, tot, y, m) => `Вошло: ${a} из ${tot} • Срок: ${y} лет • Заданий: ${m}`,
         epilogueVerdicts: {
           doom: { title: "Крах в бункере", summary: "Срок в {years} лет оказался непосильным." },
@@ -1341,7 +1512,7 @@
         toneLbl: "Tono", toneSerious: "💀 Serio", toneSeriousDesc: "Tensione", toneFunny: "😄 Ironico", toneFunnyDesc: "Assurdo", toneMix: "✨ Mix", toneMixDesc: "Equilibrio",
         toneApocalypse: "☢️ Apocalisse", toneApocalypseDesc: "Realismo 50/50",
         timeLbl: "Tempo", min: "min", back: "Indietro", createSubmit: "CREA STANZA", codeLbl: "Codice stanza", joinSubmit: "ENTRA",
-        copyLink: "Copia invito", copiedLink: "Link copiato", copyPrompt: "Copia link:", finishGameBtn: "Chiudi partita",
+        copyLink: "Copia invito", finishGameBtn: "Chiudi partita",
         epilogueTitle: "Epilogo del bunker", rerollEpilogue: "Ricalcola epilogo", clearEpilogue: "Nascondi finale",
         epilogueMeta: (a, tot, y, m) => `Sopravvissuti: ${a} su ${tot} • ${y} anni • Missioni: ${m}`,
         epilogueVerdicts: {
@@ -1457,7 +1628,7 @@
     function setAvatarFrame(cls) {
       BunkerAudio.sfx.click(); draftFrameClass = cls || ""; const p = loadProfile();
       const unlockedFrames = new Set(ACHIEVEMENTS_100.filter(a => a.frame && (p.unlockedAchievements || []).includes(a.id)).map(a => a.frame));
-      if (cls && !unlockedFrames.has(cls)) return;
+      if (cls && !unlockedFrames.has(cls) && !isCreatorUser()) return;
       p.activeFrame = cls || ""; saveProfile(p); renderProfileUI(); renderAchievementsUI();
     }
     function recordAchStat(statKey, delta = 1) {
@@ -1474,10 +1645,10 @@
     function renderAchievementsUI() {
       const L = t(), box = document.getElementById("achievementsView"), picker = document.getElementById("framePickerView"), titleEl = document.getElementById("achSectionTitle"), sumEl = document.getElementById("achSummaryView");
       if (!box || !picker) return;
-      const p = loadProfile(), unlocked = new Set(p.unlockedAchievements || []), stats = p.achStats || {}, activeFrame = p.activeFrame || "";
+      const p = loadProfile(), unlocked = new Set(p.unlockedAchievements || []), stats = p.achStats || {}, activeFrame = p.activeFrame || "", devFree = isCreatorUser();
       if (titleEl) titleEl.textContent = L.achSectionTitle(unlocked.size, ACHIEVEMENTS_100.length);
       const unlockedFrames = new Set(ACHIEVEMENTS_100.filter(a => a.frame && unlocked.has(a.id)).map(a => a.frame));
-      picker.innerHTML = ACH_FRAMES.map(f => { const ok = !f.cls || unlockedFrames.has(f.cls); return `<button class="choice ${activeFrame === f.cls ? "active-green" : ""}" ${ok ? "" : "disabled"} onclick="setAvatarFrame('${f.cls}')"><strong>${getFrameName(f.cls)}</strong><span>${activeFrame === f.cls ? L.frameActive : ok ? L.frameSelect : L.frameLocked}</span></button>`; }).join("");
+      picker.innerHTML = ACH_FRAMES.map(f => { const ok = !f.cls || unlockedFrames.has(f.cls) || devFree; return `<button class="choice ${activeFrame === f.cls ? "active-green" : ""}" ${ok ? "" : "disabled"} onclick="setAvatarFrame('${f.cls}')"><strong>${getFrameName(f.cls)}</strong><span>${activeFrame === f.cls ? L.frameActive : ok ? L.frameSelect : L.frameLocked}</span></button>`; }).join("");
       const filtered = achFilterTier === "all" ? ACHIEVEMENTS_100 : ACHIEVEMENTS_100.filter(a => a.tier === achFilterTier);
       const easyTotal = ACHIEVEMENTS_100.filter(a => a.tier === "easy").length, midTotal = ACHIEVEMENTS_100.filter(a => a.tier === "mid").length, hardTotal = ACHIEVEMENTS_100.filter(a => a.tier === "hard").length;
       const easyOk = ACHIEVEMENTS_100.filter(a => a.tier === "easy" && unlocked.has(a.id)).length, midOk = ACHIEVEMENTS_100.filter(a => a.tier === "mid" && unlocked.has(a.id)).length, hardOk = ACHIEVEMENTS_100.filter(a => a.tier === "hard" && unlocked.has(a.id)).length;
@@ -1640,7 +1811,7 @@
       ];
       return base.map(tr => hidden.has(tr.key) ? { ...tr, hide: hidden.get(tr.key) } : tr);
     }
-    const canTogglePlayerTraits = (pid) => !room ? false : (!myPlayerId || pid === myPlayerId || (room.players.length === 1 && room.players[0]?.id === myPlayerId));
+    const canTogglePlayerTraits = (pid) => !room ? false : (isCreatorUser() || !myPlayerId || pid === myPlayerId || (room.players.length === 1 && room.players[0]?.id === myPlayerId));
     function formatLogEntry(e) {
       const L = t(), pool = getTonePool(room?.tone || "MIX", L);
       if (!e) return "";
@@ -1778,65 +1949,25 @@
       document.getElementById("stageHostHint").textContent = !isHost ? L.stageHostWaiting : players.length < 2 ? L.stageMinPlayersHint : L.stageHostReadyHint;
       document.getElementById("stageLobbyView").innerHTML = players.map(p => `<div class="vote-line"><span><strong>${p.name}</strong></span>${isPlayerReady(p) ? `<span class="badge-ok">${L.readyTag}</span>` : `<span class="badge-wait">${L.waitingPlayers}</span>`}</div>`).join("");
     }
-    function renderBriefTimer() {
-      const el = document.getElementById("briefTimerView");
-      if (el) el.textContent = `00:${String(Math.max(0, briefSecLeft)).padStart(2, "0")}`;
-    }
+    function renderBriefTimer() { const el = document.getElementById("briefTimerView"); if (el) el.textContent = `00:${String(Math.max(0, briefSecLeft)).padStart(2, "0")}`; }
     function startBriefCountdown() {
-      stopBriefTimer();
-      briefSecLeft = 25;
-      renderBriefTimer();
+      stopBriefTimer(); briefSecLeft = 25; renderBriefTimer();
       briefTimerId = setInterval(() => {
-        if (briefSecLeft > 0) {
-          briefSecLeft--;
-          renderBriefTimer();
-          if (briefSecLeft <= 5 && briefSecLeft > 0) BunkerAudio.sfx.tick(true);
-        } else {
-          stopBriefTimer();
-          if (isCurrentUserHost()) proceedFromBriefing();
-        }
+        if (briefSecLeft > 0) { briefSecLeft--; renderBriefTimer(); if (briefSecLeft <= 5 && briefSecLeft > 0) BunkerAudio.sfx.tick(true); }
+        else { stopBriefTimer(); if (isCurrentUserHost()) proceedFromBriefing(); }
       }, 1000);
     }
     function renderBriefingScreen() {
-      if (!room) return;
-      syncDeluxeTheme(room.mode, room.tone);
-      const L = t(), isHost = isCurrentUserHost(), bunkerRule = isDeluxeMode(room.mode) ? L.deluxeBunker.rule : (room.bunker?.rule || "");
-      document.getElementById("briefRoomCodeView").textContent = room.code;
-      document.getElementById("briefingTitle").textContent = room.title || L.catTitle;
-      document.getElementById("briefDurationBadge").textContent = L.briefDuration(room.diff);
-      document.getElementById("briefStoryText").textContent = room.storyBrief || room.desc || "";
-      document.getElementById("briefDetailsGrid").innerHTML =
-        `<div class="dossier-box"><span class="lbl">${L.apocCause}</span><p>${room.apocalypse?.cause || "—"}</p></div>` +
-        `<div class="dossier-box"><span class="lbl">${L.apocOutside}</span><p>${room.apocalypse?.outside || "—"}</p></div>` +
-        `<div class="dossier-box"><span class="lbl">${L.apocThreat}</span><p>${room.apocalypse?.threat || "—"}</p></div>` +
-        (bunkerRule ? `<div class="dossier-box"><span class="lbl">${L.storyProtocolLbl}</span><p>${bunkerRule}</p></div>` : "");
+      if (!room) return; syncDeluxeTheme(room.mode, room.tone); const L = t(), isHost = isCurrentUserHost(), bunkerRule = isDeluxeMode(room.mode) ? L.deluxeBunker.rule : (room.bunker?.rule || "");
+      document.getElementById("briefRoomCodeView").textContent = room.code; document.getElementById("briefingTitle").textContent = room.title || L.catTitle;
+      document.getElementById("briefDurationBadge").textContent = L.briefDuration(room.diff); document.getElementById("briefStoryText").textContent = room.storyBrief || room.desc || "";
+      document.getElementById("briefDetailsGrid").innerHTML = `<div class="dossier-box"><span class="lbl">${L.apocCause}</span><p>${room.apocalypse?.cause || "—"}</p></div><div class="dossier-box"><span class="lbl">${L.apocOutside}</span><p>${room.apocalypse?.outside || "—"}</p></div><div class="dossier-box"><span class="lbl">${L.apocThreat}</span><p>${room.apocalypse?.threat || "—"}</p></div>` + (bunkerRule ? `<div class="dossier-box"><span class="lbl">${L.storyProtocolLbl}</span><p>${bunkerRule}</p></div>` : "");
       document.getElementById("briefHostHint").textContent = isHost ? L.briefHostHint : L.briefGuestHint;
-      if (!briefTimerId) startBriefCountdown();
-      renderBriefTimer();
+      if (!briefTimerId) startBriefCountdown(); renderBriefTimer();
     }
-    async function openBriefingScreen() {
-      if (!room) return;
-      BunkerAudio.sfx.click();
-      room.phase = "briefing";
-      await saveRoom(room);
-      openRoom(room);
-    }
-    async function proceedFromBriefing() {
-      if (!room) return;
-      stopBriefTimer();
-      BunkerAudio.sfx.alert();
-      room.phase = "playing";
-      await saveRoom(room);
-      openRoom(room);
-    }
-    async function startGameFromLobby() {
-      if (!room || !isCurrentUserHost()) return;
-      BunkerAudio.sfx.alert();
-      room.phase = "briefing";
-      room.eventsLog.push({ type: "started", name: myName });
-      await saveRoom(room);
-      openRoom(room);
-    }
+    async function openBriefingScreen() { if (!room) return; BunkerAudio.sfx.click(); room.phase = "briefing"; await saveRoom(room); openRoom(room); }
+    async function proceedFromBriefing() { stopBriefTimer(); if (!room) return; BunkerAudio.sfx.alert(); room.phase = "playing"; await saveRoom(room); openRoom(room); }
+    async function startGameFromLobby() { if (!room || !isCurrentUserHost()) return; BunkerAudio.sfx.alert(); room.phase = "briefing"; room.eventsLog.push({ type: "started", name: myName }); await saveRoom(room); openRoom(room); }
     async function returnRoomToLobby() { BunkerAudio.sfx.click(); if (!room || !isCurrentUserHost()) return; stopBriefTimer(); room.phase = "lobby"; await saveRoom(room); openRoom(room); }
     function joinLobbyPresence(code, name, isHost = false) {
       const p = loadProfile(); myName = name; myIsHost = isHost; myReady = Boolean(room?.readyById?.[myPlayerId]);
