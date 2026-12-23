@@ -384,7 +384,7 @@
     .ach-meta { text-align: right; font-family: var(--mono); font-size: 11px; color: var(--amber); flex-shrink: 0; }
     .ach-meta span { color: var(--muted); font-size: 10px; }
     .ach-tier { font-family: var(--mono); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
-    .tier-easy { color: var(--green); border-color: rgba(59,227,122,.4); background: rgba(59,227,122,.08); }
+    .tier-easy { color: var(--green); border-color: rgba(59, 227, 122,.4); background: rgba(59, 227, 122,.08); }
     .tier-mid  { color: var(--amber); border-color: rgba(234,179,8,.4); background: rgba(234,179,8,.08); }
     .tier-hard { color: #fca5a5; border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.1); }
     .tier-impossible { color: #fecdd3; border-color: rgba(244,63,94,.75); background: linear-gradient(90deg, rgba(244,63,94,.24), rgba(168,85,247,.22)); box-shadow: 0 0 12px rgba(244,63,94,.28); }
@@ -1656,7 +1656,16 @@
         osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + duration + 0.02);
       }
       function setContext(nextMode, nextTone) { mode = String(nextMode || "NORMAL").toUpperCase(); tone = String(nextTone || "MIX").toUpperCase(); if (!ctx || !ambGain || !enabled) return; const isDel = mode === "DELUXE", isApoc = tone === "APOCALYPSE", isFunny = tone === "FUNNY"; ambGain.gain.setTargetAtTime(isFunny ? 0.07 : (isDel ? 0.19 : (isApoc ? 0.16 : 0.12)), ctx.currentTime, 0.5); }
-      function setEnabled(val) { saveEnabled(val); if (!enabled) { if (ambGain && ctx) ambGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15); } else { tryAutoStart(); toneBurst(540, 0.08, 0.12, "triangle", 760); } }
+      function setEnabled(val) {
+        saveEnabled(val);
+        if (!enabled) {
+          if (pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; }
+          if (ambGain && ctx) ambGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
+        } else {
+          tryAutoStart();
+          toneBurst(540, 0.08, 0.12, "triangle", 760);
+        }
+      }
       return {
         loadEnabled, installUnlockListeners, tryAutoStart, setContext, setEnabled, isEnabled: () => enabled,
         sfx: {
@@ -2112,298 +2121,422 @@
     async function saveProfileFromForm() { BunkerAudio.sfx.reveal(); const L = t(), p = loadProfile(); const nextName = (document.getElementById("profileNameInput").value || L.defaultHost).trim().slice(0, 32) || L.defaultHost; const nextP = { ...p, name: nextName, avatarDataUrl: draftAvatarDataUrl || "", activeFrame: draftFrameClass || "" }; if (!saveProfile(nextP)) { document.getElementById("profileStatusMsg").textContent = L.profileStorageErr; return; } myName = nextName; document.getElementById("hostName").value = nextName; document.getElementById("joinName").value = nextName; document.getElementById("profileStatusMsg").textContent = L.profileSaved; notifyToast(L.profileSaved); renderProfileUI(); const syncRes = await syncPublicProfileToDb(nextP); if (!syncRes.ok) { document.getElementById("profileStatusMsg").textContent = L.friendDbErrorStatus(syncRes.reason); } if (await syncMyPlayerInRoom(nextP)) { joinLobbyPresence(room.code, myName, myIsHost); } }
     function calcRunXpDelta(player, epilogue, modeVal) { if (!player) return 0; const mult = isDeluxeMode(modeVal) ? 1.5 : 1; if (player.out) return -20; return Math.round((epilogue?.verdictKey === "doom" ? 50 : 100) * mult); }
     function applyEpilogueXp(roomObj, epilogue) { if (!roomObj || !epilogue || !myPlayerId) return null; const me = (roomObj.players || []).find(p => p.id === myPlayerId); if (!me) return null; const runKey = `${roomObj.code}__${roomObj.mode}__r${roomObj.round}__${epilogue.years}`, p = loadProfile(), already = Object.prototype.hasOwnProperty.call(p.claimedRuns, runKey); const delta = already ? Number(p.claimedRuns[runKey] || 0) : calcRunXpDelta(me, epilogue, roomObj.mode); if (!already) { p.xp = Math.max(0, p.xp + delta); p.gamesPlayed += 1; p.claimedRuns[runKey] = delta; saveProfile(p); syncPublicProfileToDb(p); recordAchStat("finishes", 1); if (roomObj.mode === "PRO") recordAchStat("proRuns", 1); if (isDeluxeMode(roomObj.mode)) recordAchStat("deluxe", 1); if (epilogue.verdictKey === "era") recordAchStat("eraWin", 1); if (epilogue.years === 50 && !me.out) recordAchStat("win50", 1); if (!me.out) recordAchStat("survivals", 1); } me.xp = loadProfile().xp; renderProfileUI(); return { delta, xp: loadProfile().xp, level: xpToLevel(loadProfile().xp), verdictKey: epilogue.verdictKey, out: Boolean(me.out), alreadyClaimed: already }; }
-    function applyTranslations() { const L = t(); document.documentElement.lang = currentLang; document.title = L.docTitle; document.getElementById("langBtn").textContent = currentLang === "ru" ? "IT" : "RU"; document.getElementById("menuBtn").textContent = L.menu; renderSoundButton(); const mapIds = [ ["t_hero_pill", L.heroPill], ["t_hero_sub", L.heroSub], ["t_play_btn", L.playBtn], ["t_edit_profile_btn", L.profileBtn], ["t_profile_tag", L.profileTag], ["t_profile_title", L.profileTitle], ["t_profile_sub", L.profileSub], ["t_landing_id_lbl", L.profileIdLbl], ["t_profile_id_lbl", L.profileIdLbl], ["landingCopyIdBtn", L.copyIdBtn], ["profileCopyIdBtn", L.copyIdBtn], ["t_profile_name_lbl", L.profileNameLbl], ["t_upload_avatar_btn", L.uploadAvatar], ["t_reset_avatar_btn", L.resetAvatar], ["t_back_profile", L.back], ["t_save_profile_btn", L.saveProfile], ["devUnlockBtn", L.devPinBtn], ["t_dev_panel_title", L.devPanelTitle], ["t_dev_set_xp_lbl", L.devSetXpLbl], ["t_dev_set_xp_btn", L.devSetXpBtn], ["t_dev_delta_xp_lbl", L.devDeltaXpLbl], ["t_dev_delta_xp_btn", L.devDeltaXpBtn], ["t_dev_rank_lbl", L.devRankLbl], ["t_dev_rank_btn", L.devRankBtn], ["t_dev_ach_lbl", L.devAchLbl], ["t_dev_ach_toggle_btn", L.devAchToggleBtn], ["t_dev_unlock_all_btn", L.devUnlockAllBtn], ["t_dev_reset_ach_btn", L.devResetAchBtn], ["t_dev_grant_id_lbl", L.devGrantIdLbl], ["t_dev_target_id_lbl", L.devTargetIdLbl], ["t_dev_target_lvl_lbl", L.devTargetLvlLbl], ["t_dev_grant_lvl_btn", L.devGrantLvlBtn], ["t_dev_grant_rank_btn", L.devGrantRankBtn], ["friendModalCloseBtn", L.modalCloseBtn], ["t_f1_title", L.f1Title], ["t_f1_desc", L.f1Desc], ["t_f2_title", L.f2Title], ["t_f2_desc", L.f2Desc], ["t_f3_title", L.f3Title], ["t_f3_desc", L.f3Desc], ["t_access_tag", L.accessTag], ["t_access_title", L.accessTitle], ["t_access_sub", L.accessSub], ["t_create_room_btn", L.createRoomBtn], ["t_join_room_btn", L.joinRoomBtn], ["t_stage_lobby_tag", L.stageLobbyTag], ["t_stage_lobby_title", L.stageLobbyTitle], ["t_stage_lobby_sub", L.stageLobbySub], ["t_brief_tag", L.briefTag], ["t_brief_sub", L.briefSub], ["t_brief_story_lbl", L.briefStoryLbl], ["t_brief_timer_lbl", L.briefTimerLbl], ["enterBunkerBtn", L.enterBunkerBtn], ["openBriefingBtn", L.openBriefingBtn], ["t_stage_ready_counter_lbl", L.stageReadyLbl], ["t_stage_players_title", L.stagePlayersTitle], ["stageDeluxeRule", L.deluxeRuleBanner], ["stageApocRule", apocPack().ruleBanner], ["startGameBtn", L.startGameBtn], ["backToLobbyBtn", L.backToLobbyBtn], ["t_your_name_create", L.yourName], ["t_mode_lbl", L.modeLbl], ["t_mode_normal", L.modeNormal], ["t_mode_normal_desc", L.modeNormalDesc], ["t_mode_pro", L.modePro], ["t_mode_pro_desc", L.modeProDesc], ["t_mode_deluxe", L.modeDeluxe], ["t_mode_deluxe_desc", L.modeDeluxeDesc], ["t_diff_lbl", L.diffLbl], ["t_diff_5", L.diff5], ["t_diff_15", L.diff15], ["t_diff_30", L.diff30], ["t_diff_50", L.diff50], ["t_years_5", `5 ${L.years}`], ["t_years_15", `15 ${L.years}`], ["t_years_30", `30 ${L.years}`], ["t_years_50", `50 ${L.years}`], ["t_tone_lbl", L.toneLbl], ["t_tone_serious", L.toneSerious], ["t_tone_serious_desc", L.toneSeriousDesc], ["t_tone_funny", L.toneFunny], ["t_tone_funny_desc", L.toneFunnyDesc], ["t_tone_mix", L.toneMix], ["t_tone_mix_desc", L.toneMixDesc], ["t_tone_apocalypse", L.toneApocalypse], ["t_tone_apocalypse_desc", L.toneApocalypseDesc], ["t_time_lbl", L.timeLbl], ["t_back_create", L.back], ["t_create_submit", L.createSubmit], ["t_join_tag", L.accessTag], ["t_join_title", L.accessTitle], ["t_join_sub", L.accessSub], ["t_your_name_join", L.yourName], ["t_code_lbl", L.codeLbl], ["t_back_join", L.back], ["t_join_submit", L.joinSubmit], ["copyInviteBtn", L.copyLink], ["stageCopyInviteBtn", L.copyLink], ["finishGameBtn", L.finishGameBtn], ["t_epilogue_title", L.epilogueTitle], ["rerollEpilogueBtn", L.rerollEpilogue], ["clearEpilogueBtn", L.clearEpilogue], ["t_whisper_title", L.whisperTitle], ["whisperSendBtn", L.whisperSend], ["t_map_title", L.mapTitle], ["t_map_hint", L.mapHint], ["t_leg_ok", L.legOk], ["t_leg_repair", L.legRepair], ["t_leg_hazard", L.legHazard], ["rerollEventBtn", L.rerollEvent], ["sendMissionBtn", L.sendMissionBtn], ["t_exiled_title", L.exiledTitle], ["t_log_title", L.logTitle], ["t_bunker_dossier", L.bunkerDossier], ["t_lobby_title", L.lobbyTitle], ["t_timer_lbl", L.timerLbl], ["t_cards_title", L.cardsTitle], ["addPlayerBtn", L.addPlayer], ["stageAddBotBtn", L.addPlayer], ["t_cards_hint", L.cardsHint], ["t_vote_title", L.voteTitle], ["kickBtn", L.kickBtn], ["undoKickBtn", L.undoKick]]; for (const [id, text] of mapIds) { const el = document.getElementById(id); if (el) el.textContent = text; } document.querySelectorAll(".t_min").forEach((el) => { el.textContent = L.min; }); document.getElementById("hostName").placeholder = L.namePlaceholder; document.getElementById("joinName").placeholder = L.namePlaceholder; document.getElementById("profileNameInput").placeholder = L.namePlaceholder; document.getElementById("whisperInput").placeholder = L.whisperPlaceholder; document.getElementById("cycleStatusModeBtn").textContent = mapClickMode === "status" ? L.modeStatus : L.modeMove; renderProfileUI(); }
-    function toggleLang() {
-      BunkerAudio.sfx.click();
-      currentLang = currentLang === "ru" ? "it" : "ru";
-      rankLang = currentLang;
-      try {
-        localStorage.setItem(LANG_KEY, currentLang);
-        localStorage.setItem(RANK_LANG_KEY, rankLang);
-      } catch {}
-      applyTranslations();
-      updateTopStatus();
-      if (room) {
-        if (document.getElementById("screen-lobby")?.classList.contains("active")) renderLobbyStage();
-        if (document.getElementById("screen-briefing")?.classList.contains("active")) renderBriefingScreen();
-        if (document.getElementById("screen-game")?.classList.contains("active")) renderGame();
-      }
-    }
+    function applyTranslations() { const L = t(); document.documentElement.lang = currentLang; document.title = L.docTitle; document.getElementById("langBtn").textContent = currentLang === "ru" ? "IT" : "RU"; document.getElementById("menuBtn").textContent = L.menu; renderSoundButton(); const mapIds = [ ["t_hero_pill", L.heroPill], ["t_hero_sub", L.heroSub], ["t_play_btn", L.playBtn], ["t_edit_profile_btn", L.profileBtn], ["t_profile_tag", L.profileTag], ["t_profile_title", L.profileTitle], ["t_profile_sub", L.profileSub], ["t_landing_id_lbl", L.profileIdLbl], ["t_profile_id_lbl", L.profileIdLbl], ["landingCopyIdBtn", L.copyIdBtn], ["profileCopyIdBtn", L.copyIdBtn], ["t_profile_name_lbl", L.profileNameLbl], ["t_upload_avatar_btn", L.uploadAvatar], ["t_reset_avatar_btn", L.resetAvatar], ["t_back_profile", L.back], ["t_save_profile_btn", L.saveProfile], ["devUnlockBtn", L.devPinBtn], ["t_dev_panel_title", L.devPanelTitle], ["t_dev_set_xp_lbl", L.devSetXpLbl], ["t_dev_set_xp_btn", L.devSetXpBtn], ["t_dev_delta_xp_lbl", L.devDeltaXpLbl], ["t_dev_delta_xp_btn", L.devDeltaXpBtn], ["t_dev_rank_lbl", L.devRankLbl], ["t_dev_rank_btn", L.devRankBtn], ["t_dev_ach_lbl", L.devAchLbl], ["t_dev_ach_toggle_btn", L.devAchToggleBtn], ["t_dev_unlock_all_btn", L.devUnlockAllBtn], ["t_dev_reset_ach_btn", L.devResetAchBtn], ["t_dev_grant_id_lbl", L.devGrantIdLbl], ["t_dev_target_id_lbl", L.devTargetIdLbl], ["t_dev_target_lvl_lbl", L.devTargetLvlLbl], ["t_dev_grant_lvl_btn", L.devGrantLvlBtn], ["t_dev_grant_rank_btn", L.devGrantRankBtn], ["friendModalCloseBtn", L.modalCloseBtn], ["t_f1_title", L.f1Title], ["t_f1_desc", L.f1Desc], ["t_f2_title", L.f2Title], ["t_f2_desc", L.f2Desc], ["t_f3_title", L.f3Title], ["t_f3_desc", L.f3Desc], ["t_access_tag", L.accessTag], ["t_access_title", L.accessTitle], ["t_access_sub", L.accessSub], ["t_create_room_btn", L.createRoomBtn], ["t_join_room_btn", L.joinRoomBtn], ["t_stage_lobby_tag", L.stageLobbyTag], ["t_stage_lobby_title", L.stageLobbyTitle], ["t_stage_lobby_sub", L.stageLobbySub], ["t_brief_tag", L.briefTag], ["t_brief_sub", L.briefSub], ["t_brief_story_lbl", L.briefStoryLbl], ["t_brief_timer_lbl", L.briefTimerLbl], ["enterBunkerBtn", L.enterBunkerBtn], ["openBriefingBtn", L.openBriefingBtn], ["t_stage_ready_counter_lbl", L.stageReadyLbl], ["t_stage_players_title", L.stagePlayersTitle], ["stageDeluxeRule", L.deluxeRuleBanner], ["stageApocRule", apocPack().ruleBanner], ["startGameBtn", L.startGameBtn], ["backToLobbyBtn", L.backToLobbyBtn], ["stageCopyInviteBtn", L.copyLink], ["stageAddBotBtn", L.addPlayer], ["t_your_name_create", L.yourName], ["t_mode_lbl", L.modeLbl], ["t_mode_normal", L.modeNormal], ["t_mode_normal_desc", L.modeNormalDesc], ["t_mode_pro", L.modePro], ["t_mode_pro_desc", L.modeProDesc], ["t_mode_deluxe", L.modeDeluxe], ["t_mode_deluxe_desc", L.modeDeluxeDesc], ["t_diff_lbl", L.diffLbl], ["t_diff_5", L.diff5], ["t_diff_15", L.diff15], ["t_diff_30", L.diff30], ["t_diff_50", L.diff50], ["t_years_5", `5 ${L.years}`], ["t_years_15", `15 ${L.years}`], ["t_years_30", `30 ${L.years}`], ["t_years_50", `50 ${L.years}`], ["t_tone_lbl", L.toneLbl], ["t_tone_serious", L.toneSerious], ["t_tone_serious_desc", L.toneSeriousDesc], ["t_tone_funny", L.toneFunny], ["t_tone_funny_desc", L.toneFunnyDesc], ["t_tone_mix", L.toneMix], ["t_tone_mix_desc", L.toneMixDesc], ["t_tone_apocalypse", L.toneApocalypse], ["t_tone_apocalypse_desc", L.toneApocalypseDesc], ["t_time_lbl", L.timeLbl], ["t_back_create", L.back], ["t_create_submit", L.createSubmit], ["t_join_tag", L.joinTag || L.accessTag], ["t_join_title", L.joinTitle || L.accessTitle], ["t_join_sub", L.joinSub || L.accessSub], ["t_your_name_join", L.yourName], ["t_code_lbl", L.codeLbl], ["t_back_join", L.back], ["t_join_submit", L.joinSubmit], ["copyInviteBtn", L.copyLink], ["finishGameBtn", L.finishGameBtn], ["t_epilogue_title", L.epilogueTitle], ["rerollEpilogueBtn", L.rerollEpilogue], ["clearEpilogueBtn", L.clearEpilogue], ["t_whisper_title", L.whisperTitle], ["whisperSendBtn", L.whisperSend], ["t_map_title", L.mapTitle], ["t_map_hint", L.mapHint], ["t_leg_ok", L.legOk], ["t_leg_repair", L.legRepair], ["t_leg_hazard", L.legHazard], ["rerollEventBtn", L.rerollEvent], ["sendMissionBtn", L.sendMissionBtn], ["t_bunker_dossier", L.bunkerDossier], ["t_lobby_title", L.lobbyTitle], ["t_timer_lbl", L.timerLbl], ["timerResetBtn", L.reset], ["t_cards_title", L.cardsTitle], ["addPlayerBtn", L.addPlayer], ["t_cards_hint", L.cardsHint], ["t_exiled_title", L.exiledTitle], ["t_vote_title", L.voteTitle], ["kickBtn", L.kickBtn], ["undoKickBtn", L.undoKick], ["t_log_title", L.logTitle] ]; for (const [id, text] of mapIds) { const el = document.getElementById(id); if (el) el.textContent = text; } document.querySelectorAll(".t_min").forEach(el => { el.textContent = L.min; }); document.getElementById("hostName").placeholder = L.namePlaceholder; document.getElementById("joinName").placeholder = L.namePlaceholder; document.getElementById("profileNameInput").placeholder = L.namePlaceholder; document.getElementById("whisperInput").placeholder = L.whisperPlaceholder; if (!sb) setTopStatus(L.noKey); else if (!room) setTopStatus(L.offline); renderProfileUI(); }
+    function toggleLang() { BunkerAudio.sfx.click(); currentLang = currentLang === "ru" ? "it" : "ru"; try { localStorage.setItem(LANG_KEY, currentLang); } catch {} applyTranslations(); if (room) { localizeRoomLanguage(room); renderLobbyStage(); renderBriefingScreen(); renderGame(); } }
+    function localizeRoomLanguage(r) { if (!r) return; const L = t(), isDel = isDeluxeMode(r.mode); if (isApocalypseTone(r.tone)) { const P = apocPack(), sc = P.scenarios[0]; r.catTitle = sc.title; r.catDesc = sc.desc; r.apocalypseDetails = { storyBrief: sc.storyBrief.replace("{diff}", `${r.diffYears} ${L.years}`), cause: sc.cause, outside: sc.outside, threat: sc.threat }; } else { const list = L.scenarios[String(r.tone || "MIX").toLowerCase()] || L.scenarios.mix, sc = list[0]; r.catTitle = sc.title; r.catDesc = sc.desc; r.apocalypseDetails = { storyBrief: sc.storyBrief.replace("{diff}", `${r.diffYears} ${L.years}`), cause: sc.cause, outside: sc.outside, threat: sc.threat }; } if (isDel) { r.bunkerTitle = L.deluxeBunker.name; r.bunkerSummary = L.deluxeBunker.summary; r.bunkerMeta = { capacity: L.deluxeBunker.capacity, autonomy: L.deluxeBunker.autonomy, rule: L.deluxeBunker.rule }; } else { const bk = L.bunkers[0]; r.bunkerTitle = bk.name; r.bunkerSummary = bk.summary; r.bunkerMeta = { capacity: bk.capacity, autonomy: bk.autonomy, rule: bk.rule }; } const roomNames = new Map(L.bunkerRooms.map(rm => [rm.id, rm])); (r.bunkerMap || []).forEach(rm => { const ref = roomNames.get(rm.id); if (ref) { rm.name = ref.name; rm.desc = ref.desc; } }); }
 
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const uid = () => "p_" + Math.random().toString(36).slice(2, 8);
-    const makeCode = () => "BNK-" + Math.random().toString(36).slice(2, 6).toUpperCase();
-    const fmtTime = (s) => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, "0")}:${String(Math.max(0, s) % 60).padStart(2, "0")}`;
-
-    function showScreen(id) { BunkerAudio.sfx.click(); document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active")); const el = document.getElementById("screen-" + id); if (el) el.classList.add("active"); if (id !== "briefing") stopBriefingTimer(); if (id === "profile") renderProfileUI(); if (id === "lobby") renderLobbyStage(); if (id === "briefing") renderBriefingScreen(); }
-    function go(id) { showScreen(id); }
-
-    function setBusyState(busy) {
-      isBusyAction = Boolean(busy);
-      ["t_create_submit", "t_join_submit", "startGameBtn", "enterBunkerBtn", "kickBtn", "finishGameBtn"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.disabled = isBusyAction;
-      });
-    }
-
-    function pickOpt(el, activeClass) { BunkerAudio.sfx.click(); const g = el.dataset.group; document.querySelectorAll(`.choice[data-group="${g}"]`).forEach((c) => c.classList.remove("active-green", "active-amber", "active-red")); el.classList.add(activeClass); cfg[g] = el.dataset.val; }
-    function pickMode(el) { BunkerAudio.sfx.click(); document.querySelectorAll('.choice[data-group="mode"]').forEach((c) => c.classList.remove("active-green", "active-amber", "active-red")); el.classList.add(el.dataset.val === "deluxe" ? "active-red" : "active-green"); cfg.mode = el.dataset.val; syncDeluxeTheme(cfg.mode, cfg.tone); }
-    function pickTone(el, activeClass) { pickOpt(el, activeClass); syncDeluxeTheme(cfg.mode, cfg.tone); }
+    function pickMode(el) { BunkerAudio.sfx.click(); document.querySelectorAll('[data-group="mode"]').forEach(c => c.classList.remove("active-green", "active-red")); el.classList.add(el.dataset.val === "deluxe" ? "active-red" : "active-green"); cfg.mode = el.dataset.val; syncDeluxeTheme(cfg.mode, cfg.tone); }
+    function pickOpt(el, cls) { BunkerAudio.sfx.click(); const g = el.dataset.group; document.querySelectorAll(`[data-group="${g}"]`).forEach(c => c.classList.remove("active-green", "active-amber")); el.classList.add(cls); cfg[g] = el.dataset.val; }
+    function pickTone(el, cls) { pickOpt(el, cls); syncDeluxeTheme(cfg.mode, cfg.tone); }
     function createTimeOpt(el) { pickOpt(el, "active-green"); }
 
-    function updateTopStatus(text = null) { const L = t(), el = document.getElementById("topStatus"); if (text) { el.textContent = text; return; } if (!sb) el.textContent = L.noKey; else if (room) el.textContent = `${L.online} • ${room.code}`; else el.textContent = L.offline; }
+    function isTypingInForm() {
+      const ae = document.activeElement;
+      if (!ae) return false;
+      const tag = ae.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    }
+
+    function go(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("screen-" + id).classList.add("active");
+      const activeMode = room?.mode || cfg.mode, activeTone = room?.tone || cfg.tone;
+      syncDeluxeTheme(activeMode, activeTone);
+      if (id === "lobby") renderLobbyStage();
+      if (id === "briefing") renderBriefingScreen();
+      if (id === "game" && room) renderGame();
+      if (id === "profile") renderProfileUI();
+      if (id === "landing") renderProfileUI();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    function setTopStatus(text) { document.getElementById("topStatus").textContent = text; }
+    function genCode() { const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)]; return "BNK-" + s; }
+    function genId() { return "p_" + Math.random().toString(36).slice(2, 9); }
+    function saveSession(code, name, isHost, playerId) { try { localStorage.setItem(SESSION_KEY, JSON.stringify({ code, name, isHost, playerId, ts: Date.now() })); } catch {} }
+    function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch {} }
     function loadSession() { return safeParseJson(localStorage.getItem(SESSION_KEY), null); }
-    function saveSession(code, name, isHost, playerId) { localStorage.setItem(SESSION_KEY, JSON.stringify({ code, name, isHost, playerId })); }
-    function clearSession() { localStorage.removeItem(SESSION_KEY); }
+    function buildInviteUrl(code) { const url = new URL(window.location.href); url.searchParams.set("room", code); return url.toString(); }
+    function copyInviteLink() { BunkerAudio.sfx.click(); const L = t(), code = room?.code || document.getElementById("roomCodeView").textContent; if (!code || code === "BNK-0000") return; copyTextSafe(buildInviteUrl(code)); notifyToast(L.copiedToast); }
 
-    function getInviteUrl(code) { const url = new URL(window.location.href); url.searchParams.set("room", code); return url.toString(); }
-    function copyInviteLink() { BunkerAudio.sfx.click(); if (!room) return; copyTextSafe(getInviteUrl(room.code)); notifyToast(t().copiedToast); }
-
-    function buildInitialRooms(modeVal = "normal") { const L = t(), isDel = isDeluxeMode(modeVal); return L.bunkerRooms.map((r) => { const meta = DELUXE_ROOM_META[r.id] || {}; return { id: r.id, code: isDel && meta.code ? meta.code : "", icon: isDel && meta.icon ? meta.icon : "", status: "ok" }; }); }
-    function getRoomDisplayInfo(roomId, modeVal = "normal") { const L = t(), found = L.bunkerRooms.find((r) => r.id === roomId) || { id: roomId, name: roomId, desc: "" }, isDel = isDeluxeMode(modeVal), meta = DELUXE_ROOM_META[roomId] || {}; return { id: found.id, name: found.name, desc: found.desc, code: isDel && meta.code ? meta.code : "", icon: isDel && meta.icon ? meta.icon : "" }; }
-
-    function makePlayer(name, isHost = false, modeVal = "normal", toneVal = "mix", profileMeta = null) {
-      const L = t(), pool = getTonePool(toneVal, L), isApoc = isApocalypseTone(toneVal), isDel = isDeluxeMode(modeVal), p = profileMeta || loadProfile();
-      let role, health, hobby, phobia, addiction, bag, polMap = {};
-      if (isApoc) { const P = APOC_PACK[currentLang] || APOC_PACK.ru; role = pick(P.goodRoles); health = pick(P.badHealth); hobby = pick(P.goodHobbies); phobia = pick(P.badPhobias); addiction = pick(P.goodAddictions); bag = pick(P.badBag); polMap = { role: "good", health: "bad", hobby: "good", phobia: "bad", addiction: "good", bag: "bad" }; }
-      else { role = pick(pool.roles); health = pick(pool.health); hobby = pick(pool.hobbies); phobia = pick(pool.phobias); addiction = pick(pool.addictions); bag = pick(pool.bag); }
-      const base = { id: uid(), profileId: p.profileId || "", name, isHost, avatarDataUrl: p.avatarDataUrl || "", activeFrame: p.activeFrame || "", xp: Number(p.xp || 0), ready: false, out: false, exitReason: "", votes: 0, roomId: "living", role, health, age: pick(L.yearsList), gender: pick(L.genders), exp: pick(L.expList), hobby, phobia, addiction, bag, polMap, fact1: pick(L.facts1), fact2: pick(L.facts2), special: pick(L.specialCards), contract: isDel ? pick(L.deluxeContracts) : "", sabotage: isDel ? pick(L.deluxeSabotages) : "", revealed: { role: false, health: false, age: false, gender: false, exp: false, hobby: false, phobia: false, addiction: false, bag: false, backstory: false, fact1: false, fact2: false, special: false, contract: false, sabotage: false } };
-      base.backstory = pick(pool.storybackstoryTemplates || pool.backstoryTemplates || L.backstoryTemplates)(base);
-      return base;
+    function makePlayer(name, isHost = false, modeVal = "normal", toneVal = "mix", profileOverride = null) {
+      const L = t(), profile = profileOverride || loadProfile(), isDel = isDeluxeMode(modeVal), isApoc = isApocalypseTone(toneVal);
+      const pName = (name || L.defaultPlayer).trim().slice(0, 32) || L.defaultPlayer;
+      const pId = profileOverride?.profileId || (isHost ? profile.profileId : generateProfileId());
+      const pAvatar = profileOverride?.avatarDataUrl ?? (isHost ? profile.avatarDataUrl : "");
+      const pFrame = profileOverride?.activeFrame ?? (isHost ? profile.activeFrame : "");
+      const pXp = Math.max(0, Number(profileOverride?.xp ?? (isHost ? profile.xp : 0)));
+      const pool = getTonePool(toneVal, L);
+      let role, health, hobby, phobia, addiction, bag;
+      const pol = {};
+      if (isApoc) {
+        const P = APOC_PACK[currentLang] || APOC_PACK.ru;
+        const slots = [
+          ["role", P.goodRoles, P.badRoles],
+          ["health", P.goodHealth, P.badHealth],
+          ["hobby", P.goodHobbies, P.badHobbies],
+          ["phobia", P.goodPhobias, P.badPhobias],
+          ["addiction", P.goodAddictions, P.badAddictions],
+          ["bag", P.goodBag, P.badBag]
+        ];
+        const goodIdx = new Set();
+        while (goodIdx.size < 3) goodIdx.add(Math.floor(Math.random() * slots.length));
+        const vals = {};
+        slots.forEach(([k, gArr, bArr], i) => {
+          const isGood = goodIdx.has(i);
+          pol[k] = isGood ? "good" : "bad";
+          vals[k] = pick(isGood ? gArr : bArr);
+        });
+        role = vals.role; health = vals.health; hobby = vals.hobby; phobia = vals.phobia; addiction = vals.addiction; bag = vals.bag;
+      } else {
+        role = pick(pool.roles || L.roles); health = pick(pool.health || L.health); hobby = pick(pool.hobbies || L.hobbies); phobia = pick(pool.phobias || L.phobias); addiction = pick(pool.addictions || L.addictions); bag = pick(pool.bag || L.bag);
+      }
+      const exp = pick(L.expList), storyTpl = pick(pool.backstoryTemplates || L.backstoryTemplates);
+      const p = {
+        id: genId(), profileId: pId, name: pName, isHost, out: false, votes: 0, roomId: "living",
+        avatarDataUrl: pAvatar, activeFrame: pFrame, xp: pXp,
+        role, health, age: pick(L.yearsList), gender: pick(L.genders), exp, hobby, phobia, addiction, bag,
+        fact1: pick(L.facts1), fact2: pick(L.facts2), special: pick(L.specialCards), pol,
+        contract: isDel ? pick(L.deluxeContracts) : "", sabotage: isDel ? pick(L.deluxeSabotages) : "",
+        revealed: { role: false, health: false, age: false, gender: false, exp: false, hobby: false, phobia: false, addiction: false, bag: false, backstory: false, fact1: false, fact2: false, special: false, contract: false, sabotage: false }
+      };
+      p.backstory = storyTpl(p);
+      return p;
     }
 
-    function normalizeRoom(raw) {
-      if (!raw || !raw.code) return null;
-      const L = t(), modeVal = (raw.mode || "NORMAL").toUpperCase(), toneVal = (raw.tone || "MIX").toUpperCase(), isApoc = isApocalypseTone(toneVal), pool = getTonePool(toneVal, L), diffYears = Number(raw.diffYears || 15);
-      const scenarios = isApoc ? APOC_PACK[currentLang].scenarios : (L.scenarios?.[toneVal.toLowerCase()] || L.scenarios.mix);
-      const scenario = raw.scenario || pick(scenarios);
-      const bunker = isDeluxeMode(modeVal) ? { ...L.deluxeBunker, autonomy: `${Math.max(5, Math.min(12, Math.round(diffYears * 0.45)))} ${L.years}` } : (raw.bunker || pick(L.bunkers));
-      const baseRooms = buildInitialRooms(modeVal), rawRooms = Array.isArray(raw.rooms) ? raw.rooms : [];
-      const rooms = baseRooms.map((br) => { const found = rawRooms.find((rr) => rr.id === br.id); return { ...br, status: ROOM_STATUS_ORDER.includes(found?.status) ? found.status : "ok" }; });
-      const players = Array.isArray(raw.players) ? raw.players.map((p) => ({ ...p, profileId: p.profileId || "", avatarDataUrl: p.avatarDataUrl || "", activeFrame: p.activeFrame || "", xp: Number(p.xp || 0), roomId: rooms.some((r) => r.id === p.roomId) ? p.roomId : "living", polMap: p.polMap || {}, contract: p.contract || (isDeluxeMode(modeVal) ? pick(L.deluxeContracts) : ""), sabotage: p.sabotage || (isDeluxeMode(modeVal) ? pick(L.deluxeSabotages) : ""), revealed: { role: false, health: false, age: false, gender: false, exp: false, hobby: false, phobia: false, addiction: false, bag: false, backstory: false, fact1: false, fact2: false, special: false, contract: false, sabotage: false, ...(p.revealed || {}) } })) : [];
-      const round = Number(raw.round || 1), roundEvent = raw.roundEvent || (pool.roundEvents?.[0] || SHARED_EVENTS[currentLang][0]);
-      return { code: raw.code, stage: raw.stage || "lobby", hostName: raw.hostName || L.defaultHost, mode: modeVal, diffYears, tone: toneVal, timeMin: Number(raw.timeMin || 10), timerSec: Number(raw.timerSec ?? Number(raw.timeMin || 10) * 60), timerRunning: Boolean(raw.timerRunning), round, roundEvent, whispers: Array.isArray(raw.whispers) ? raw.whispers : [], missions: Array.isArray(raw.missions) ? raw.missions : [], scenario, bunker, rooms, players, exiled: Array.isArray(raw.exiled) ? raw.exiled : [], lastKicked: raw.lastKicked || null, epilogue: raw.epilogue || null, logs: Array.isArray(raw.logs) ? raw.logs : [] };
+    function createRoomState(code, hostName, cfgObj) {
+      const L = t(), modeUpper = String(cfgObj.mode || "normal").toUpperCase(), toneUpper = String(cfgObj.tone || "mix").toUpperCase(), diffYears = Number(cfgObj.diff || 15), timerSec = Number(cfgObj.time || 10) * 60, isDel = isDeluxeMode(modeUpper), isApoc = isApocalypseTone(toneUpper);
+      const hostProfile = loadProfile();
+      const syncedHostProfile = { ...hostProfile, name: (hostName || hostProfile.name || L.defaultHost).trim().slice(0, 32) || L.defaultHost };
+      saveProfile(syncedHostProfile);
+      syncPublicProfileToDb(syncedHostProfile);
+      const host = makePlayer(syncedHostProfile.name, true, modeUpper, toneUpper, syncedHostProfile);
+      const bunkerMap = L.bunkerRooms.map((rm, i) => ({ id: rm.id, name: rm.name, desc: rm.desc, status: i === 2 ? "repair" : (i === 5 ? "hazard" : "ok") }));
+      const evList = isApoc ? apocPack().roundEvents : (getTonePool(toneUpper, L).roundEvents || SHARED_EVENTS[currentLang]);
+      const r = { code, stage: "lobby", mode: modeUpper, diffYears, tone: toneUpper, timerSec, timerInitialSec: timerSec, timerRunning: false, round: 1, currentEvent: pick(evList), missionsCount: 0, bunkerMap, players: [host], exiled: [], lastKicked: null, whispers: [], epilogue: null, logs: [L.logRoomCreated(host.name)] };
+      localizeRoomLanguage(r);
+      return r;
     }
-
-    function buildStoryText(r) { const L = t(), diffLabel = `${r.diffYears} ${L.years}`, rawStory = r.scenario?.storyBrief || r.scenario?.desc || ""; return rawStory.replace(/\{diff\}/g, diffLabel); }
-    function getRoundEventForRoom(r) { const L = t(), pool = getTonePool(r.tone, L), list = pool.roundEvents || SHARED_EVENTS[currentLang]; if (r.roundEvent && r.roundEvent.title && r.roundEvent.desc) return r.roundEvent; return list[(Math.max(1, r.round || 1) - 1) % list.length]; }
 
     let room = null;
     async function saveRoom(r) {
-      room = normalizeRoom(r);
-      if (!room) return;
-      if (document.getElementById("screen-lobby")?.classList.contains("active")) renderLobbyStage();
-      if (document.getElementById("screen-briefing")?.classList.contains("active")) renderBriefingScreen();
-      if (document.getElementById("screen-game")?.classList.contains("active")) renderGame();
-      if (!sb) return;
-      const { error } = await sb.from(TABLE_NAME).upsert({ code: room.code, state: room, updated_at: new Date().toISOString() }, { onConflict: "code" });
-      if (error) updateTopStatus(t().dbError); else updateTopStatus();
+      if (!r || !sb) return;
+      const targetCode = r.code;
+      const snapshot = JSON.parse(JSON.stringify(r));
+      try {
+        const { error } = await sb.from(TABLE_NAME).upsert({ code: targetCode, state: snapshot, updated_at: new Date().toISOString() }, { onConflict: "code" });
+        if (error) setTopStatus(t().dbError);
+        else if (room && room.code === targetCode) setTopStatus(t().online);
+      } catch { setTopStatus(t().dbError); }
     }
-    async function fetchRoom(code) { if (!sb) return null; const { data, error } = await sb.from(TABLE_NAME).select("state").eq("code", code).maybeSingle(); if (error || !data?.state) return null; return normalizeRoom(data.state); }
-
-    function subscribeRoom(code) { if (!sb) return; if (roomChannel) { sb.removeChannel(roomChannel); roomChannel = null; } roomChannel = sb.channel("room:" + code).on("postgres_changes", { event: "*", schema: "public", table: TABLE_NAME, filter: `code=eq.${code}` }, (payload) => { const next = normalizeRoom(payload.new?.state); if (!next) return; const prevStage = room?.stage; room = next; if (prevStage !== next.stage) { if (next.stage === "lobby") showScreen("lobby"); else if (next.stage === "briefing") { startBriefingTimer(25); showScreen("briefing"); } else if (next.stage === "game") showScreen("game"); } if (document.getElementById("screen-lobby")?.classList.contains("active")) renderLobbyStage(); if (document.getElementById("screen-briefing")?.classList.contains("active")) renderBriefingScreen(); if (document.getElementById("screen-game")?.classList.contains("active")) renderGame(); }).subscribe(); startPolling(code); }
-    function startPolling(code) { stopPolling(); pollTimer = setInterval(async () => { const fresh = await fetchRoom(code); if (!fresh) return; const prevStage = room?.stage; room = fresh; if (prevStage !== fresh.stage) { if (fresh.stage === "lobby") showScreen("lobby"); else if (fresh.stage === "briefing") { startBriefingTimer(25); showScreen("briefing"); } else if (fresh.stage === "game") showScreen("game"); } if (document.getElementById("screen-lobby")?.classList.contains("active")) renderLobbyStage(); if (document.getElementById("screen-briefing")?.classList.contains("active")) renderBriefingScreen(); if (document.getElementById("screen-game")?.classList.contains("active")) renderGame(); }, 2500); }
-    function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
-
+    async function loadRoom(code) { if (!sb) return null; try { const { data, error } = await sb.from(TABLE_NAME).select("state").eq("code", code).maybeSingle(); if (error) { setTopStatus(t().dbError); return null; } return data?.state || null; } catch { setTopStatus(t().dbError); return null; } }
+    function cleanupRealtime() { if (roomChannel && sb) { sb.removeChannel(roomChannel); roomChannel = null; } if (lobbyChannel && sb) { sb.removeChannel(lobbyChannel); lobbyChannel = null; } if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+    function syncStageFromRoom(r) { if (!r) return; if (r.stage === "lobby") { if (document.getElementById("screen-lobby").classList.contains("active")) renderLobbyStage(); else go("lobby"); } else if (r.stage === "briefing") { if (document.getElementById("screen-briefing").classList.contains("active")) renderBriefingScreen(); else openBriefingScreen(); } else if (r.stage === "game") { if (document.getElementById("screen-game").classList.contains("active")) renderGame(); else go("game"); } }
+    function subscribeRoom(code) {
+      cleanupRealtime(); if (!sb) return;
+      roomChannel = sb.channel("room:" + code).on("postgres_changes", { event: "*", schema: "public", table: TABLE_NAME, filter: `code=eq.${code}` }, (payload) => {
+        const next = payload.new?.state;
+        if (!next) return;
+        const prevRound = room?.round || 1, prevOutIds = new Set((room?.players || []).filter(p => p.out).map(p => p.id)), prevWhispers = (room?.whispers || []).length;
+        room = next;
+        const me = room.players.find(p => p.id === myPlayerId);
+        if (me) myIsHost = Boolean(me.isHost);
+        const nowOut = (room.players || []).filter(p => p.out && !prevOutIds.has(p.id));
+        if (nowOut.length) BunkerAudio.sfx.kick();
+        else if ((room.whispers || []).length > prevWhispers) BunkerAudio.sfx.whisper();
+        else if ((room.round || 1) !== prevRound) BunkerAudio.sfx.alert();
+        if (!isTypingInForm()) {
+          syncStageFromRoom(room);
+        }
+      }).subscribe();
+      pollTimer = setInterval(async () => {
+        if (!room || room.code !== code) return;
+        const fresh = await loadRoom(code);
+        if (fresh && JSON.stringify(fresh) !== JSON.stringify(room)) {
+          room = fresh;
+          if (!isTypingInForm()) {
+            syncStageFromRoom(room);
+          }
+        }
+      }, 2500);
+    }
     function joinLobbyPresence(code, name, isHost) {
+      if (!sb) return; if (lobbyChannel) { sb.removeChannel(lobbyChannel); lobbyChannel = null; }
       const p = loadProfile();
-      myName = name; myIsHost = isHost;
-      if (!sb) { lobbyMembers = [{ id: myPlayerId || uid(), profileId: p.profileId, name, isHost, ready: myReady, avatarDataUrl: p.avatarDataUrl || "", activeFrame: p.activeFrame || "", xp: Number(p.xp || 0), online: true }]; if (document.getElementById("screen-lobby")?.classList.contains("active")) renderLobbyStage(); return; }
-      if (lobbyChannel) { sb.removeChannel(lobbyChannel); lobbyChannel = null; }
-      lobbyChannel = sb.channel("lobby:" + code, { config: { presence: { key: myPlayerId || uid() } } });
-      const syncMembers = () => { const st = lobbyChannel.presenceState(), list = []; for (const [key, metas] of Object.entries(st)) { const m = metas[0] || {}; list.push({ id: key, profileId: m.profileId || "", name: m.name || t().defaultPlayer, isHost: Boolean(m.isHost), ready: Boolean(m.ready), avatarDataUrl: m.avatarDataUrl || "", activeFrame: m.activeFrame || "", xp: Number(m.xp || 0), online: true }); } lobbyMembers = list; if (document.getElementById("screen-lobby")?.classList.contains("active")) renderLobbyStage(); };
-      lobbyChannel.on("presence", { event: "sync" }, syncMembers).on("presence", { event: "join" }, syncMembers).on("presence", { event: "leave" }, syncMembers).subscribe(async (status) => { if (status === "SUBSCRIBED") await lobbyChannel.track({ profileId: p.profileId, name, isHost, ready: myReady, avatarDataUrl: p.avatarDataUrl || "", activeFrame: p.activeFrame || "", xp: Number(p.xp || 0) }); });
+      lobbyChannel = sb.channel("lobby:" + code, { config: { presence: { key: myPlayerId || genId() } } });
+      const syncPresence = () => { const st = lobbyChannel.presenceState(), list = []; for (const [key, metas] of Object.entries(st)) { const m = metas[0] || {}; list.push({ id: key, profileId: m.profileId || "", name: m.name || t().defaultPlayer, isHost: Boolean(m.isHost), ready: Boolean(m.ready), avatarDataUrl: m.avatarDataUrl || "", activeFrame: m.activeFrame || "", xp: Number(m.xp || 0) }); } lobbyMembers = list; if (room?.stage === "lobby") renderLobbyStage(); else renderLobby(); };
+      lobbyChannel.on("presence", { event: "sync" }, syncPresence).subscribe(async (status) => { if (status === "SUBSCRIBED") { await lobbyChannel.track({ name, profileId: p.profileId, isHost, ready: myReady, avatarDataUrl: p.avatarDataUrl || "", activeFrame: p.activeFrame || "", xp: p.xp || 0 }); syncPresence(); } });
     }
 
-    async function createRoom() {
-      if (isBusyAction) return;
-      setBusyState(true);
-      try {
-        BunkerAudio.sfx.reveal();
-        const L = t(), profile = loadProfile();
-        myName = (document.getElementById("hostName").value || profile.name || L.defaultHost).trim().slice(0, 32) || L.defaultHost;
-        profile.name = myName; saveProfile(profile);
-        await syncPublicProfileToDb(profile);
-        const code = makeCode(), diffYears = Number(cfg.diff), toneVal = cfg.tone.toUpperCase(), isApoc = isApocalypseTone(toneVal), pool = getTonePool(toneVal, L), scenarios = isApoc ? APOC_PACK[currentLang].scenarios : (L.scenarios?.[cfg.tone] || L.scenarios.mix), hostPlayer = makePlayer(myName, true, cfg.mode, toneVal, profile);
-        myPlayerId = hostPlayer.id; myIsHost = true; myReady = false;
-        const freshRoom = normalizeRoom({ code, stage: "lobby", hostName: myName, mode: cfg.mode.toUpperCase(), diffYears, tone: toneVal, timeMin: Number(cfg.time), timerSec: Number(cfg.time) * 60, timerRunning: false, round: 1, roundEvent: pool.roundEvents?.[0] || SHARED_EVENTS[currentLang][0], whispers: [], missions: [], scenario: pick(scenarios), bunker: isDeluxeMode(cfg.mode) ? { ...L.deluxeBunker, autonomy: `${Math.max(5, Math.min(12, Math.round(diffYears * 0.45)))} ${L.years}` } : pick(L.bunkers), rooms: buildInitialRooms(cfg.mode), players: [hostPlayer], exiled: [], lastKicked: null, epilogue: null, logs: [L.logRoomCreated(myName)] });
-        saveSession(code, myName, true, myPlayerId);
-        await saveRoom(freshRoom);
-        subscribeRoom(code); joinLobbyPresence(code, myName, true);
-        renderLobbyStage(); showScreen("lobby");
-      } finally {
-        setBusyState(false);
-      }
-    }
-
-    async function joinRoom() {
-      if (isBusyAction) return;
-      setBusyState(true);
-      try {
-        BunkerAudio.sfx.click();
-        const L = t(), code = (document.getElementById("joinCode").value || "").trim().toUpperCase();
-        if (!code) { alert(L.needCodeAlert); return; }
-        const profile = loadProfile();
-        myName = (document.getElementById("joinName").value || profile.name || L.defaultGuest).trim().slice(0, 32) || L.defaultGuest;
-        profile.name = myName; saveProfile(profile);
-        await syncPublicProfileToDb(profile);
-        const existing = await fetchRoom(code);
-        if (!existing) { alert(L.roomNotFoundAlert); return; }
-        let me = existing.players.find((p) => p.name === myName);
-        if (!me) { me = makePlayer(myName, false, existing.mode, existing.tone, profile); existing.players.push(me); }
-        else { me.profileId = profile.profileId; me.avatarDataUrl = profile.avatarDataUrl; me.activeFrame = profile.activeFrame; me.xp = profile.xp; }
-        myPlayerId = me.id; myIsHost = false; myReady = Boolean(me.ready);
-        saveSession(code, myName, false, myPlayerId);
-        await saveRoom(existing);
-        subscribeRoom(code); joinLobbyPresence(code, myName, false);
-        if (existing.stage === "game") showScreen("game");
-        else if (existing.stage === "briefing") { startBriefingTimer(25); showScreen("briefing"); }
-        else { renderLobbyStage(); showScreen("lobby"); }
-      } finally {
-        setBusyState(false);
-      }
-    }
-
-    function renderLobbyStage() { if (!room) return; const L = t(); syncDeluxeTheme(room.mode, room.tone); document.getElementById("stageRoomCodeView").textContent = room.code; document.getElementById("stageMetaView").textContent = `${room.mode} • ${room.diffYears} ${L.years} • ${room.tone} • ${room.timeMin} ${L.min}`; const delRule = document.getElementById("stageDeluxeRule"); if (delRule) { delRule.textContent = L.deluxeRuleBanner; delRule.style.display = isDeluxeMode(room.mode) ? "block" : "none"; } const apocRule = document.getElementById("stageApocRule"); if (apocRule) { apocRule.textContent = apocPack().ruleBanner; apocRule.style.display = isApocalypseTone(room.tone) ? "block" : "none"; } const liveByName = new Map(lobbyMembers.map((m) => [m.name, m])), merged = room.players.map((p) => { const live = liveByName.get(p.name); return { ...p, profileId: live?.profileId || p.profileId || "", ready: live ? Boolean(live.ready) : Boolean(p.ready), online: live ? true : true, avatarDataUrl: live?.avatarDataUrl || p.avatarDataUrl || "", activeFrame: live?.activeFrame || p.activeFrame || "", xp: Number(live?.xp ?? p.xp ?? 0) }; }); const readyCount = merged.filter((m) => m.ready).length; document.getElementById("stageReadyCounter").textContent = `${readyCount} / ${merged.length}`; document.getElementById("stageReadyBtn").textContent = myReady ? L.notReady : L.ready; document.getElementById("stageLobbyView").innerHTML = merged.map((m) => { const rk = getRankInfo(m.xp, rankLang), av = m.avatarDataUrl ? `<img class="mini-avatar ${escapeHtml(m.activeFrame || "")}" src="${escapeHtml(m.avatarDataUrl)}" alt="${escapeHtml(m.name)}" />` : ""; const pidTag = m.profileId ? `<span class="lbl" style="font-size:10px;">${escapeHtml(m.profileId)}</span>` : ""; return `<div class="vote-line"><div class="player-title">${av}<div><strong>${escapeHtml(m.name)}</strong> ${m.isHost ? "👑" : ""} ${pidTag}<div style="margin-top:3px;">${renderRankBadgeHtml(rk, rk.title, "sm")}</div></div></div><span class="${m.ready ? "badge-ok" : "badge-wait"}">${m.ready ? L.readyTag : L.onlineTag}</span></div>`; }).join(""); const startBtn = document.getElementById("startGameBtn"), addBtn = document.getElementById("stageAddBotBtn"), hint = document.getElementById("stageHostHint"); if (myIsHost) { startBtn.style.display = "block"; addBtn.style.display = "block"; startBtn.disabled = room.players.length < 2; hint.textContent = room.players.length >= 2 ? L.stageHostReadyHint : L.stageMinPlayersHint; } else { startBtn.style.display = "none"; addBtn.style.display = "none"; hint.textContent = L.stageHostWaiting; } }
-    async function startGameFromLobby() { if (!room || !myIsHost || isBusyAction) return; setBusyState(true); try { BunkerAudio.sfx.reveal(); const L = t(); room.stage = "briefing"; room.logs.unshift(L.logGameStarted(myName)); await saveRoom(room); startBriefingTimer(25); showScreen("briefing"); } finally { setBusyState(false); } }
-    function stopBriefingTimer() { if (briefTimerId) { clearInterval(briefTimerId); briefTimerId = null; } }
-    function startBriefingTimer(seconds = 25) { stopBriefingTimer(); briefSecLeft = seconds; renderBriefingTimer(); briefTimerId = setInterval(() => { briefSecLeft -= 1; if (briefSecLeft <= 0) { stopBriefingTimer(); if (myIsHost) proceedFromBriefing(); else showScreen("game"); return; } if (briefSecLeft <= 5) BunkerAudio.sfx.tick(true); renderBriefingTimer(); }, 1000); }
-    function renderBriefingTimer() { const el = document.getElementById("briefTimerView"); if (el) el.textContent = fmtTime(briefSecLeft); }
-    function renderBriefingScreen() { if (!room) return; const L = t(); syncDeluxeTheme(room.mode, room.tone); document.getElementById("briefRoomCodeView").textContent = room.code; document.getElementById("briefingTitle").textContent = room.scenario?.title || L.accessTitle; document.getElementById("briefDurationBadge").textContent = L.briefDuration(`${room.diffYears} ${L.years}`); document.getElementById("briefStoryText").textContent = buildStoryText(room); document.getElementById("briefDetailsGrid").innerHTML = `<div class="dossier-box"><span class="lbl">${escapeHtml(L.apocCause)}</span><p>${escapeHtml(room.scenario?.cause || "—")}</p></div><div class="dossier-box"><span class="lbl">${escapeHtml(L.apocOutside)}</span><p>${escapeHtml(room.scenario?.outside || "—")}</p></div><div class="dossier-box"><span class="lbl">${escapeHtml(L.apocThreat)}</span><p>${escapeHtml(room.scenario?.threat || "—")}</p></div>`; document.getElementById("briefHostHint").textContent = myIsHost ? L.briefHostHint : L.briefGuestHint; renderBriefingTimer(); }
-    async function proceedFromBriefing() { if (!room || isBusyAction) return; setBusyState(true); try { stopBriefingTimer(); BunkerAudio.sfx.reveal(); if (myIsHost && room.stage !== "game") { room.stage = "game"; await saveRoom(room); } showScreen("game"); } finally { setBusyState(false); } }
-    function openBriefingScreen() { if (!room) return; BunkerAudio.sfx.click(); renderBriefingScreen(); showScreen("briefing"); }
-    async function returnRoomToLobby() { if (!room || !myIsHost) return; BunkerAudio.sfx.click(); room.stage = "lobby"; await saveRoom(room); renderLobbyStage(); showScreen("lobby"); }
-
-    function toggleMapClickMode() { BunkerAudio.sfx.click(); const L = t(); mapClickMode = mapClickMode === "move" ? "status" : "move"; document.getElementById("cycleStatusModeBtn").textContent = mapClickMode === "status" ? L.modeStatus : L.modeMove; }
-    async function handleRoomTileClick(roomId) { if (!room) return; const L = t(), targetRoom = getRoomDisplayInfo(roomId, room.mode); if (mapClickMode === "status") { const cur = room.rooms.find((r) => r.id === roomId); if (!cur) return; cur.status = ROOM_STATUS_ORDER[(ROOM_STATUS_ORDER.indexOf(cur.status) + 1) % ROOM_STATUS_ORDER.length]; BunkerAudio.sfx.alert(); recordAchStat("statusEdits", 1); room.logs.unshift(L.logRoomStatus(targetRoom.name, L.statusLabel[cur.status])); await saveRoom(room); return; } const selId = document.getElementById("mapPlayerSelect")?.value || myPlayerId, p = room.players.find((x) => x.id === selId && !x.out); if (!p) return; p.roomId = roomId; BunkerAudio.sfx.move(); recordAchStat("moves", 1); room.logs.unshift(L.logMove(p.name, targetRoom.name)); await saveRoom(room); }
-
-    async function rerollRoundEvent() { if (!room) return; BunkerAudio.sfx.alert(); const L = t(), pool = getTonePool(room.tone, L), list = pool.roundEvents || SHARED_EVENTS[currentLang], curTitle = room.roundEvent?.title, candidates = list.filter((e) => e.title !== curTitle), nextEv = pick(candidates.length ? candidates : list); room.roundEvent = { title: nextEv.title, desc: nextEv.desc }; room.logs.unshift(L.logEventChanged(room.round, nextEv.title)); await saveRoom(room); }
-    async function sendPlayerOnMission() { if (!room) return; const L = t(), selId = document.getElementById("missionPlayerSelect")?.value, p = room.players.find((x) => x.id === selId && !x.out), statusEl = document.getElementById("missionStatusMsg"); if (!p) { if (statusEl) statusEl.textContent = L.missionNoPlayer; return; } const ev = getRoundEventForRoom(room), success = Math.random() >= (isDeluxeMode(room.mode) ? 0.35 : 0.22); room.missions = Array.isArray(room.missions) ? room.missions : []; room.missions.push({ round: room.round, playerId: p.id, playerName: p.name, eventTitle: ev.title, success }); if (success) { BunkerAudio.sfx.reveal(); room.logs.unshift(L.missionDone(room.round, p.name, ev.title, true)); if (statusEl) statusEl.textContent = L.missionDone(room.round, p.name, ev.title, true); } else { BunkerAudio.sfx.kick(); p.out = true; p.exitReason = L.missionDone(room.round, p.name, ev.title, false); room.exiled.unshift({ id: p.id, name: p.name, role: p.role, round: room.round, reason: p.exitReason, signal: "" }); room.logs.unshift(L.missionDone(room.round, p.name, ev.title, false)); if (statusEl) statusEl.textContent = L.missionDone(room.round, p.name, ev.title, false); } await saveRoom(room); }
-
-    function getWhisperPeers() { if (!room) return []; return room.players.filter((p) => p.id !== myPlayerId); }
-    function ensureWhisperPeer() { const peers = getWhisperPeers(); if (!peers.length) { selectedWhisperPeerId = ""; return ""; } if (!peers.some((p) => p.id === selectedWhisperPeerId)) selectedWhisperPeerId = peers[0].id; return selectedWhisperPeerId; }
-    function onWhisperPeerChange() { BunkerAudio.sfx.click(); const sel = document.getElementById("whisperPeerSelect"); if (!sel) return; selectedWhisperPeerId = sel.value; document.getElementById("whisperStatusMsg").textContent = ""; renderWhisperPanel(); }
-    function getRoundWhisperCount(peerId) { if (!room || !myPlayerId || !peerId) return 0; return (room.whispers || []).filter((m) => m.round === room.round && m.fromId === myPlayerId && m.toId === peerId).length; }
-    function renderWhisperPanel() { if (!room) return; const L = t(), peers = getWhisperPeers(), sel = document.getElementById("whisperPeerSelect"), thread = document.getElementById("whisperThreadView"), quotaBadge = document.getElementById("whisperQuotaBadge"), input = document.getElementById("whisperInput"), sendBtn = document.getElementById("whisperSendBtn"), statusEl = document.getElementById("whisperStatusMsg"); if (!peers.length) { sel.innerHTML = `<option value="">${escapeHtml(L.whisperNoPeer)}</option>`; quotaBadge.textContent = L.whisperQuota(0, getWhisperLimit(room.mode), room.round); quotaBadge.classList.add("empty"); thread.innerHTML = `<div class="lbl">${escapeHtml(L.whisperNoPeer)}</div>`; input.disabled = true; sendBtn.disabled = true; return; } const peerId = ensureWhisperPeer(); sel.innerHTML = peers.map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === peerId ? "selected" : ""}>${escapeHtml(p.name)}${p.out ? ` (${escapeHtml(L.outTag)})` : ""}</option>`).join(""); const me = room.players.find((p) => p.id === myPlayerId), maxPerRound = getWhisperLimit(room.mode), used = getRoundWhisperCount(peerId), left = Math.max(0, maxPerRound - used); quotaBadge.textContent = L.whisperQuota(left, maxPerRound, room.round); quotaBadge.classList.toggle("empty", left <= 0); const msgs = (room.whispers || []).filter((m) => (m.fromId === myPlayerId && m.toId === peerId) || (m.fromId === peerId && m.toId === myPlayerId)); thread.innerHTML = msgs.length ? msgs.map((m) => { const isMine = m.fromId === myPlayerId; return `<div class="whisper-msg ${isMine ? "mine" : ""}"><div class="whisper-meta"><span>${isMine ? escapeHtml(L.whisperYou) : escapeHtml(m.fromName)}</span><span>${escapeHtml(L.whisperRoundTag(m.round))}</span></div><div>${escapeHtml(m.text)}</div></div>`; }).join("") : `<div class="lbl">${escapeHtml(L.whisperEmpty)}</div>`; thread.scrollTop = thread.scrollHeight; const isBlocked = Boolean(me?.out) || left <= 0; input.disabled = isBlocked; sendBtn.disabled = isBlocked; if (me?.out) statusEl.textContent = L.whisperExiledReadOnly; else if (left <= 0) statusEl.textContent = L.whisperLimitReached(maxPerRound); }
-    async function sendWhisper() { if (!room || !myPlayerId) return; const L = t(), me = room.players.find((p) => p.id === myPlayerId), peerId = ensureWhisperPeer(), input = document.getElementById("whisperInput"), statusEl = document.getElementById("whisperStatusMsg"), text = (input.value || "").trim(); if (!peerId || !text) return; if (me?.out) { statusEl.textContent = L.whisperExiledReadOnly; return; } const maxPerRound = getWhisperLimit(room.mode); if (getRoundWhisperCount(peerId) >= maxPerRound) { statusEl.textContent = L.whisperLimitReached(maxPerRound); return; } room.whispers.push({ id: "w_" + Math.random().toString(36).slice(2, 9), round: room.round, fromId: myPlayerId, fromName: me?.name || myName, toId: peerId, text, ts: Date.now() }); BunkerAudio.sfx.whisper(); recordAchStat("whispers", 1); input.value = ""; statusEl.textContent = ""; await saveRoom(room); }
-
-    function computeEpilogue(r, forceNewSeed = false) { const L = t(), active = r.players.filter((p) => !p.out), total = Math.max(1, r.players.length), ratio = active.length / total, missions = Array.isArray(r.missions) ? r.missions : [], missionBonus = Math.min(18, missions.filter((m) => m.success).length * 6), yearPenalty = Math.round((r.diffYears / 50) * 28), deluxeMod = isDeluxeMode(r.mode) ? -6 : 0, salt = forceNewSeed ? Math.floor(Math.random() * 15) - 7 : 0, score = Math.max(5, Math.min(99, Math.round(ratio * 78 + missionBonus - yearPenalty + deluxeMod + salt))); let verdictKey = "fragile"; if (active.length === 0 || score < 30) verdictKey = "doom"; else if (score < 55) verdictKey = "fragile"; else if (score < 80) verdictKey = "return"; else verdictKey = "era"; const v = L.epilogueVerdicts[verdictKey]; return { verdictKey, score, years: r.diffYears, activeCount: active.length, totalCount: r.players.length, missionsCount: missions.length, title: v.title, summary: v.summary.replace(/\{years\}/g, String(r.diffYears)), chapters: L.epilogueChapters(r.diffYears, active.map((p) => p.name), r.exiled.map((e) => e.name), verdictKey, missions.map((m) => m.playerName)) }; }
-    function renderEpilogue() { const card = document.getElementById("epilogueCard"); if (!room?.epilogue) { card.style.display = "none"; return; } const L = t(), ep = room.epilogue; card.style.display = "block"; document.getElementById("t_epilogue_title").textContent = L.epilogueTitle; document.getElementById("rerollEpilogueBtn").textContent = L.rerollEpilogue; document.getElementById("clearEpilogueBtn").textContent = L.clearEpilogue; const badge = document.getElementById("epilogueScoreBadge"); badge.textContent = `${ep.score}%`; badge.classList.toggle("doom", ep.verdictKey === "doom"); document.getElementById("epilogueMeta").textContent = L.epilogueMeta(ep.activeCount, ep.totalCount, ep.years, ep.missionsCount || 0); const xpBox = document.getElementById("epilogueXpBox"); if (ep.xpReward && myPlayerId) { const xr = ep.xpReward; xpBox.style.display = "block"; xpBox.classList.toggle("loss", xr.delta < 0); xpBox.textContent = xr.out ? L.xpExiled(xr.delta, xr.level, xr.xp, xr.alreadyClaimed) : (xr.verdictKey === "doom" ? L.xpDoom(xr.delta, xr.level, xr.xp, xr.alreadyClaimed) : L.xpSurvived(xr.delta, xr.level, xr.xp, xr.alreadyClaimed)); } else xpBox.style.display = "none"; document.getElementById("epilogueVerdictTitle").textContent = ep.title; document.getElementById("epilogueSummary").textContent = ep.summary; document.getElementById("epilogueChaptersView").innerHTML = (ep.chapters || []).map((ch) => `<div class="epilogue-ch"><strong>${escapeHtml(ch.head)}</strong><div>${escapeHtml(ch.text)}</div></div>`).join(""); }
-    async function finishAndComputeEpilogue(forceNew = false) { if (!room) return; const L = t(), ep = computeEpilogue(room, forceNew); ep.xpReward = applyEpilogueXp(room, ep); room.epilogue = ep; BunkerAudio.sfx.epilogue(ep.verdictKey === "doom"); room.logs.unshift(L.logEpilogue(room.diffYears, ep.score)); await saveRoom(room); }
-    async function clearEpilogue() { if (!room) return; BunkerAudio.sfx.click(); room.epilogue = null; await saveRoom(room); }
-
-    function renderGame() {
+    function renderLobbyStage() {
       if (!room) return;
       const L = t(), isDel = isDeluxeMode(room.mode), isApoc = isApocalypseTone(room.tone);
       syncDeluxeTheme(room.mode, room.tone);
-      document.getElementById("roomCodeView").textContent = room.code;
-      document.getElementById("copyInviteBtn").textContent = L.copyLink;
-      document.getElementById("openBriefingBtn").textContent = L.openBriefingBtn;
-      const backLobbyBtn = document.getElementById("backToLobbyBtn");
-      if (backLobbyBtn) { backLobbyBtn.textContent = L.backToLobbyBtn; backLobbyBtn.style.display = myIsHost ? "inline-block" : "none"; }
-      document.getElementById("finishGameBtn").textContent = L.finishGameBtn;
-      document.getElementById("rerollEventBtn").textContent = L.rerollEvent;
-      document.getElementById("sendMissionBtn").textContent = L.sendMissionBtn;
-      const evCard = document.getElementById("roundEventCard");
-      evCard.classList.toggle("deluxe-event-card", isDel);
-      evCard.classList.toggle("apoc-card", !isDel && isApoc);
-      const ev = getRoundEventForRoom(room);
-      document.getElementById("roundBadge").textContent = L.roundBadge(room.round, isDel);
-      document.getElementById("roundEventTitle").textContent = ev.title;
-      document.getElementById("roundEventDesc").textContent = ev.desc;
-      const activePlayers = room.players.filter((p) => !p.out);
-      document.getElementById("missionPlayerSelect").innerHTML = activePlayers.length ? activePlayers.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join("") : `<option value="">${escapeHtml(L.missionNoPlayer)}</option>`;
-      renderWhisperPanel();
-      document.getElementById("t_map_title").textContent = L.mapTitle; document.getElementById("t_map_hint").textContent = L.mapHint; document.getElementById("t_leg_ok").textContent = L.legOk; document.getElementById("t_leg_repair").textContent = L.legRepair; document.getElementById("t_leg_hazard").textContent = L.legHazard; document.getElementById("cycleStatusModeBtn").textContent = mapClickMode === "status" ? L.modeStatus : L.modeMove;
-      const mapSel = document.getElementById("mapPlayerSelect"), prevMapSel = mapSel.value;
-      mapSel.innerHTML = activePlayers.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join("");
-      if (prevMapSel && activePlayers.some((p) => p.id === prevMapSel)) mapSel.value = prevMapSel;
-      else if (activePlayers.some((p) => p.id === myPlayerId)) mapSel.value = myPlayerId;
-      document.getElementById("bunkerMapView").innerHTML = room.rooms.map((rm) => { const info = getRoomDisplayInfo(rm.id, room.mode), occ = room.players.filter((p) => !p.out && p.roomId === rm.id); return `<div class="room-tile st-${escapeHtml(rm.status)}" onclick="handleRoomTileClick('${escapeHtml(rm.id)}')"><div class="room-top"><span class="room-code-mini">${escapeHtml(info.code || "SEC")}</span><span class="st-pill">${escapeHtml(L.statusLabel[rm.status])}</span></div>${info.icon ? `<div class="room-proto-icon">${escapeHtml(info.icon)}</div>` : ""}<div class="room-name">${escapeHtml(info.name)}</div><div class="room-desc">${escapeHtml(info.desc)}</div><div class="room-occupants">${occ.map((p) => `<span class="occ-tag">${escapeHtml(p.name)}</span>`).join("")}</div></div>`; }).join("");
-      document.getElementById("metaView").textContent = `${room.mode} • ${room.diffYears} ${L.years} • ${room.tone} • ${L.roundBadge(room.round, isDel)}`;
-      document.getElementById("catTitle").textContent = room.scenario?.title || "";
-      document.getElementById("catDesc").textContent = room.scenario?.desc || "";
-      document.getElementById("apocalypseDetailsView").innerHTML = `<div class="dossier-box"><span class="lbl">${escapeHtml(L.apocCause)}</span><p>${escapeHtml(room.scenario?.cause || "—")}</p></div><div class="dossier-box"><span class="lbl">${escapeHtml(L.apocOutside)}</span><p>${escapeHtml(room.scenario?.outside || "—")}</p></div><div class="dossier-box"><span class="lbl">${escapeHtml(L.apocThreat)}</span><p>${escapeHtml(room.scenario?.threat || "—")}</p></div>`;
-      document.getElementById("t_bunker_dossier").textContent = L.bunkerDossier;
-      document.getElementById("bunkerTitle").textContent = room.bunker?.name || "";
-      document.getElementById("bunkerSummary").textContent = room.bunker?.summary || "";
-      document.getElementById("bunkerMetaView").innerHTML = `<div class="dossier-box"><span class="lbl">${escapeHtml(L.bunkerCap)}</span><p>${escapeHtml(room.bunker?.capacity || "—")}</p></div><div class="dossier-box"><span class="lbl">${escapeHtml(L.bunkerAuto)}</span><p>${escapeHtml(room.bunker?.autonomy || "—")}</p></div>`;
-      document.getElementById("bunkerDetailsView").innerHTML = `<div class="dossier-box"><span class="lbl">${escapeHtml(L.bunkerRule)}</span><p>${escapeHtml(room.bunker?.rule || "—")}</p></div>`;
-      document.getElementById("t_lobby_title").textContent = L.lobbyTitle;
-      document.getElementById("readyBtn").textContent = myReady ? L.notReady : L.ready;
-      document.getElementById("lobbyView").innerHTML = room.players.length ? room.players.map((p) => { const rk = getRankInfo(p.xp, rankLang); return `<div class="vote-line"><div><strong>${escapeHtml(p.name)}</strong> ${p.isHost ? "👑" : ""} <span style="margin-left:6px;">${renderRankBadgeHtml(rk, rk.title, "sm")}</span></div><span class="${p.out ? "badge-out" : (p.ready ? "badge-ok" : "badge-wait")}">${p.out ? L.outTag : (p.ready ? L.readyTag : L.onlineTag)}</span></div>`; }).join("") : `<div class="lbl">${escapeHtml(L.waitingPlayers)}</div>`;
-      document.getElementById("t_timer_lbl").textContent = L.timerLbl;
-      document.getElementById("timerView").textContent = fmtTime(room.timerSec);
-      document.getElementById("timerToggleBtn").textContent = room.timerRunning ? L.pause : L.start;
-      document.getElementById("timerResetBtn").textContent = L.reset;
-      document.getElementById("t_cards_title").textContent = L.cardsTitle;
-      document.getElementById("addPlayerBtn").textContent = L.addPlayer;
-      document.getElementById("t_cards_hint").textContent = L.cardsHint;
-      const keys = ["role", "health", "age", "gender", "exp", "hobby", "phobia", "addiction", "bag", "backstory"];
-      if (room.mode === "PRO" || isDel) keys.push("fact1", "fact2", "special");
-      if (isDel) keys.push("contract", "sabotage");
-      document.getElementById("cardsView").innerHTML = room.players.map((p) => {
-        const isMine = p.id === myPlayerId, rk = getRankInfo(p.xp, rankLang), avHtml = p.avatarDataUrl ? `<img class="mini-avatar ${escapeHtml(p.activeFrame || "")}" src="${escapeHtml(p.avatarDataUrl)}" alt="${escapeHtml(p.name)}" />` : "";
-        const rows = keys.map((k) => { const isOpen = Boolean(p.revealed[k]), canSee = isMine || isOpen, val = canSee ? (p[k] || "—") : L.traitMaskedValue, pol = (isApoc && canSee) ? p.polMap?.[k] : "", polBadge = pol === "good" ? `<span class="pol-badge pol-good">${escapeHtml(apocPack().polGood)}</span>` : (pol === "bad" ? `<span class="pol-badge pol-bad">${escapeHtml(apocPack().polBad)}</span>` : ""), visBadge = isMine ? `<span class="trait-vis-badge ${isOpen ? "open" : "secret"}">${isOpen ? escapeHtml(L.traitOpenBadge) : escapeHtml(L.traitSecretBadge)}</span>` : ""; return `<div class="trait-row ${k === "backstory" ? "story" : ""} ${!isMine ? "readonly-trait" : ""} ${!canSee ? "masked-other" : ""}" ${isMine ? `onclick="toggleReveal('${escapeHtml(p.id)}','${escapeHtml(k)}')"` : ""}><div class="trait-main"><span class="lbl">${escapeHtml(L.traitLabels[k] || k)}</span><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${polBadge}${visBadge}</div></div><span class="val">${escapeHtml(val)}</span></div>`; }).join("");
-        return `<div class="player-box ${isMine ? "mine-box" : ""} ${p.out ? "out-box" : ""}"><div class="player-head"><div class="player-title">${avHtml}<strong>${escapeHtml(p.name)}</strong> ${p.isHost ? "👑" : ""} ${renderRankBadgeHtml(rk, rk.title, "sm")}</div><div class="player-head-meta"><span class="${isMine ? "mine-tag" : "readonly-tag"}">${isMine ? escapeHtml(L.myCardTag) : escapeHtml(L.readOnlyTag)}</span><span class="${p.out ? "badge-out" : "badge-ok"}">${p.out ? escapeHtml(L.outTag) : escapeHtml(L.onlineTag)}</span></div></div>${rows}${p.out ? `<div class="exit-note"><div><strong>${escapeHtml(L.outTag)}</strong><span>${escapeHtml(p.exitReason || "")}</span></div><button class="mini-btn signal" onclick="sendExitSignal('${escapeHtml(p.id)}')">📡 ${escapeHtml(L.signalBtn)}</button></div>` : ""}</div>`;
-      }).join("");
-      document.getElementById("t_exiled_title").textContent = L.exiledTitle;
-      document.getElementById("exiledView").innerHTML = room.exiled.length ? room.exiled.map((e) => `<div class="log-item"><strong>${escapeHtml(e.name)}</strong> • ${escapeHtml(e.role)}<br><span class="lbl">${escapeHtml(e.reason || "")}</span>${e.signal ? `<div class="lbl" style="color:var(--amber);margin-top:4px;">📡 ${escapeHtml(e.signal)}</div>` : ""}</div>`).join("") : `<div class="lbl">${escapeHtml(L.noExiled)}</div>`;
-      document.getElementById("t_vote_title").textContent = L.voteTitle;
-      document.getElementById("voteView").innerHTML = activePlayers.map((p) => `<div class="vote-line"><div><strong>${escapeHtml(p.name)}</strong> <span class="lbl">(${p.votes} ${L.voteTitle.toLowerCase()})</span></div><button class="mini-btn ok" onclick="addVote('${escapeHtml(p.id)}')">+1</button></div>`).join("");
-      document.getElementById("kickBtn").textContent = L.kickBtn;
-      const undoBtn = document.getElementById("undoKickBtn"); undoBtn.textContent = L.undoKick; undoBtn.style.display = room.lastKicked ? "block" : "none";
-      renderEpilogue();
-      document.getElementById("t_log_title").textContent = L.logTitle;
-      document.getElementById("logView").innerHTML = room.logs.length ? room.logs.slice(0, 20).map((x) => `<div class="log-item">${escapeHtml(x)}</div>`).join("") : `<div class="lbl">${escapeHtml(L.emptyLog)}</div>`;
+      document.getElementById("stageRoomCodeView").textContent = room.code;
+      document.getElementById("stageMetaView").textContent = `${room.mode} • ${room.diffYears} ${L.years} • ${room.tone}`;
+      const delRule = document.getElementById("stageDeluxeRule"); if (delRule) delRule.style.display = isDel ? "block" : "none";
+      const apocRule = document.getElementById("stageApocRule"); if (apocRule) { apocRule.textContent = apocPack().ruleBanner; apocRule.style.display = isApoc ? "block" : "none"; }
+      const byId = new Map();
+      (room.players || []).forEach(p => byId.set(p.id, { id: p.id, profileId: p.profileId || "", name: p.name, isHost: Boolean(p.isHost), ready: false, online: false, avatarDataUrl: p.avatarDataUrl || "", activeFrame: p.activeFrame || "", xp: Number(p.xp || 0) }));
+      lobbyMembers.forEach(m => { const prev = byId.get(m.id) || { id: m.id, profileId: m.profileId || "", name: m.name, isHost: false, ready: false, avatarDataUrl: "", activeFrame: "", xp: 0 }; byId.set(m.id, { ...prev, ...m, online: true }); });
+      const list = Array.from(byId.values());
+      const readyCount = list.filter(m => m.ready || m.isHost).length;
+      document.getElementById("stageReadyCounter").textContent = `${readyCount} / ${list.length}`;
+      const rBtn = document.getElementById("stageReadyBtn"); if (rBtn) { rBtn.textContent = myReady ? L.ready : L.notReady; rBtn.className = myReady ? "pill-btn lang-btn" : "pill-btn"; }
+      document.getElementById("stageLobbyView").innerHTML = list.length ? list.map(m => { const rk = getRankInfo(m.xp || 0, rankLang); const av = m.avatarDataUrl ? `<img class="mini-avatar ${escapeHtml(m.activeFrame || "")}" src="${escapeHtml(m.avatarDataUrl)}" alt="" />` : ""; const idTag = m.profileId ? `<span class="lbl" style="color:var(--green);">${escapeHtml(m.profileId)}</span>` : ""; return `<div class="vote-line"><div class="player-title">${av}<strong>${escapeHtml(m.name)}</strong>${m.isHost ? '<span class="badge-ok">HOST</span>' : ""}${idTag}${renderRankBadgeHtml(rk, rk.title, "sm")}</div><span class="${m.ready || m.isHost ? "badge-ok" : "badge-wait"}">${m.ready || m.isHost ? L.readyTag : (m.online ? L.onlineTag : L.offlineTag)}</span></div>`; }).join("") : `<div class="lbl">${escapeHtml(L.waitingPlayers)}</div>`;
+      const addBtn = document.getElementById("stageAddBotBtn"); if (addBtn) addBtn.style.display = myIsHost ? "block" : "none";
+      const startBtn = document.getElementById("startGameBtn"), hint = document.getElementById("stageHostHint");
+      if (startBtn) { startBtn.style.display = myIsHost ? "block" : "none"; startBtn.textContent = L.startGameBtn; startBtn.disabled = list.length < 2; }
+      if (hint) hint.textContent = myIsHost ? (list.length < 2 ? L.stageMinPlayersHint : L.stageHostReadyHint) : L.stageHostWaiting;
     }
 
-    async function toggleReady() { if (!room) return; BunkerAudio.sfx.click(); myReady = !myReady; const me = room.players.find((p) => p.id === myPlayerId); if (me) me.ready = myReady; if (lobbyChannel) { const p = loadProfile(); await lobbyChannel.track({ profileId: p.profileId, name: myName, isHost: myIsHost, ready: myReady, avatarDataUrl: p.avatarDataUrl || "", activeFrame: p.activeFrame || "", xp: Number(p.xp || 0) }); } await saveRoom(room); }
-    async function addLocalPlayer() { if (!room) return; BunkerAudio.sfx.click(); const L = t(), p = makePlayer(`${L.defaultPlayer} ${room.players.length + 1}`, false, room.mode, room.tone); room.players.push(p); await saveRoom(room); }
-    async function toggleReveal(playerId, key) { if (!room || playerId !== myPlayerId) return; const p = room.players.find((x) => x.id === playerId); if (!p) return; p.revealed[key] = !p.revealed[key]; BunkerAudio.sfx.reveal(); recordAchStat("reveals", 1); room.logs.unshift(t().logReveal(room.round, p.name, t().traitLabels[key] || key)); await saveRoom(room); }
-    async function addVote(playerId) { if (!room) return; const p = room.players.find((x) => x.id === playerId); if (!p || p.out) return; p.votes += 1; BunkerAudio.sfx.click(); recordAchStat("votesCast", 1); await saveRoom(room); }
-    async function kickLeader() { if (!room) return; const L = t(), msgEl = document.getElementById("kickMsg"), active = room.players.filter((p) => !p.out); if (!active.length) return; const maxV = Math.max(...active.map((p) => p.votes)); if (maxV <= 0) { msgEl.textContent = L.needVotes; return; } const leaders = active.filter((p) => p.votes === maxV); if (leaders.length > 1) { msgEl.textContent = L.tieMsg; return; } const target = leaders[0], hasRevealedAny = Object.values(target.revealed || {}).some(Boolean), fateNote = isApocalypseTone(room.tone) && !hasRevealedAny ? apocPack().blindKickNote : pick(getTonePool(room.tone, L).exitEvents); target.out = true; target.exitReason = fateNote; room.lastKicked = { id: target.id, name: target.name, round: room.round, reason: fateNote }; room.exiled.unshift({ id: target.id, name: target.name, role: target.role, round: room.round, reason: fateNote, signal: "" }); room.players.forEach((p) => (p.votes = 0)); room.round += 1; const pool = getTonePool(room.tone, L), evList = pool.roundEvents || SHARED_EVENTS[currentLang]; room.roundEvent = pick(evList); BunkerAudio.sfx.kick(); recordAchStat("kicks", 1); room.logs.unshift(isApocalypseTone(room.tone) && !hasRevealedAny ? apocPack().logBlindKick(room.round - 1, target.name) : L.logKicked(room.round - 1, target.name, fateNote)); msgEl.textContent = L.kickedMsg(target.name); await saveRoom(room); }
-    async function undoLastKick() { if (!room || !room.lastKicked) return; const L = t(), lk = room.lastKicked, p = room.players.find((x) => x.id === lk.id); if (p) { p.out = false; p.exitReason = ""; } room.exiled = room.exiled.filter((e) => !(e.id === lk.id && e.round === lk.round)); room.round = Math.max(1, lk.round); room.lastKicked = null; BunkerAudio.sfx.move(); room.logs.unshift(L.logUndo(lk.name)); await saveRoom(room); }
-    async function sendExitSignal(playerId) { if (!room) return; const L = t(), sig = pick(getTonePool(room.tone, L).radioSignals), ex = room.exiled.find((e) => e.id === playerId); if (ex) ex.signal = sig; BunkerAudio.sfx.whisper(); recordAchStat("signals", 1); room.logs.unshift(L.logSignal(ex?.name || L.defaultPlayer, sig)); notifyToast(L.signalSent); await saveRoom(room); }
+    function stopBriefTimer() { if (briefTimerId) { clearInterval(briefTimerId); briefTimerId = null; } }
+    function formatSec(sec) { const s = Math.max(0, Number(sec || 0)); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
+    function renderBriefingScreen() {
+      if (!room) return;
+      const L = t(), det = room.apocalypseDetails || {};
+      syncDeluxeTheme(room.mode, room.tone);
+      document.getElementById("briefRoomCodeView").textContent = room.code;
+      document.getElementById("briefingTitle").textContent = room.catTitle || L.apocTitle;
+      document.getElementById("briefDurationBadge").textContent = L.briefDuration(`${room.diffYears} ${L.years}`);
+      document.getElementById("briefStoryText").textContent = det.storyBrief || room.catDesc || "";
+      document.getElementById("briefDetailsGrid").innerHTML = `<div class="dossier-box"><span class="lbl">${escapeHtml(L.storyProtocolLbl)}</span><p>${escapeHtml(room.mode)} • ${escapeHtml(room.tone)}</p></div><div class="dossier-box"><span class="lbl">${escapeHtml(L.apocCause)}</span><p>${escapeHtml(det.cause || "—")}</p></div><div class="dossier-box"><span class="lbl">${escapeHtml(L.apocOutside)}</span><p>${escapeHtml(det.outside || "—")}</p></div><div class="dossier-box"><span class="lbl">${escapeHtml(L.apocThreat)}</span><p>${escapeHtml(det.threat || "—")}</p></div>`;
+      document.getElementById("briefTimerView").textContent = formatSec(briefSecLeft);
+      const enterBtn = document.getElementById("enterBunkerBtn"), hint = document.getElementById("briefHostHint");
+      if (enterBtn) { enterBtn.textContent = L.enterBunkerBtn; enterBtn.style.display = myIsHost ? "block" : "none"; }
+      if (hint) hint.textContent = myIsHost ? L.briefHostHint : L.briefGuestHint;
+    }
+    function openBriefingScreen() { stopBriefTimer(); briefSecLeft = 25; go("briefing"); briefTimerId = setInterval(() => { briefSecLeft = Math.max(0, briefSecLeft - 1); const el = document.getElementById("briefTimerView"); if (el) el.textContent = formatSec(briefSecLeft); if (briefSecLeft <= 0) { stopBriefTimer(); if (myIsHost) proceedFromBriefing(); } else if (briefSecLeft <= 5) BunkerAudio.sfx.tick(true); }, 1000); }
+    async function proceedFromBriefing() { if (!room || !myIsHost) return; stopBriefTimer(); BunkerAudio.sfx.move(); room.stage = "game"; room.logs.unshift(`${t().defaultHost}: ${room.code}`); await saveRoom(room); go("game"); }
 
-    async function toggleTimer() { if (!room) return; BunkerAudio.sfx.click(); room.timerRunning = !room.timerRunning; await saveRoom(room); }
-    async function resetRoomTimer() { if (!room) return; BunkerAudio.sfx.click(); room.timerRunning = false; room.timerSec = room.timeMin * 60; await saveRoom(room); }
-    setInterval(async () => { if (!room || !room.timerRunning) return; if (room.timerSec > 0) { room.timerSec -= 1; if (room.timerSec <= 10) BunkerAudio.sfx.tick(true); document.getElementById("timerView").textContent = fmtTime(room.timerSec); if (room.timerSec % 5 === 0) await saveRoom(room); } else { room.timerRunning = false; BunkerAudio.sfx.alert(); await saveRoom(room); } }, 1000);
+    async function createRoom() {
+      if (isBusyAction) return; isBusyAction = true; BunkerAudio.sfx.click();
+      const btn = document.getElementById("t_create_submit"); if (btn) btn.disabled = true;
+      try {
+        const L = t(), profile = loadProfile(), hostName = (document.getElementById("hostName").value || profile.name || L.defaultHost).trim().slice(0, 32) || L.defaultHost;
+        myName = hostName; myIsHost = true; myReady = true;
+        const code = genCode(); room = createRoomState(code, hostName, cfg); myPlayerId = room.players[0].id;
+        saveSession(code, hostName, true, myPlayerId);
+        await saveRoom(room); subscribeRoom(code); joinLobbyPresence(code, hostName, true); go("lobby");
+      } finally { isBusyAction = false; if (btn) btn.disabled = false; }
+    }
 
-    function leaveToLanding() { BunkerAudio.sfx.click(); stopPolling(); stopBriefingTimer(); if (roomChannel && sb) { sb.removeChannel(roomChannel); roomChannel = null; } if (lobbyChannel && sb) { sb.removeChannel(lobbyChannel); lobbyChannel = null; } room = null; myReady = false; lobbyMembers = []; clearSession(); syncDeluxeTheme("normal", "mix"); updateTopStatus(); go("landing"); }
-
-    (async function init() {
-      syncDevUrlFlag();
-      BunkerAudio.loadEnabled();
-      BunkerAudio.installUnlockListeners();
-      setupInlineManifest();
-      const p = loadProfile();
-      myName = p.name;
-      document.getElementById("hostName").value = p.name;
-      document.getElementById("joinName").value = p.name;
-      applyTranslations();
-      updateTopStatus();
-      syncPublicProfileToDb(p);
-      const urlRoom = (new URLSearchParams(window.location.search).get("room") || "").trim().toUpperCase(), sess = loadSession(), targetCode = urlRoom || sess?.code;
-      if (targetCode) {
-        const loaded = await fetchRoom(targetCode);
-        if (loaded) {
-          room = loaded;
-          myName = sess?.name || p.name;
-          myIsHost = Boolean(sess?.isHost && sess.code === targetCode);
-          myPlayerId = sess?.playerId || "";
-          let me = room.players.find((pl) => pl.id === myPlayerId || pl.name === myName);
-          if (!me) { me = makePlayer(myName, false, room.mode, room.tone, p); room.players.push(me); }
-          else { me.profileId = p.profileId; me.avatarDataUrl = p.avatarDataUrl; me.activeFrame = p.activeFrame; me.xp = p.xp; }
-          myPlayerId = me.id; myReady = Boolean(me.ready);
-          saveSession(room.code, myName, myIsHost, myPlayerId);
+    async function joinRoom() {
+      if (isBusyAction) return; isBusyAction = true; BunkerAudio.sfx.click();
+      const btn = document.getElementById("t_join_submit"); if (btn) btn.disabled = true;
+      try {
+        const L = t(), code = document.getElementById("joinCode").value.trim().toUpperCase();
+        if (!code) { alert(L.needCodeAlert); return; }
+        const profile = loadProfile(), name = (document.getElementById("joinName").value || profile.name || L.defaultGuest).trim().slice(0, 32) || L.defaultGuest;
+        const loaded = await loadRoom(code);
+        if (!loaded) { alert(L.roomNotFoundAlert); return; }
+        room = loaded; myName = name; myReady = false;
+        let existing = room.players.find(p => p.name.toLowerCase() === name.toLowerCase());
+        if (!existing) {
+          const guestProfile = { profileId: profile.profileId, name, avatarDataUrl: profile.avatarDataUrl || "", activeFrame: profile.activeFrame || "", xp: profile.xp || 0 };
+          existing = makePlayer(name, false, room.mode, room.tone, guestProfile);
+          room.players.push(existing);
+          room.logs.unshift(`${name} +`);
           await saveRoom(room);
-          subscribeRoom(room.code); joinLobbyPresence(room.code, myName, myIsHost);
-          if (room.stage === "game") showScreen("game");
-          else if (room.stage === "briefing") { startBriefingTimer(25); showScreen("briefing"); }
-          else { renderLobbyStage(); showScreen("lobby"); }
+        } else {
+          existing.profileId = profile.profileId;
+          existing.avatarDataUrl = profile.avatarDataUrl || existing.avatarDataUrl || "";
+          existing.activeFrame = profile.activeFrame || existing.activeFrame || "";
+          existing.xp = profile.xp || existing.xp || 0;
+          await saveRoom(room);
         }
-      }
+        myPlayerId = existing.id; myIsHost = Boolean(existing.isHost);
+        saveSession(code, name, myIsHost, myPlayerId);
+        subscribeRoom(code); joinLobbyPresence(code, name, myIsHost); syncStageFromRoom(room);
+      } finally { isBusyAction = false; if (btn) btn.disabled = false; }
+    }
+
+    async function startGameFromLobby() { if (!room || !myIsHost) return; BunkerAudio.sfx.alert(); room.stage = "briefing"; room.logs.unshift(t().logGameStarted(myName)); await saveRoom(room); openBriefingScreen(); }
+    async function returnRoomToLobby() { if (!room || !myIsHost) return; stopBriefTimer(); BunkerAudio.sfx.click(); room.stage = "lobby"; await saveRoom(room); go("lobby"); }
+    async function addLocalPlayer() { if (!room) return; BunkerAudio.sfx.click(); const L = t(), idx = room.players.length + 1, p = makePlayer(`${L.defaultPlayer} ${idx}`, false, room.mode, room.tone); room.players.push(p); room.logs.unshift(`${p.name} +`); await saveRoom(room); if (room.stage === "lobby") renderLobbyStage(); else renderGame(); }
+    async function toggleReady() { BunkerAudio.sfx.click(); myReady = !myReady; if (lobbyChannel) { const p = loadProfile(); await lobbyChannel.track({ name: myName, profileId: p.profileId, isHost: myIsHost, ready: myReady, avatarDataUrl: p.avatarDataUrl || "", activeFrame: p.activeFrame || "", xp: p.xp || 0 }); } if (room?.stage === "lobby") renderLobbyStage(); else renderLobby(); }
+
+    function getWhisperPeerOptions() { if (!room) return []; const me = room.players.find(p => p.id === myPlayerId); return room.players.filter(p => p.id !== myPlayerId && (!me || !me.out)); }
+    function onWhisperPeerChange() { const sel = document.getElementById("whisperPeerSelect"); if (sel) selectedWhisperPeerId = sel.value; renderWhisperPanel(); }
+    function getWhispersUsedInRound(rObj, senderId, roundNum) { return (rObj.whispers || []).filter(m => m.fromId === senderId && Number(m.round) === Number(roundNum)).length; }
+    function renderWhisperPanel() {
+      if (!room) return;
+      const L = t(), maxPerRound = getWhisperLimit(room.mode), me = room.players.find(p => p.id === myPlayerId), peers = getWhisperPeerOptions(), sel = document.getElementById("whisperPeerSelect"), thread = document.getElementById("whisperThreadView"), quota = document.getElementById("whisperQuotaBadge"), input = document.getElementById("whisperInput"), sendBtn = document.getElementById("whisperSendBtn"), status = document.getElementById("whisperStatusMsg");
+      if (!peers.length) { if (sel) sel.innerHTML = `<option value="">${escapeHtml(L.whisperNoPeer)}</option>`; if (quota) { quota.textContent = L.whisperQuota(0, maxPerRound, room.round); quota.className = "whisper-quota empty"; } if (thread) thread.innerHTML = `<div class="lbl">${escapeHtml(L.whisperEmpty)}</div>`; if (input) input.disabled = true; if (sendBtn) sendBtn.disabled = true; if (status) status.textContent = L.whisperNoPeer; return; }
+      if (!peers.some(p => p.id === selectedWhisperPeerId)) selectedWhisperPeerId = peers[0].id;
+      if (sel) { sel.innerHTML = peers.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === selectedWhisperPeerId ? "selected" : ""}>${escapeHtml(p.name)}${p.out ? ` (${escapeHtml(L.outTag)})` : ""}</option>`).join(""); }
+      const used = me ? getWhispersUsedInRound(room, me.id, room.round) : 0, left = Math.max(0, maxPerRound - used);
+      if (quota) { quota.textContent = L.whisperQuota(left, maxPerRound, room.round); quota.className = left > 0 ? "whisper-quota" : "whisper-quota empty"; }
+      const msgs = (room.whispers || []).filter(m => me && ((m.fromId === me.id && m.toId === selectedWhisperPeerId) || (m.fromId === selectedWhisperPeerId && m.toId === me.id)));
+      if (thread) thread.innerHTML = msgs.length ? msgs.map(m => `<div class="whisper-msg ${m.fromId === myPlayerId ? "mine" : ""}"><div class="whisper-meta"><span>${escapeHtml(m.fromId === myPlayerId ? L.whisperYou : m.fromName)} → ${escapeHtml(m.toId === myPlayerId ? L.whisperYou : m.toName)}</span><span>${escapeHtml(L.whisperRoundTag(m.round))}</span></div><div>${escapeHtml(m.text)}</div></div>`).join("") : `<div class="lbl">${escapeHtml(L.whisperEmpty)}</div>`;
+      const blocked = !me || me.out || left <= 0;
+      if (input) input.disabled = blocked; if (sendBtn) sendBtn.disabled = blocked;
+      if (status) status.textContent = (!me || me.out) ? L.whisperExiledReadOnly : (left <= 0 ? L.whisperLimitReached(maxPerRound) : "");
+    }
+    async function sendWhisper() {
+      if (!room) return; const L = t(), maxPerRound = getWhisperLimit(room.mode), me = room.players.find(p => p.id === myPlayerId);
+      if (!me || me.out) return; const peer = room.players.find(p => p.id === selectedWhisperPeerId && p.id !== me.id); if (!peer) return;
+      const input = document.getElementById("whisperInput"), text = (input?.value || "").trim().slice(0, 240); if (!text) return;
+      if (getWhispersUsedInRound(room, me.id, room.round) >= maxPerRound) { renderWhisperPanel(); return; }
+      BunkerAudio.sfx.whisper();
+      room.whispers = room.whispers || []; room.whispers.push({ id: "w_" + Math.random().toString(36).slice(2, 9), round: room.round, fromId: me.id, fromName: me.name, toId: peer.id, toName: peer.name, text, ts: Date.now() });
+      recordAchStat("whispers", 1);
+      if (input) input.value = "";
+      renderWhisperPanel(); await saveRoom(room);
+    }
+
+    function toggleMapClickMode() { BunkerAudio.sfx.click(); mapClickMode = mapClickMode === "move" ? "status" : "move"; renderMap(); }
+    function renderMap() {
+      if (!room) return; const L = t(), isDel = isDeluxeMode(room.mode); syncDeluxeTheme(room.mode, room.tone);
+      document.getElementById("t_map_title").textContent = L.mapTitle; document.getElementById("t_map_hint").textContent = L.mapHint; document.getElementById("t_leg_ok").textContent = L.legOk; document.getElementById("t_leg_repair").textContent = L.legRepair; document.getElementById("t_leg_hazard").textContent = L.legHazard;
+      const modeBtn = document.getElementById("cycleStatusModeBtn"); if (modeBtn) modeBtn.textContent = mapClickMode === "move" ? L.modeMove : L.modeStatus;
+      const sel = document.getElementById("mapPlayerSelect"), activePlayers = room.players.filter(p => !p.out), prevVal = sel?.value;
+      if (sel) { sel.innerHTML = activePlayers.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join(""); if (prevVal && activePlayers.some(p => p.id === prevVal)) sel.value = prevVal; }
+      const mapEl = document.getElementById("bunkerMapView");
+      mapEl.innerHTML = (room.bunkerMap || []).map(rm => {
+        const occ = room.players.filter(p => !p.out && (p.roomId || "living") === rm.id), st = ROOM_STATUS_ORDER.includes(rm.status) ? rm.status : "ok", stLabel = L.statusLabel[st] || L.statusLabel.ok, meta = DELUXE_ROOM_META[rm.id] || { code: "S-00", icon: "⛨" };
+        return `<div class="room-tile st-${escapeHtml(st)}" onclick="onRoomTileClick('${escapeHtml(rm.id)}')"><div class="room-top"><span class="room-code-mini">${isDel ? `${escapeHtml(meta.code)} • ` : ""}${escapeHtml(rm.id.toUpperCase())}</span><span class="st-pill">${escapeHtml(stLabel)}</span></div>${isDel ? `<div class="room-proto-icon">${escapeHtml(meta.icon)}</div>` : ""}<div class="room-name">${escapeHtml(rm.name)}</div><div class="room-desc">${escapeHtml(rm.desc)}</div><div class="room-occupants">${occ.map(p => `<span class="occ-tag">${escapeHtml(p.name)}</span>`).join("")}</div></div>`;
+      }).join("");
+    }
+    async function onRoomTileClick(roomId) {
+      if (!room) return; const L = t(), rm = (room.bunkerMap || []).find(r => r.id === roomId); if (!rm) return;
+      if (mapClickMode === "status") { BunkerAudio.sfx.alert(); rm.status = ROOM_STATUS_ORDER[(ROOM_STATUS_ORDER.indexOf(rm.status || "ok") + 1) % ROOM_STATUS_ORDER.length]; room.logs.unshift(L.logRoomStatus(rm.name, L.statusLabel[rm.status])); recordAchStat("statusEdits", 1); }
+      else { const sel = document.getElementById("mapPlayerSelect"), p = room.players.find(x => x.id === (sel?.value || myPlayerId) && !x.out); if (!p) return; BunkerAudio.sfx.move(); p.roomId = roomId; room.logs.unshift(L.logMove(p.name, rm.name)); recordAchStat("moves", 1); }
+      renderMap(); renderCards(); await saveRoom(room);
+    }
+
+    function renderEventCard() {
+      if (!room) return; const L = t(), isDel = isDeluxeMode(room.mode), ev = room.currentEvent || SHARED_EVENTS[currentLang][0], card = document.getElementById("roundEventCard");
+      if (card) card.className = isDel ? "card event-card deluxe-event-card" : "card event-card";
+      document.getElementById("roundBadge").textContent = L.roundBadge(room.round || 1, isDel); document.getElementById("roundEventTitle").textContent = ev.title; document.getElementById("roundEventDesc").textContent = ev.desc;
+      const sel = document.getElementById("missionPlayerSelect"), active = room.players.filter(p => !p.out);
+      if (sel) sel.innerHTML = active.length ? active.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join("") : `<option value="">${escapeHtml(L.missionNoPlayer)}</option>`;
+    }
+    async function rerollRoundEvent() { if (!room) return; BunkerAudio.sfx.alert(); const L = t(), list = isApocalypseTone(room.tone) ? apocPack().roundEvents : (getTonePool(room.tone, L).roundEvents || SHARED_EVENTS[currentLang]); room.round = (room.round || 1) + 1; room.currentEvent = pick(list); room.logs.unshift(L.logEventChanged(room.round, room.currentEvent.title)); renderEventCard(); renderWhisperPanel(); await saveRoom(room); }
+    async function sendPlayerOnMission() {
+      if (!room) return; const L = t(), sel = document.getElementById("missionPlayerSelect"), p = room.players.find(x => x.id === sel?.value && !x.out), msgEl = document.getElementById("missionStatusMsg");
+      if (!p) { if (msgEl) msgEl.textContent = L.missionNoPlayer; return; }
+      const evTitle = room.currentEvent?.title || L.roundBadge(room.round, false), success = Math.random() >= (isDeluxeMode(room.mode) ? 0.35 : 0.25);
+      room.missionsCount = Number(room.missionsCount || 0) + 1;
+      if (success) { BunkerAudio.sfx.reveal(); const line = L.missionDone(room.round, p.name, evTitle, true); room.logs.unshift(line); if (msgEl) msgEl.textContent = line; }
+      else { BunkerAudio.sfx.kick(); p.out = true; const line = L.missionDone(room.round, p.name, evTitle, false); room.exiled.unshift({ id: p.id, name: p.name, role: p.role, round: room.round, reason: line, exitEvent: line, signals: [] }); room.logs.unshift(line); if (msgEl) msgEl.textContent = line; }
+      renderGame(); await saveRoom(room);
+    }
+
+    function renderGame() {
+      if (!room) return; const L = t(), isDel = isDeluxeMode(room.mode), isApoc = isApocalypseTone(room.tone);
+      syncDeluxeTheme(room.mode, room.tone);
+      document.getElementById("roomCodeView").textContent = room.code; document.getElementById("metaView").textContent = `${room.mode} • ${room.diffYears} ${L.years} • ${room.tone}`; document.getElementById("catTitle").textContent = room.catTitle; document.getElementById("catDesc").textContent = room.catDesc;
+      const ad = room.apocalypseDetails || {};
+      document.getElementById("apocalypseDetailsView").innerHTML = `<div class="dossier-box"><span class="lbl">${escapeHtml(L.apocCause)}</span><p>${escapeHtml(ad.cause || "—")}</p></div><div class="dossier-box"><span class="lbl">${escapeHtml(L.apocOutside)}</span><p>${escapeHtml(ad.outside || "—")}</p></div><div class="dossier-box"><span class="lbl">${escapeHtml(L.apocThreat)}</span><p>${escapeHtml(ad.threat || "—")}</p></div>`;
+      const bCard = document.getElementById("bunkerTitle").closest(".card"); if (bCard) bCard.className = isApoc ? "card apoc-card" : "card";
+      document.getElementById("bunkerTitle").textContent = room.bunkerTitle; document.getElementById("bunkerSummary").textContent = room.bunkerSummary;
+      const bm = room.bunkerMeta || {};
+      document.getElementById("bunkerMetaView").innerHTML = `<div class="dossier-box"><span class="lbl">${escapeHtml(L.bunkerCap)}</span><p>${escapeHtml(bm.capacity || "—")}</p></div><div class="dossier-box"><span class="lbl">${escapeHtml(L.bunkerAuto)}</span><p>${escapeHtml(bm.autonomy || "—")}</p></div>`;
+      document.getElementById("bunkerDetailsView").innerHTML = `<div class="dossier-box"><span class="lbl">${escapeHtml(L.bunkerRule)}</span><p>${escapeHtml(bm.rule || "—")}</p></div>`;
+      const backLobbyBtn = document.getElementById("backToLobbyBtn"); if (backLobbyBtn) { backLobbyBtn.style.display = myIsHost ? "inline-block" : "none"; backLobbyBtn.textContent = L.backToLobbyBtn; }
+      renderEventCard(); renderWhisperPanel(); renderMap(); renderLobby(); renderTimer(); renderCards(); renderExiled(); renderVote(); renderEpilogue(); renderLog();
+    }
+
+    function renderLobby() {
+      if (!room) return; const L = t(), onlineIds = new Set(lobbyMembers.map(m => m.id));
+      document.getElementById("readyBtn").textContent = myReady ? L.ready : L.notReady;
+      document.getElementById("lobbyView").innerHTML = room.players.map(p => { const rk = getRankInfo(p.xp || 0, rankLang), av = p.avatarDataUrl ? `<img class="mini-avatar ${escapeHtml(p.activeFrame || "")}" src="${escapeHtml(p.avatarDataUrl)}" alt="" />` : ""; return `<div class="vote-line"><div class="player-title">${av}<strong>${escapeHtml(p.name)}</strong>${p.isHost ? '<span class="badge-ok">HOST</span>' : ""}${renderRankBadgeHtml(rk, rk.title, "sm")}</div><span class="${p.out ? "badge-out" : (onlineIds.has(p.id) ? "badge-ok" : "badge-wait")}">${p.out ? L.outTag : (onlineIds.has(p.id) ? L.onlineTag : L.offlineTag)}</span></div>`; }).join("");
+    }
+
+    function renderTimer() { if (!room) return; const L = t(); document.getElementById("timerView").textContent = formatSec(room.timerSec); document.getElementById("timerToggleBtn").textContent = room.timerRunning ? L.pause : L.start; }
+    setInterval(async () => {
+      if (!room || !room.timerRunning || room.timerSec <= 0) return;
+      room.timerSec -= 1;
+      if (room.timerSec <= 5 && room.timerSec > 0) BunkerAudio.sfx.tick(true);
+      if (room.timerSec <= 0) { room.timerRunning = false; BunkerAudio.sfx.alert(); }
+      renderTimer();
+      if (myIsHost && room.timerSec % 5 === 0) await saveRoom(room);
+    }, 1000);
+    async function toggleTimer() { if (!room) return; BunkerAudio.sfx.click(); room.timerRunning = !room.timerRunning; renderTimer(); await saveRoom(room); }
+    async function resetRoomTimer() { if (!room) return; BunkerAudio.sfx.click(); room.timerRunning = false; room.timerSec = room.timerInitialSec || Number(cfg.time || 10) * 60; renderTimer(); await saveRoom(room); }
+
+    function renderCards() {
+      if (!room) return; const L = t(), isDel = isDeluxeMode(room.mode), isApoc = isApocalypseTone(room.tone), roomMap = new Map((room.bunkerMap || []).map(r => [r.id, r.name]));
+      const baseKeys = ["role", "health", "age", "gender", "exp", "hobby", "phobia", "addiction", "bag", "backstory"];
+      const proKeys = room.mode === "PRO" ? ["fact1", "fact2", "special"] : [];
+      const delKeys = isDel ? ["contract", "sabotage"] : [];
+      const keys = [...baseKeys, ...proKeys, ...delKeys];
+      document.getElementById("cardsView").innerHTML = room.players.map(p => {
+        const isMine = p.id === myPlayerId, rk = getRankInfo(p.xp || 0, rankLang), rmName = roomMap.get(p.roomId || "living") || p.roomId || "living";
+        const av = p.avatarDataUrl ? `<img class="mini-avatar ${escapeHtml(p.activeFrame || "")}" src="${escapeHtml(p.avatarDataUrl)}" alt="" />` : "";
+        const rows = keys.map(k => {
+          const val = p[k]; if (val === undefined || val === "") return "";
+          const isOpen = Boolean(p.revealed?.[k]), polBadge = (isApoc && p.pol?.[k]) ? `<span class="pol-badge ${p.pol[k] === "good" ? "pol-good" : "pol-bad"}">${escapeHtml(p.pol[k] === "good" ? apocPack().polGood : apocPack().polBad)}</span>` : "";
+          const visBadge = `<span class="trait-vis-badge ${isOpen ? "open" : "secret"}">${escapeHtml(isOpen ? L.traitOpenBadge : L.traitSecretBadge)}</span>`;
+          const shownVal = (isMine || isOpen) ? val : L.traitMaskedValue;
+          return `<div class="trait-row ${k === "backstory" ? "story" : ""} ${isMine ? "" : "readonly-trait"} ${(!isMine && !isOpen) ? "masked-other" : ""}" ${isMine ? `onclick="toggleReveal('${escapeHtml(p.id)}','${escapeHtml(k)}')"` : ""}><div class="trait-main"><span class="lbl">${escapeHtml(L.traitLabels[k] || k)}</span><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${polBadge}${visBadge}</div></div><span class="val">${escapeHtml(shownVal)}</span></div>`;
+        }).join("");
+        return `<div class="player-box ${p.out ? "out-box" : (isMine ? "mine-box" : "")}"><div class="player-head"><div class="player-title">${av}<strong>${escapeHtml(p.name)}</strong>${renderRankBadgeHtml(rk, rk.title, "sm")}<span class="lbl">• ${escapeHtml(rmName)}</span></div><div class="player-head-meta">${isMine ? `<span class="mine-tag">${escapeHtml(L.myCardTag)}</span>` : `<span class="readonly-tag">${escapeHtml(L.readOnlyTag)}</span>`}<span class="${p.out ? "badge-out" : "badge-ok"}">${p.out ? L.outTag : L.votesLbl || `${p.votes} v`}</span></div></div>${rows}</div>`;
+      }).join("");
+    }
+    async function toggleReveal(playerId, key) { if (!room || playerId !== myPlayerId) return; const p = room.players.find(x => x.id === playerId); if (!p) return; BunkerAudio.sfx.reveal(); p.revealed[key] = !p.revealed[key]; if (p.revealed[key]) { recordAchStat("reveals", 1); room.logs.unshift(t().logReveal(room.round, p.name, t().traitLabels[key] || key)); } renderCards(); await saveRoom(room); }
+
+    function renderExiled() {
+      if (!room) return; const L = t(), box = document.getElementById("exiledView"), list = room.exiled || [];
+      if (!list.length) { box.innerHTML = `<div class="lbl">${escapeHtml(L.noExiled)}</div>`; return; }
+      box.innerHTML = list.map((ex, idx) => `<div class="exit-note"><div style="flex:1;min-width:0;"><strong>${escapeHtml(ex.name)}</strong><div>${escapeHtml(ex.exitEvent || ex.reason || "")}</div></div><button class="mini-btn signal" onclick="sendRadioSignal(${idx})">${escapeHtml(L.signalBtn)}</button></div>`).join("");
+    }
+    async function sendRadioSignal(idx) { if (!room) return; const ex = room.exiled?.[idx]; if (!ex) return; BunkerAudio.sfx.whisper(); const L = t(), msg = pick(getTonePool(room.tone, L).radioSignals || L.radioSignals); ex.signals = ex.signals || []; ex.signals.push(msg); room.logs.unshift(L.logSignal(ex.name, msg)); recordAchStat("signals", 1); notifyToast(L.signalSent); renderExiled(); renderLog(); await saveRoom(room); }
+
+    function renderVote() { if (!room) return; const L = t(), active = room.players.filter(p => !p.out); document.getElementById("voteView").innerHTML = active.map(p => `<div class="vote-line"><div><strong>${escapeHtml(p.name)}</strong> <span class="lbl">(${p.votes})</span></div><button class="mini-btn ok" onclick="addVote('${escapeHtml(p.id)}')">+1</button></div>`).join(""); document.getElementById("undoKickBtn").style.display = room.lastKicked ? "block" : "none"; }
+    async function addVote(id) { if (!room) return; BunkerAudio.sfx.click(); const p = room.players.find(x => x.id === id && !x.out); if (!p) return; p.votes += 1; recordAchStat("votesCast", 1); renderVote(); await saveRoom(room); }
+    async function kickLeader() {
+      if (!room) return; const L = t(), active = room.players.filter(p => !p.out); if (!active.length) return;
+      const maxV = Math.max(...active.map(p => p.votes)); if (maxV <= 0) { document.getElementById("kickMsg").textContent = L.needVotes; return; }
+      const leaders = active.filter(p => p.votes === maxV); if (leaders.length > 1) { document.getElementById("kickMsg").textContent = L.tieMsg; return; }
+      const target = leaders[0], anyRevealed = Object.values(target.revealed || {}).some(Boolean), isApoc = isApocalypseTone(room.tone), blindNote = (!anyRevealed && isApoc) ? apocPack().blindKickNote : "";
+      BunkerAudio.sfx.kick(); target.out = true; room.lastKicked = { id: target.id, name: target.name, prevVotes: target.votes };
+      room.exiled.unshift({ id: target.id, name: target.name, role: target.role, round: room.round, reason: L.kickedMsg(target.name), exitEvent: pick(getTonePool(room.tone, L).exitEvents || L.exitEvents), signals: [] });
+      room.logs.unshift(blindNote ? apocPack().logBlindKick(room.round, target.name) : L.logKicked(room.round, target.name, blindNote));
+      room.players.forEach(p => { p.votes = 0; }); recordAchStat("kicks", 1);
+      document.getElementById("kickMsg").textContent = L.kickedMsg(target.name);
+      renderGame(); await saveRoom(room);
+    }
+    async function undoLastKick() { if (!room || !room.lastKicked) return; BunkerAudio.sfx.move(); const L = t(), lk = room.lastKicked, p = room.players.find(x => x.id === lk.id); if (p) { p.out = false; p.votes = lk.prevVotes || 0; } room.exiled = (room.exiled || []).filter(e => e.id !== lk.id); room.logs.unshift(L.logUndo(lk.name)); room.lastKicked = null; renderGame(); await saveRoom(room); }
+
+    function computeEpilogue(rObj) {
+      const L = t(), total = rObj.players.length || 1, survivors = rObj.players.filter(p => !p.out), exiled = rObj.players.filter(p => p.out), ratio = survivors.length / total, safeRooms = (rObj.bunkerMap || []).filter(rm => rm.status === "ok").length, totalRooms = (rObj.bunkerMap || []).length || 1, roomScore = safeRooms / totalRooms, diffPenalty = rObj.diffYears === 50 ? 0.16 : (rObj.diffYears === 30 ? 0.1 : (rObj.diffYears === 15 ? 0.04 : 0)), missionBonus = Math.min(0.14, Number(rObj.missionsCount || 0) * 0.04);
+      let score = Math.round(Math.max(5, Math.min(99, (ratio * 52 + roomScore * 34 + missionBonus * 100 - diffPenalty * 100) + (Math.random() * 8 - 4))));
+      let verdictKey = "fragile"; if (survivors.length === 0 || score < 30) verdictKey = "doom"; else if (score >= 76 && rObj.diffYears <= 30) verdictKey = "era"; else if (score >= 54) verdictKey = "return";
+      const vObj = L.epilogueVerdicts[verdictKey] || L.epilogueVerdicts.fragile;
+      return { years: rObj.diffYears, score, verdictKey, verdictTitle: vObj.title, summary: vObj.summary.replace("{years}", String(rObj.diffYears)), survivorsCount: survivors.length, totalCount: total, missionsCount: Number(rObj.missionsCount || 0), chapters: L.epilogueChapters(rObj.diffYears, survivors.map(p => p.name), exiled.map(p => p.name), verdictKey, [`${rObj.missionsCount || 0}`]) };
+    }
+    async function finishAndComputeEpilogue(isReroll = false) { if (!room) return; const L = t(); room.epilogue = computeEpilogue(room); BunkerAudio.sfx.epilogue(room.epilogue.verdictKey === "doom"); room.logs.unshift(L.logEpilogue(room.epilogue.years, room.epilogue.score)); renderEpilogue(); renderLog(); await saveRoom(room); }
+    async function clearEpilogue() { if (!room) return; BunkerAudio.sfx.click(); room.epilogue = null; renderEpilogue(); await saveRoom(room); }
+    function renderEpilogue() {
+      const card = document.getElementById("epilogueCard"); if (!card) return;
+      if (!room || !room.epilogue) { card.style.display = "none"; return; }
+      const L = t(), ep = room.epilogue; card.style.display = "block";
+      const badge = document.getElementById("epilogueScoreBadge"); badge.textContent = `${ep.score}%`; badge.className = ep.verdictKey === "doom" ? "epilogue-score doom" : "epilogue-score";
+      document.getElementById("epilogueMeta").textContent = L.epilogueMeta(ep.survivorsCount, ep.totalCount, ep.years, ep.missionsCount || 0);
+      document.getElementById("epilogueVerdictTitle").textContent = ep.verdictTitle; document.getElementById("epilogueSummary").textContent = ep.summary;
+      document.getElementById("epilogueChaptersView").innerHTML = (ep.chapters || []).map(ch => `<div class="epilogue-ch"><strong>${escapeHtml(ch.head)}</strong><div>${escapeHtml(ch.text)}</div></div>`).join("");
+      const rerollBtn = document.getElementById("rerollEpilogueBtn"); if (rerollBtn) rerollBtn.style.display = myIsHost ? "inline-block" : "none";
+      const xpRes = applyEpilogueXp(room, ep), xpBox = document.getElementById("epilogueXpBox");
+      if (xpRes && xpBox) { xpBox.style.display = "block"; xpBox.className = xpRes.out ? "epilogue-xp loss" : "epilogue-xp"; xpBox.textContent = xpRes.out ? L.xpExiled(xpRes.delta, xpRes.level, xpRes.xp, xpRes.alreadyClaimed) : (xpRes.verdictKey === "doom" ? L.xpDoom(xpRes.delta, xpRes.level, xpRes.xp, xpRes.alreadyClaimed) : L.xpSurvived(xpRes.delta, xpRes.level, xpRes.xp, xpRes.alreadyClaimed)); }
+      else if (xpBox) xpBox.style.display = "none";
+    }
+    function renderLog() { if (!room) return; const L = t(), logs = room.logs || []; document.getElementById("logView").innerHTML = logs.length ? logs.map(x => `<div class="log-item">${escapeHtml(x)}</div>`).join("") : `<div class="lbl">${escapeHtml(L.emptyLog)}</div>`; }
+    function leaveToLanding() { BunkerAudio.sfx.click(); stopBriefTimer(); cleanupRealtime(); room = null; myReady = false; lobbyMembers = []; clearSession(); go("landing"); setTopStatus(sb ? t().offline : t().noKey); }
+
+    (async function boot() {
+      syncDevUrlFlag();
+      setupInlineManifest(); BunkerAudio.loadEnabled(); BunkerAudio.installUnlockListeners(); applyTranslations();
+      const profile = loadProfile();
+      document.getElementById("hostName").value = profile.name;
+      document.getElementById("joinName").value = profile.name;
+      syncPublicProfileToDb(profile);
+      const urlRoom = new URLSearchParams(window.location.search).get("room");
+      if (urlRoom && sb) { const code = urlRoom.trim().toUpperCase(); document.getElementById("joinCode").value = code; const loaded = await loadRoom(code); if (loaded) { room = loaded; myName = profile.name; let existing = room.players.find(p => p.name.toLowerCase() === myName.toLowerCase()); if (!existing) { existing = makePlayer(myName, false, room.mode, room.tone, profile); room.players.push(existing); await saveRoom(room); } myPlayerId = existing.id; myIsHost = Boolean(existing.isHost); saveSession(code, myName, myIsHost, myPlayerId); subscribeRoom(code); joinLobbyPresence(code, myName, myIsHost); syncStageFromRoom(room); return; } }
+      const sess = loadSession();
+      if (sess?.code && sb) { const loaded = await loadRoom(sess.code); if (loaded) { room = loaded; myName = profile.name || sess.name || t().defaultPlayer; myPlayerId = sess.playerId || loaded.players[0]?.id || ""; const me = room.players.find(p => p.id === myPlayerId); myIsHost = me ? Boolean(me.isHost) : Boolean(sess.isHost); subscribeRoom(sess.code); joinLobbyPresence(sess.code, myName, myIsHost); syncStageFromRoom(room); return; } }
+      go("landing");
     })();
   </script>
 </body>
